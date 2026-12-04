@@ -1,3 +1,4 @@
+import { profileHeadline } from "../src/profile-facts.mjs";
 import { readdir, readFile, stat } from "node:fs/promises";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -64,7 +65,7 @@ const positioningRoutes = new Set([
 ]);
 const forbiddenCaseNames = /\bSAB\b|Bank Dhofar|Floward|\bBDO\b|KalSoft|Al Raid|Vodafone|VOPAY|Salman Corporation|Miraq|\bKSM\b/i;
 const currentEmployerNames = /MARQA|Vodafone Qatar/i;
-const permittedRoleSentence = "Currently working on strategic digital-commerce, marketplace and operating-model transformation within a major telecom operator in Qatar.";
+const permittedRoleSentence = "Based in Doha, with deep operating experience in Oman. Currently consulting on digital commerce and marketplaces for a major telecom operator in Qatar.";
 
 for (const file of htmlFiles) {
   const route = routeFor(file);
@@ -154,7 +155,7 @@ try {
   if (!socialImage.isFile() || socialImage.size < 10_000) errors.push("home social-sharing image is missing or unexpectedly small");
 } catch { errors.push("home social-sharing image is missing"); }
 for (const sentence of [
-  "Digital commerce, retail turnaround and growth in the GCC.",
+  profileHeadline,
   "An operator's perspective on the economics, systems and decisions behind digital commerce, retail, marketplaces and applied AI in the GCC."
 ]) if (!home.includes(sentence)) errors.push(`home missing required copy: ${sentence}`);
 for (const heading of ["Does growth earn its cost?", "Where is cash getting trapped?", "What must be true before scale?", "Which decisions can be improved?", "Selected business problems", "Operating evidence", "AI Commerce Command Center", "Insights"]) {
@@ -172,6 +173,11 @@ for (const href of [`tel:${site.phone}`, site.whatsapp, `mailto:${site.email}`, 
 for (const credential of ["Commerce economics", "Operating models", "GCC growth", "Applied AI"]) {
   if (!home.includes(credential)) errors.push(`home missing credential ${credential}`);
 }
+
+const homeHero = home.match(/<section class="v3-home-hero">.*?<\/section>/s)?.[0] || "";
+if (!homeHero.includes('class="v3-button" href="/track-record">View track record')) errors.push("home: track record must be the main hero action");
+if (home.indexOf('class="v3-evidence-band"') > home.indexOf('class="v3-case-editorial"')) errors.push("home: operating evidence must appear before strategy cases");
+if (home.includes("Seventeen years") || home.includes("19+ years")) errors.push("home: do not headline unconfirmed tenure");
 
 const expertisePage = await pageHtml("/gcc-executive-profile");
 count(expertisePage, /class="expertise-detail"/g, 4, "/gcc-executive-profile", "expertise areas");
@@ -195,6 +201,17 @@ count(trackIndex, /class="p-record-story/g, 4, "/track-record", "operating stori
 
 for (const page of pages.filter(page => page.kind === "track")) {
   const html = await pageHtml(page.path);
+  if (page.path === "/track-record/floward-oman") {
+    for (const marker of ["Role and remit", "Oman Country Manager", "Public company milestones", "May 2021", "November 2022",
+      'href="https://floward.co/floward-covers-entire-gcc-with-launch-in-the-sultanate-of-oman/"',
+      'href="https://floward.co/floward-inaugurates-new-head-office-in-muscat/"',
+      'id="executive-overview"', 'id="market-context"', 'id="role-mandate"', 'id="work"', 'id="commercial"',
+      'id="operating-model"', 'id="technology"', 'id="results"', 'id="lessons"'
+    ]) if (!html.includes(marker)) errors.push(`${page.path}: missing public evidence or existing anchor ${marker}`);
+    const publicTrack = html.match(/<article class="report-main">.*?<\/article>/s)?.[0] || "";
+    if (!publicTrack || /performance reporting|margin-to-cash|last-mile execution|[0-9]+[ ]*%|<figure/i.test(publicTrack)) errors.push(`${page.path}: reintroduced unapproved internal detail`);
+    continue;
+  }
   for (const marker of ["Role and mandate", "What was built or fixed", "Commercial contribution", "Technology and operations", "Business relevance"]) {
     if (!html.includes(marker)) errors.push(`${page.path}: missing track-record field ${marker}`);
   }
@@ -296,7 +313,6 @@ for (const marker of [
 if (/\[[^\]]+\]\(https?:\/\//.test(paymentsInfrastructure)) errors.push("/insights/payments-financial-infrastructure-gcc-localization: raw Markdown source link remains in rendered article");
 
 for (const [route, markers] of [
-  ["/track-record/floward-oman", ["Floward Oman: operating chain", "Local setup", "Assortment", "Fulfilment", "Occasion trading", "Operating rhythm", "Technology and operating architecture"]],
   ["/track-record/salman-miraq", ["Salman Corporation / Miraq Lifestyle: operating chain", "Core diagnosis", "Stock and cash reset", "Portfolio choices", "Capital gates", "GCC options"]],
   ["/track-record/roumaan", ["Roumaan: operating chain", "Customer demand", "Curated catalogue", "Digital order", "Fulfilment", "Service learning"]],
   ["/track-record/upapp-factory", ["UpApp Factory: operating chain", "Qualified requirement", "Product design", "Development", "Deployment", "Support"]]
@@ -379,7 +395,17 @@ count(aboutPage, new RegExp(permittedRoleSentence.replace(/[.*+?^${}()|[\]\\]/g,
 count(home, new RegExp(permittedRoleSentence.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g"), 1, "/", "permitted current-role sentence");
 count(trackIndex, new RegExp(permittedRoleSentence.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g"), 1, "/track-record", "permitted current-role sentence");
 
+if (!aboutPage.includes("MBA, Sikkim Manipal University (2014)")) errors.push("/about: missing verified MBA");
 const contactPage = await pageHtml("/contact");
+const contactGrid = contactPage.match(/<div class="contact-grid">.*?<p class="contact-note">/s)?.[0] || "";
+const contactRoutes = [`mailto:${site.email}`, site.linkedin, "tel:+97433440525", `tel:${site.phone}`, site.whatsapp];
+let previousLink = -1;
+for (const href of contactRoutes) {
+  const position = contactGrid.indexOf(`href="${href}"`);
+  if (position <= previousLink) errors.push(`/contact: missing or out-of-order link ${href}`);
+  previousLink = position;
+}
+if (contactGrid.includes("+97472501552")) errors.push("/contact: work phone must not be listed");
 for (const marker of [
   `href="tel:${site.phone}"`,
   `href="${site.whatsapp}"`,

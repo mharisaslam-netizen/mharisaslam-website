@@ -1,3 +1,4 @@
+import { currentRole, profileHeadline } from "./profile-facts.mjs";
 import { v3Ai, v3Home, v3Saudi, v3UseLibrary } from "./v3-pilot.mjs";
 import { pilotTrack } from "./pilot.mjs";
 import { aiOperatingCases, expandedLibraryCases, expansionPages, v4AiFamily, v4Insights } from "./v4-expansion.mjs";
@@ -14,6 +15,8 @@ export const site = {
   email: "haris@mharisaslam.com",
   phone: "+96898110669",
   phoneDisplay: "+968 9811 0669",
+  qatarPhone: "+97433440525",
+  qatarPhoneDisplay: "+974 3344 0525",
   whatsapp: "https://wa.me/96898110669",
   linkedin: "https://www.linkedin.com/in/harisaslam/"
 };
@@ -74,7 +77,7 @@ const trackRecords = [
     visual: ["Customer demand", "Curated catalogue", "Order operations", "Fulfilment"]
   },
   {
-    slug: "salman-miraq", name: "Salman Corporation / Miraq Lifestyle", role: "Operating and investment leadership", geography: "Oman and GCC", period: "2023 to 2025",
+    slug: "salman-miraq", name: "Salman Corporation / Miraq Lifestyle", role: "Chief Executive Officer, Salman Corporation", geography: "Oman and GCC", period: "2023 to 2025",
     summary: "Worked across retail performance, working capital, portfolio choices and new venture direction.",
     mandate: "Bring commercial and operating discipline to a family-owned retail setting while evaluating where new growth could be funded responsibly.",
     built: "The work connected store and category economics with stock, procurement, cash and governance. It also shaped distribution and venture options around clear investment gates.",
@@ -84,14 +87,14 @@ const trackRecords = [
     visual: ["Margin", "Stock", "Cash", "Investment gates"]
   },
   {
-    slug: "floward-oman", name: "Floward Oman", role: "Country launch and operating leadership", geography: "Oman", period: "Public role experience",
-    summary: "Built the local commercial and fulfilment setup for a digital gifting operation in Oman.",
-    mandate: "Turn a regional digital proposition into a locally relevant business with dependable assortment, service and fulfilment.",
-    built: "The operating work brought together local trading, category choices, campaigns, supplier coordination and delivery execution.",
-    commercial: "Order volume had to translate into contribution after product margin, cancellations, delivery cost and peak-capacity pressure.",
-    technology: "Commerce catalogue, order and fulfilment systems, performance reporting and local operating workflows.",
-    relevance: "The experience added country launch, fast-cycle trading and perishable fulfilment to Haris's commerce operating record. No market-share figure is published.",
-    visual: ["Local demand", "Assortment", "Fulfilment capacity", "Completed order"]
+    slug: "floward-oman", name: "Floward Oman", role: "Oman Country Manager", geography: "Oman", period: "Public role experience",
+    summary: "Muhammad Haris Aslam served as Floward’s Oman Country Manager, with responsibility for local commercial operations and fulfilment.",
+    mandate: "Lead the local operations of a regional digital gifting business in Oman.",
+    built: "Local responsibilities covered assortment, supplier coordination and fulfilment.",
+    commercial: "The role covered local commercial operations for the Oman business.",
+    technology: "Digital gifting and local fulfilment.",
+    relevance: "Country operations and market launch experience in Oman.",
+    visual: ["Local assortment", "Supplier coordination", "Fulfilment"]
   },
   {
     slug: "upapp-factory", name: "UpApp Factory", role: "Co-founder and operator", geography: "Oman and regional delivery", period: "2019 to 2021",
@@ -190,49 +193,6 @@ const trackDeep = {
       { title: "Working capital", metrics: ["Stock age", "Sell-through", "Supplier days"] },
       { title: "Portfolio", metrics: ["Cash required", "Downside case", "Investment gate"] },
       { title: "Governance", metrics: ["Action closure", "Decision latency", "Owner accountability"] }
-    ]
-  },
-  "floward-oman": {
-    context: [
-      "Floward Oman was a country-launch assignment for a digital gifting business. The local operation had to translate a regional proposition into an Oman offer that customers could trust on ordinary days and on the occasions when demand, supplier pressure and delivery complexity all rose together.",
-      "Gifting is not a conventional replenishment business. The product is perishable, the delivery time is part of the promise, and the recipient is often different from the buyer. Assortment, presentation, message accuracy and last-mile execution all affect the same order."
-    ],
-    problem: [
-      "A market launch can produce a website before it produces an operation. The harder work was local assortment, supplier readiness, quality standards, delivery capacity, trading calendars, acquisition and the daily review required to keep them synchronized.",
-      "Occasion peaks made the economics less forgiving. More orders could improve density, but they could also create cancellations, substitution, service recovery and costly delivery failure. The commercial model had to follow completed orders and contribution, not demand captured at checkout."
-    ],
-    work: [
-      "Haris built the local commercial and fulfilment setup. That included local category choices, trading activity, campaign coordination, supplier relationships, delivery execution and the operating rhythm that connected daily demand with capacity.",
-      "The country role sat between regional platform capability and local market reality. Local decisions had to stay close to customer behaviour and supplier capacity while preserving the service proposition of the wider business."
-    ],
-    commercial: [
-      "The order P&L began with product margin, then absorbed packaging, payment, delivery, cancellation, substitution, customer care and acquisition. Occasion trading added a capacity question: how much demand could be accepted without paying for service failure later.",
-      "The useful management view combined demand, available assortment, fulfilment capacity and completed-order contribution. Marketing efficiency could not be read independently from stock readiness and delivery performance."
-    ],
-    operating: [
-      "The local model linked trading, suppliers, fulfilment and customer demand through a country operation. Daily decisions covered what to promote, what could be fulfilled, where capacity was tight and which service issues required immediate commercial action.",
-      "Peak preparation needed a longer cadence. Assortment, supplier commitments, staffing and delivery capacity had to be locked progressively, with clear cut-offs and fallback rules. On the day, the operation needed one exception view rather than separate functional reports."
-    ],
-    technology: [
-      "The operating stack included commerce catalogue, order and fulfilment systems, performance reporting and local workflows. Technology made demand and orders visible, but local teams still had to maintain product readiness and execute the physical service.",
-      "A current setup would add live supplier availability, capacity forecasting, route APIs and a supervised exception layer. AI could prepare demand scenarios or classify service issues. It would not promise unavailable stock or change a customer order without policy and approval."
-    ],
-    results: [
-      "The verified public result used here is the establishment of the Oman operation and its local commercial and fulfilment model. No market-share, revenue or profitability figure is used on this site.",
-      "The operating lesson is that a country launch is complete only when local supply, fulfilment and commercial cadence work together. A regional brand and platform provide leverage, but the customer experiences the local operation."
-    ],
-    lessons: ["Build the local supply and fulfilment system alongside demand.", "Plan occasion capacity before marketing is committed.", "Measure completed-order contribution after service recovery.", "Give the country team clear local decision rights.", "Use one exception view across trading, supply and delivery."],
-    timeline: [
-      { period: "0", title: "Market setup", detail: "Establish the local proposition, supply base and operating responsibilities." },
-      { period: "Launch", title: "Assortment and fulfilment", detail: "Connect sellable range, order flow and last-mile execution." },
-      { period: "Trade", title: "Occasion calendar", detail: "Coordinate campaigns with supplier and delivery capacity." },
-      { period: "Rhythm", title: "Daily operating review", detail: "Manage demand, exceptions, service and contribution together." }
-    ],
-    metrics: [
-      { title: "Demand", metrics: ["Qualified traffic", "Conversion", "Occasion mix"] },
-      { title: "Supply", metrics: ["Sellable range", "Substitution rate", "Supplier readiness"] },
-      { title: "Fulfilment", metrics: ["On-time completion", "Cancellation rate", "Delivery cost"] },
-      { title: "Economics", metrics: ["Order contribution", "Acquisition payback", "Service recovery cost"] }
     ]
   },
   "upapp-factory": {
@@ -912,7 +872,22 @@ const recordArchitectureExhibit = item => {
   return architectureExhibit(4, "Technology and operating architecture", layers, "Technology is organized around the commercial and operating decisions it supports.");
 };
 
+const flowardPage = item => {
+  const contents = [
+    { id: "executive-overview", title: "Role and remit", number: 1 },
+    { id: "results", title: "Public company milestones", number: 2 }
+  ];
+  return {
+    path: trackPath(item), type: "WebPage", kind: "track",
+    title: "Floward Oman | Track Record | Haris Aslam",
+    description: "Haris Aslam’s publicly documented role as Floward Oman Country Manager, and Floward’s public Muscat launch and fulfilment centre milestones.",
+    eyebrow: "Track record", h1: "Floward Oman", intro: item.summary,
+    body: `${tagRow([item.role, item.geography, item.period])}<div class="report-layout track-report">${reportContents(contents)}<article class="report-main">${reportSection("executive-overview", 1, "Role and remit", `<span id="role-mandate"></span><span id="work"></span><span id="commercial"></span><span id="operating-model"></span><span id="technology"></span>${prose(["Haris served as Oman Country Manager. His remit covered local assortment, supplier coordination and fulfilment. Internal procedures and operating results are not published here."])}`)}${reportSection("results", 2, "Public company milestones", `<span id="market-context"></span><span id="lessons"></span><div class="report-prose"><p><strong>May 2021:</strong> <a href="https://floward.co/floward-covers-entire-gcc-with-launch-in-the-sultanate-of-oman/">Floward launched in Muscat</a>.</p><p><strong>November 2022:</strong> <a href="https://floward.co/floward-inaugurates-new-head-office-in-muscat/">Floward opened a new Muscat office and fulfilment centre</a>. The company’s announcement identifies Haris as Oman Country Manager.</p><p>These are company milestones, not individual performance claims.</p></div>`)}</article></div>${section("Related use cases", `<div class="visual-card-grid">${allUseCases.filter(useCase => useCase.slug.includes("gifting")).slice(0, 3).map(useCard).join("")}</div>`)}`
+  };
+};
+
 const trackPage = item => {
+  if (item.slug === "floward-oman") return flowardPage(item);
   const detail = trackDeep[item.slug];
   const contents = [
     ["executive-overview", "Executive overview"], ["market-context", "Market context"], ["role-mandate", "Role and mandate"], ["work", "What was built or fixed"], ["commercial", "Commercial contribution"], ["operating-model", "Operating model"], ["technology", "Technology and operations"], ["results", "Results and evidence"], ["lessons", "Business relevance and lessons"]
@@ -1118,7 +1093,7 @@ const articlePage = item => {
 };
 
 const home = {
-  path: "/", type: "WebPage", kind: "home", title: "Muhammad Haris Aslam | GCC Commerce & Retail Turnaround", description: "Muhammad Haris Aslam shares operating experience in GCC digital commerce, retail turnaround, marketplaces, working capital, market entry and applied AI.", ogImage: `${site.origin}/assets/og-card-v2.png`, ogImageAlt: "Muhammad Haris Aslam, GCC operator and business builder across commerce, growth, transformation and applied AI", eyebrow: "Muhammad Haris Aslam", h1: "Digital commerce, retail turnaround and growth in the GCC.", intro: "An operator's perspective on the economics, systems and decisions behind digital commerce, retail, marketplaces and applied AI in the GCC.",
+  path: "/", type: "WebPage", kind: "home", title: "Muhammad Haris Aslam | GCC Commerce & Retail Turnaround", description: "Muhammad Haris Aslam shares operating experience in GCC digital commerce, retail turnaround, marketplaces, working capital, market entry and applied AI.", ogImage: `${site.origin}/assets/og-card-v2.png`, ogImageAlt: "Muhammad Haris Aslam, GCC operator and business builder across commerce, growth, transformation and applied AI", eyebrow: "Muhammad Haris Aslam", h1: profileHeadline, intro: "An operator's perspective on the economics, systems and decisions behind digital commerce, retail, marketplaces and applied AI in the GCC.",
   v3: true,
   v3Body: v3Home({ trackRecords, insights }),
   body: `<div class="hero-actions">${link("/track-record", "View track record", "button")}${link("/use-cases", "Explore use cases", "button button-secondary")}</div>${section("Selected operating record", `<div class="record-feature-grid">${trackRecords.slice(0, 4).map(trackCard).join("")}</div>${link("/track-record", "View full track record")}`, "record-section")}${section("Areas of work", `<div class="builder-system"><div class="builder-path"><span>Business problem</span><span>Commercial economics</span><span>Operating model</span><span>Technology and AI</span><span>Measurable impact</span></div><div class="builder-disciplines"><span>Business building</span><span>Commerce and marketplaces</span><span>Retail economics</span><span>Enterprise technology</span><span>GCC growth</span><span>Applied AI</span></div></div>`, "builder-section")}${section("Selected use cases", `<div class="visual-card-grid">${[useCases[0], useCases[2], useCases[5], useCases[7], aiProjects[0], useCases[10]].map(useCard).join("")}</div>${link("/use-cases", "Browse all use cases")}`)}${section("AI & Transformation", `<p class="section-intro">AI works when it is attached to an operating decision, reliable data and a person who owns the result.</p><div class="product-preview-grid">${[...aiProjects, useCases.find(item => item.slug === "aeofind")].map(productPreview).join("")}</div>${link("/ai-transformation", "Explore AI & Transformation")}`, "ai-preview-section")}${section("Insights", `<div class="insight-grid">${insights.slice(0, 4).map(articleCard).join("")}</div>${link("/insights", "Read all insights")}`)}${section("About", `<div class="narrow-copy"><p>Haris works across the decisions that turn an idea into an operating business: proposition, economics, technology and execution.</p>${link("/about", "More about Haris")}</div>`)}${section("Contact", `<div class="narrow-copy"><p>Professional contact details and public channels.</p>${link("/contact", "Contact", "button")}</div>`, "contact-section")}`
@@ -1149,7 +1124,8 @@ const about = {
     { question: "How is the public operating profile structured?", answer: "The site separates named operating evidence, market perspectives, use cases and long-form insights so proven experience is clearly distinguished from modeled strategy, proposed operating models and illustrative outcomes." }
   ],
   body: `
-    ${section("A perspective shaped by operating responsibility", `<div class="about-layout"><div class="article-copy"><p>My experience includes building and operating digital-commerce ventures, launching a country operation, delivering digital products, and working through retail margin and cash problems.</p><p>Those settings shaped the questions I return to: who is the customer, where does contribution come from, what must happen after the sale, and which decisions need a clear owner? Technology becomes useful when it helps answer those questions and improves how the business runs.</p><p>This site brings together operating experience, practical writing and models for emerging business problems. The purpose is to make the thinking visible, including the assumptions and trade-offs behind it.</p><p><strong>Current operating focus:</strong> Currently working on strategic digital-commerce, marketplace and operating-model transformation within a major telecom operator in Qatar. Employer-sensitive details are deliberately kept anonymized.</p></div>${diagram("Working pattern", ["Define the business problem", "Quantify the economics", "Design the operating model", "Sequence technology and change", "Measure the result"])}</div>`)}
+    ${section("A perspective shaped by operating responsibility", `<div class="about-layout"><div class="article-copy"><p>My experience includes building and operating digital-commerce ventures, launching a country operation, delivering digital products, and working through retail margin and cash problems.</p><p>Those settings shaped the questions I return to: who is the customer, where does contribution come from, what must happen after the sale, and which decisions need a clear owner? Technology becomes useful when it helps answer those questions and improves how the business runs.</p><p>This site brings together operating experience, practical writing and models for emerging business problems. The purpose is to make the thinking visible, including the assumptions and trade-offs behind it.</p><p><strong>Current operating focus:</strong> ${currentRole}</p></div>${diagram("Working pattern", ["Define the business problem", "Quantify the economics", "Design the operating model", "Sequence technology and change", "Measure the result"])}</div>`)}
+    ${section("Education", `<div class="report-prose"><p>MBA, Sikkim Manipal University (2014).</p></div>`)}
     ${section("Three ways to explore the work", `<div class="card-grid">
       <a class="work-card" href="/gcc-executive-profile"><span class="card-label">Expertise</span><h3>Four questions behind the work</h3><p>Explore the economics of growth, cash tied up in operations, the conditions for scale and the decisions that technology can improve.</p><span class="card-link">Explore the expertise <span aria-hidden="true">→</span></span></a>
       <a class="work-card" href="/gcc-growth-transformation"><span class="card-label">GCC perspective</span><h3>Growth and transformation across GCC markets</h3><p>Operating perspectives on commercial economics, market-entry logic, digital models and transformation across Saudi Arabia, the UAE and the wider GCC.</p><span class="card-link">Explore GCC growth &amp; transformation <span aria-hidden="true">→</span></span></a>
@@ -1183,7 +1159,7 @@ const privacy = {
   `
 };
 
-const contact = { path: "/contact", type: "ContactPage", kind: "contact", title: "Contact Muhammad Haris Aslam", description: "Professional contact details for Muhammad Haris Aslam, including email, phone, WhatsApp and LinkedIn for business correspondence.", eyebrow: "Contact", h1: "Professional contact", intro: "Email, phone, WhatsApp and LinkedIn for professional correspondence and general business discussion.", body: `${section("Contact", `<div class="contact-grid"><div><span>Email</span><a href="mailto:${site.email}">${site.email}</a></div><div><span>Call</span><a href="tel:${site.phone}">${site.phoneDisplay}</a></div><div><span>WhatsApp</span><a href="${site.whatsapp}" rel="noopener">Message Haris on WhatsApp <span aria-hidden="true">↗</span></a></div><div><span>LinkedIn</span><a href="${site.linkedin}" rel="me noopener">Connect with Haris <span aria-hidden="true">↗</span></a></div></div><p class="contact-note">For professional enquiries. Phone and WhatsApp link selections are measured as contact-interest signals, not as proof that an enquiry was sent or received.</p>`)}` };
+const contact = { path: "/contact", type: "ContactPage", kind: "contact", title: "Contact Muhammad Haris Aslam", description: "Professional contact details for Muhammad Haris Aslam, including email, phone, WhatsApp and LinkedIn for business correspondence.", eyebrow: "Contact", h1: "Professional contact", intro: "Email, phone, WhatsApp and LinkedIn for professional correspondence and general business discussion.", body: `${section("Contact", `<div class="contact-grid"><div><span>Email</span><a href="mailto:${site.email}">${site.email}</a></div><div><span>LinkedIn</span><a href="${site.linkedin}" rel="me noopener">/in/harisaslam <span aria-hidden="true">↗</span></a></div><div><span>Call</span><a href="tel:${site.qatarPhone}">Qatar ${site.qatarPhoneDisplay}</a><a href="tel:${site.phone}">Oman ${site.phoneDisplay}</a></div><div><span>WhatsApp</span><a href="${site.whatsapp}" rel="noopener">Message Haris on WhatsApp <span aria-hidden="true">↗</span></a></div></div><p class="contact-note">For professional enquiries. Phone and WhatsApp link selections are measured as contact-interest signals, not as proof that an enquiry was sent or received.</p>`)}` };
 
 const existingCasePages = [...useCases.map(useCasePage), ...aiProjects.filter(item => item.slug !== "ai-commerce-command-center").map(useCasePage)];
 const addedCasePages = expansionPages(existingCasePages.map(page => page.path));
