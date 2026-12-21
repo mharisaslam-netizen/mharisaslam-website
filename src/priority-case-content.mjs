@@ -4,12 +4,28 @@ const table = (caption, headers, rows) => `<div class="report-table-wrap"><table
 const section = (id, heading, html) => `<section class="section priority-content" id="${id}"><div class="v3-shell"><div class="section-heading"><h2>${heading}</h2></div>${html}</div></section>`;
 const prose = items => `<div class="report-prose">${paragraphs(items)}</div>`;
 const exhibit = (number, title, labels) => `<figure class="v4-case-exhibit"><figcaption><span>${number}</span><strong>${title}</strong></figcaption><div class="v4-case-chain">${labels.map(label => `<div><span>Decision</span><b>${label}</b></div>`).join("<i></i>")}</div></figure>`;
+const questions = items => `<div class="report-prose">${items.map(([question, answer]) => `<h3>${esc(question)}</h3><p>${esc(answer)}</p>`).join("")}</div>`;
 
 export function telcoMarketplaceBody() {
-  return `<section class="v3-case-hero v4-note-hero"><div class="v3-shell"><div><span class="v3-label">Strategy blueprint · Telecom · GCC</span><h1>Telco-led national marketplace</h1><p>A practical launch model connecting customer reach, seller readiness, completed-order contribution and service ownership.</p><div class="v3-case-facts"><span><b>Commercial question</b>Can distribution advantage earn the full cost to serve?</span><span><b>Evidence basis</b>Proposed operating model</span><span><b>Scale gate</b>Contribution, repeat demand and reliable fulfilment</span></div></div>${exhibit("01", "The marketplace launch decision", ["Relevant customer need", "Trade-ready supply", "Completed order", "Retained contribution"])}</div></section>
-  ${section("executive-summary", "Executive summary", prose([
-    "A telecom operator should build a marketplace only when its customer access, distribution or existing service relationships solve a specific commerce problem better than a standalone storefront. An installed customer base is a possible distribution advantage. It is not proof that customers will buy unrelated products, accept the proposed delivery promise or return without a subsidy.",
-    "The first launch decision is a narrow combination of customer segment, category and service promise. Define the purchase need, the sellers that can meet it, the event that earns a fee and the full completed-order cost. Prove that combination before expanding catalogue, geography or free-delivery commitments. This page is a proposed blueprint, not a disclosure of a current employer's programme or a claim of achieved marketplace results."
+  return `${section("executive-summary", "Executive summary", prose([
+    "Start with one customer segment, one category and one delivery promise. Test whether telecom distribution brings incremental completed orders, whether sellers fulfil the promise and whether the platform earns a positive contribution after delivery, payments, returns, support and incentives. Expand one variable at a time after finance and operations agree that the evidence supports it.",
+    "Pick a measurable advantage. For example, compare an eligible subscriber cohort offered a compatible device accessory with a comparable cohort receiving business-as-usual treatment. Record completed orders, retained fees and subsidy per eligible subscriber. Observe repeat purchasing after the introductory benefit ends.",
+    "This blueprint is written by Muhammad Haris Aslam, a GCC commerce operator based in Doha. The pilot design and numbers are illustrative. <a href=\"/about\">See the author's operating background</a>."
+  ]))}
+  ${section("pilot-decision", "A worked pilot decision in QAR", prose([
+    "In this illustrative agency-model order, the customer buys QAR 250 of merchandise. A 12% take rate earns the platform QAR 30. QAR 8 of retained delivery revenue brings order revenue to QAR 38. Fulfilment, packaging, processing, care, expected returns and incentives together cost QAR 31. The resulting contribution is QAR 7 before fixed costs and any acquisition cost outside the order ledger."
+  ]) + table("Illustrative contribution per completed order", ["Order line", "QAR", "Treatment"], [
+    ["Merchandise value", "250", "GMV for the seller transaction"],
+    ["Platform commission", "30", "250 × 12% retained commission"],
+    ["Delivery revenue retained", "8", "Customer charge kept by the platform"],
+    ["Fulfilment and packaging", "−12", "Courier and packaging together"],
+    ["Payment processing", "−4", "Weighted payment cost"],
+    ["Support and expected returns", "−8", "3 support plus 5 expected returns"],
+    ["Platform-funded incentive", "−7", "Incremental cost of the offer"],
+    ["Contribution before fixed costs", "7", "38 retained revenue less 31 variable cost"],
+    ["Contribution with free delivery", "−1", "Remove 8 of delivery revenue with other assumptions held constant"]
+  ]) + prose([
+    "When waived delivery flips the order to a loss, test a minimum basket, seller co-funding or the price of the service before widening the offer. Record any separate acquisition cost and fixed operating commitments at cohort level. <a href=\"/insights/marketplace-economics-gmv-revenue-contribution-gcc#worked-contribution-model\">Open the marketplace contribution calculator</a> to model your costs."
   ]))}
   ${section("commercial-opportunity", "Business problem and commercial opportunity", prose([
     "A marketplace introduces a different operating obligation from selling a telecom product. The platform may own discovery and checkout while a seller owns stock and product rights, a courier owns transit and a payment partner owns processing. Customers still experience one promise. Unclear responsibility turns seller or courier failures into the platform's support cost and reputational problem.",
@@ -39,7 +55,12 @@ export function telcoMarketplaceBody() {
     "Registration, verification and a large catalogue do not establish usable supply. Check legal identity, product rights, listing and variant quality, available stock, preparation capacity, returns responsibility and settlement configuration separately. A clean product image cannot compensate for an unresolved right to sell or a seller that cannot keep stock current.",
     "Before exposing the first offer, run the operating journey with test orders and realistic exceptions. Include an unavailable item, a rejected order, a late collection, a cancellation, a failed delivery and a return. Confirm the resulting customer message, fee, refund, seller liability and finance record. A launch rehearsal should test the unhappy paths as carefully as checkout.",
     "Measure onboarding by time to the first completed order, first-pass offer quality, manual review effort and subsequent seller contribution. Keep commercial activation separate from payment release. A seller may be ready to trade while a particular payout remains subject to reconciliation or an unresolved dispute."
-  ]))}
+  ]) + table("Seller release checklist", ["Gate", "Proof to retain", "Sign-off"], [
+    ["Trading identity and product rights", "Legal seller match, authorised categories and product rights where relevant", "Seller operations"],
+    ["Offer, price and stock", "Verified product and variant, stock acknowledgement and an approved price", "Category and catalogue"],
+    ["Preparation and handover", "Test order and exception show the seller can meet the agreed cut-off", "Fulfilment"],
+    ["Remedy and settlement", "A cancellation and a return reconcile to customer refund and seller ledger", "Care and finance"]
+  ]) + prose(["<a href=\"/insights/seller-onboarding-economics\">Read the seller-onboarding economics</a> or review <a href=\"/use-cases/ai-marketplace-trust-quality-layer\">seller trust and quality controls</a>."]))}
   ${section("technology-decisions", "Connect the minimum reliable systems", prose([
     "The initial architecture needs a commerce and order layer, seller and catalogue services, stock interfaces, payment-provider references, courier events, a care queue and a reconciled finance view. The platform should retain the history of the offer and promise shown at purchase. Otherwise a later product edit or policy change can make a dispute impossible to reconstruct.",
     "Treat retries as normal. An order notification may arrive twice, an API may be unavailable and a refund event may arrive before settlement. Use idempotent actions, explicit states and a visible exception queue. Do not infer that money moved because a screen displays a successful instruction; reconcile the payment or refund against the authoritative provider record.",
@@ -49,14 +70,19 @@ export function telcoMarketplaceBody() {
     "Use a sequenced pilot with explicit stop conditions. The timing below is an illustrative work plan, not a public launch commitment. One accountable programme owner should bring commercial, operations, technology, finance and control decisions into the same weekly review. Unresolved settlement or returns treatment is a launch dependency, not a detail to defer.",
     "The executive scorecard should connect completed orders, effective retained revenue, variable cost, contribution, seller readiness, cancellation, delivery performance, returns, repeat demand and cash after liabilities. Read results by seller and category cohort. Averages can hide profitable categories funding persistent service failures elsewhere.",
     "Before widening the launch, test the downside: weaker conversion, lower basket size, higher returns, more support, slower seller settlement or a larger delivery subsidy. Expand only when the permitted investment, service obligations and loss limits remain explicit. A larger catalogue is not a successful scale decision if the operating burden grows faster than retained contribution."
-  ]) + table("Pilot decisions and release gates", ["Stage", "Work", "Gate"], [
-    ["Design", "Customer need, seller cohort, promise, policies and contribution model", "Owners approve the economics and obligations"],
-    ["Rehearse", "Normal orders, cancellation, return, care and reconciliation", "Critical exceptions have a tested route"],
-    ["Controlled launch", "Limited cohort with daily exception review", "Service and loss remain within approved limits"],
-    ["Scale review", "Repeat demand and contribution after incentives", "Finance and operating owners validate the next category"]
+  ]) + table("Illustrative 90-day pilot and release decisions", ["Stage", "Work", "Gate"], [
+    ["Days 1 to 15 · Design", "Customer need, seller cohort, promise, policies and per-order model", "Commercial and finance owners approve the loss cap and assumptions"],
+    ["Days 16 to 30 · Rehearse", "Normal orders, cancellation, return, care and reconciliation", "Critical exceptions have a tested route and named owner"],
+    ["Days 31 to 60 · Pilot", "Limited cohort, matched comparison where feasible and daily exception review", "Service and downside stay within approved limits"],
+    ["Days 61 to 90 · Review", "Repeat demand after launch incentives and reconciled contribution by cohort", "Finance and operations approve the next category or agree a change"]
   ]) + exhibit("03", "The scale gate", ["Repeat purchase", "Service reliability", "Contribution", "Cash after liabilities"]) + prose([
-    "Public reference: <a href=\"https://www.ooredoo.com/en/media/news_view/ooredoo-to-launch-digital-marketplace-to-accelerate-business-transformation-across-mena-partners-with-kloudville/\" rel=\"noopener noreferrer\">Ooredoo's published B2B digital-marketplace announcement</a> is an example of a telecom marketplace proposition. It is not evidence of this blueprint's implementation or commercial results."
-  ]) + `<div class="v4-impact-note"><span>Modeled business impact</span><p>No achieved revenue, adoption, margin or financial result is claimed. The blueprint describes the decisions, records and operating gates needed to test a marketplace proposition.</p></div>`)}`;
+    "Public reference: <a href=\"https://www.ooredoo.com/en/media/news_view/ooredoo-to-launch-digital-marketplace-to-accelerate-business-transformation-across-mena-partners-with-kloudville/\" rel=\"noopener noreferrer\">Ooredoo's published B2B digital-marketplace announcement</a> illustrates a separate telecom marketplace proposition."
+  ]) + `<div class="v4-impact-note"><span>Modeled business impact</span><p>The commercial figures and time boxes are illustrative assumptions for evaluating a proposed pilot.</p></div>`)}
+  ${section("launch-questions", "Questions before committing to a telco marketplace pilot", questions([
+    ["How do you tell whether subscriber distribution is working?", "Compare incremental completed orders and contribution per eligible subscriber against a relevant comparison. Read the result again after introductory incentives expire."],
+    ["When should the pilot pause?", "Pause expansion when contribution misses the approved floor, recurring service failures breach the agreed limit or refunds and seller liabilities fail to reconcile. Give each exception a decision owner."],
+    ["What should a marketplace readiness review cover?", "Review demand, the category and seller roster, fulfilment and returns, payments and settlement, governance and the downside business case. The output is a scoped pilot plan and explicit scale criteria."]
+  ]) + prose(["For a board-level launch or operating-model review, <a href=\"/contact\">discuss a marketplace pilot with Haris</a>."]))}`;
 }
 
 const trustControls = () => section("seller-risk-decisions", "How should marketplace seller-risk evidence change the decision?", prose([
@@ -74,19 +100,31 @@ const trustControls = () => section("seller-risk-decisions", "How should marketp
   "Before automating a review route, test a labelled case set across seller sizes and categories. Measure missed cases, false positives, reviewer overrides, resolution time and appeals upheld. Reduced case volume is not success if legitimate sellers are suppressed or customers cannot report a problem."
 ]));
 
-const retailActions = () => section("weekly-recovery-framework", "A weekly margin-to-cash recovery framework", prose([
-  "Begin with the cash constraint and the store-and-category facts. Reconcile sales, product cost, stock age, available units, open purchases, rent, labour and returns before ranking interventions. A margin percentage can improve while cash remains tied up in a growing inventory balance.",
-  "Use one action register with a baseline, proposed decision, accountable owner, expected timing and realized result. The illustrative sequence below is a management framework, not a claim that a particular business achieved these outcomes or a promise of recovery within a fixed period."
-]) + table("Weekly recovery decisions", ["Stage", "Decision", "Evidence", "Result to reconcile"], [
-  ["Establish the baseline", "Which store, category and commitment is consuming cash?", "Reconciled P&L, stock age, open orders and near-term obligations", "One starting position accepted by finance and operations"],
-  ["Select interventions", "Transfer, markdown, supplier return, order reduction or continued holding?", "Demand, expected proceeds, selling costs and availability impact", "Expected contribution and cash timing recorded separately"],
-  ["Execute a bounded test", "Which cohort and owner can implement the action?", "Approved price limits, stock movement and supplier constraints", "Actual execution against the action register"],
-  ["Review weekly", "Did the intervention improve the intended result?", "Receipts, returns, remaining inventory and supplier payments", "Realized cash and full-store contribution"],
-  ["Decide whether to scale", "Continue, change or stop the action?", "Comparison cohort where feasible, service impact and repeatability", "A documented decision rather than a sales-only success claim"]
+const retailActions = () => section("weekly-recovery-framework", "The first 90 days of a retail turnaround", prose([
+  "Start with a weekly 13-week cash forecast and a store-by-category contribution baseline. Use stock age, demand and open purchase commitments to identify where cash is trapped. Test the smallest viable intervention first and reconcile bank receipts, gross profit and remaining stock after each test.",
+  "This management plan draws on an anonymized Oman retail operating case. The time boxes and worked example describe an illustrative intervention. The historical case and its evidence are documented in the sections below."
+]) + table("90-day margin and cash reset", ["When", "Owner", "Decision and deliverable"], [
+  ["Days 1 to 14", "CFO and retail director", "Reconcile POS, landed cost, stock age, open orders, store P&L and cash obligations. Issue one cash forecast and an exception list."],
+  ["Days 15 to 30", "Merchandising and procurement", "Choose the first store and stock cohorts. Set margin floors, agree purchase controls and assign remedies to aged lines."],
+  ["Days 31 to 60", "Stores and category teams", "Run price, transfer or supplier-return tests with a comparison where feasible. Record receipts, returns, stock left and direct execution cost."],
+  ["Days 61 to 90", "CEO and CFO", "Review full store contribution, realized cash and stock availability. Extend the interventions that reconcile and reverse or adjust the others."]
 ]) + prose([
-  "Separate three effects. A markdown changes proceeds and profit per unit. A supplier extension changes payment timing. A stock write-down changes accounting value without collecting cash. Do not add these together as interchangeable profit improvements.",
-  "A transfer between stores is not a customer sale. A cancelled purchase commitment is not cash already received. A short-term clearance lift may pull demand forward or require expensive replenishment. Keep those distinctions in the review so the action does not look successful only because its later costs are outside the period.",
-  "Historical evidence remains limited to the documented operating work on this page. New illustrations, frameworks and proposed tests do not add an achieved group-wide turnaround or an unpublished financial percentage."
+  "Keep stores selling through the reset. Limit buying holds to weak cohorts. Protect replenishment for products that earn their space and pay back quickly. For each action record the baseline, owner, customer or availability risk, target date and reconciled result."
+]) + questions([
+  ["How do you release cash from aged stock without a blanket discount?", "Compare targeted markdown, transfer, supplier return, holding and reduced replenishment by SKU cohort. Choose using expected net cash timing, gross profit and availability risk. Require an owner and a margin floor."],
+  ["How do you measure cash released from a clearance?", "Track collected receipts less incremental cash costs and refunds. Report inventory value relieved, write-downs, avoided commitments and supplier timing as separate measures."]
+]) + table("Illustrative aged-stock decision in OMR", ["Measure", "Amount", "Reading"], [
+  ["Opening inventory", "100 units at OMR 10", "OMR 1,000 carrying cost"],
+  ["Sell 60 units at OMR 12", "OMR 720 collected", "Assumes immediate collection and no returns in this scenario"],
+  ["Historical product cost on units sold", "OMR 600", "60 × OMR 10"],
+  ["Incremental selling cash cost", "OMR 30", "Direct execution cost for the test"],
+  ["Gross profit and contribution before fixed costs", "OMR 120 and OMR 90", "Contribution deducts the OMR 30 selling cost"],
+  ["Net cash collected from the test", "OMR 690", "OMR 720 receipts less OMR 30 new cash cost. Supplier cash flows are separate."],
+  ["Stock still held", "40 units, OMR 400 at original cost", "Finance reviews any valuation adjustment separately."]
+]) + prose([
+  "The operating scorecard should track store contribution, gross profit, stock age, availability on core lines and forecast-to-actual cash. A transfer changes the location of inventory. A supplier extension moves cash timing. A stock write-down affects valuation. Finance reconciles these effects separately.",
+  "For inventory valuation, see <a href=\"https://www.ifrs.org/issued-standards/list-of-standards/ias-2-inventories/\" rel=\"noopener noreferrer\">IAS 2 Inventories</a>. See Haris's <a href=\"/track-record\">operating track record</a> for separate named roles and published evidence.",
+  "For an owner or CFO review, bring 13 weeks of cash movements, an aged-stock report and your latest store P&amp;L. <a href=\"/contact\">Discuss a retail margin and cash diagnostic with Haris</a>."
 ]));
 
 const modelInputs = [

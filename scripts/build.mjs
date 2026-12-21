@@ -10,8 +10,11 @@ import { businessPerformancePage } from "../src/business-performance-page.mjs";
 import { relatedReadingFor, searchUpdateDate } from "../src/search-context.mjs";
 import { priorityContentFor } from "../src/priority-case-content.mjs";
 import { applySearchPublishing } from "../src/search-publishing.mjs";
+import { applyCasePageUpdate, hasCaseExperience, renderCaseExperience } from "../src/case-experience.mjs";
 
-const basePages = [businessPerformancePage, advisoryPage, executiveProfilePage, uaeMarketPage, saudiMarketPage, ...pages].map(applySearchPublishing);
+const basePages = [businessPerformancePage, advisoryPage, executiveProfilePage, uaeMarketPage, saudiMarketPage, ...pages]
+  .map(applySearchPublishing)
+  .map(applyCasePageUpdate);
 const priorityIndexPaths = new Set([
   "/",
   "/about",
@@ -61,6 +64,7 @@ const assetVersion = (process.env.VERCEL_GIT_COMMIT_SHA || process.env.GITHUB_SH
 const versionUiAssets = html => html
   .replaceAll('/assets/site.css"', `/assets/site.css?v=${assetVersion}"`)
   .replaceAll('/assets/v3-pilot.css"', `/assets/v3-pilot.css?v=${assetVersion}"`)
+  .replaceAll('/assets/case-experience.css"', `/assets/case-experience.css?v=${assetVersion}"`)
   .replaceAll('/assets/v4-expansion.css"', `/assets/v4-expansion.css?v=${assetVersion}"`)
   .replaceAll('/assets/pilot.css"', `/assets/pilot.css?v=${assetVersion}"`)
   .replaceAll('/assets/site-ui.js"', `/assets/site-ui.js?v=${assetVersion}"`)
@@ -73,6 +77,7 @@ await rm(out, { recursive: true, force: true });
 await mkdir(join(out, "assets"), { recursive: true });
 await cp(join(root, "src", "v2.css"), join(out, "assets", "site.css"));
 await cp(join(root, "src", "v3-pilot.css"), join(out, "assets", "v3-pilot.css"));
+await cp(join(root, "src", "case-experience.css"), join(out, "assets", "case-experience.css"));
 await cp(join(root, "src", "v4-expansion.css"), join(out, "assets", "v4-expansion.css"));
 await cp(join(root, "src", "pilot.css"), join(out, "assets", "pilot.css"));
 try { await cp(join(root, "public", "assets"), join(out, "assets"), { recursive: true }); } catch {}
@@ -123,7 +128,12 @@ await writeFile(join(out, "llms.txt"), llmsTxt(), "utf8");
 function render(page) {
   const url = `${site.origin}${page.path === "/" ? "/" : page.path}`;
   const crumbs = breadcrumbItems(page.path);
+  const usesCaseExperience = hasCaseExperience(page.path);
   const schema = schemaGraph(page, url, crumbs);
+  const priorityContent = priorityContentFor(page.path);
+  const caseExperience = usesCaseExperience
+    ? renderCaseExperience(page, `${priorityContent}${page.v3 ? page.v3Body : page.body}${relatedReading(page.path)}`)
+    : "";
   const socialImage = page.ogImage || `${site.origin}/assets/og-card.png`;
   const socialImageAlt = page.ogImageAlt || "Muhammad Haris Aslam, operator, builder and transformation leader";
   return `<!doctype html>
@@ -164,6 +174,7 @@ function render(page) {
   <link rel="stylesheet" href="/assets/v4-expansion.css">
   ${page.kind === "business-performance" ? "" : '<link rel="stylesheet" href="/assets/pilot.css">'}
   ${page.kind === "business-performance" ? '<link rel="stylesheet" href="/assets/business-performance.css">' : ""}
+  ${usesCaseExperience ? '<link rel="stylesheet" href="/assets/case-experience.css">' : ""}
   <link rel="icon" href="/assets/favicon.png" type="image/png">
   <script type="application/ld+json">${safeJson(schema)}</script>
 </head>
@@ -172,16 +183,16 @@ function render(page) {
   ${header(page.path)}
   ${crumbs.length > 1 && !page.v3 && !page.pilot ? breadcrumbs(crumbs) : ""}
   <main id="main">
-    ${page.v3 ? page.v3Body : page.pilot ? page.pilotBody : `<header class="hero${page.heroAside ? "" : " hero-single"}">
+    ${usesCaseExperience ? caseExperience : `${page.v3 ? page.v3Body : page.pilot ? page.pilotBody : `<header class="hero${page.heroAside ? "" : " hero-single"}">
       <div class="hero-copy"><p class="eyebrow">${page.eyebrow}</p><h1>${page.h1}</h1><p class="hero-intro">${page.intro}</p></div>
       ${page.heroAside ? `<aside class="hero-aside">${page.heroAside}</aside>` : ""}
     </header>
     ${page.body}`}
-    ${priorityContentFor(page.path)}
-    ${relatedReading(page.path)}
+    ${priorityContent}
+    ${relatedReading(page.path)}`}
   </main>
   ${commercialBridge(page.path)}
-  ${advisoryConversion(page)}
+  ${usesCaseExperience ? "" : advisoryConversion(page)}
   ${footer()}
   <script src="/assets/site-ui.js" defer></script>
   ${page.kind === "business-performance" ? '<script src="/assets/business-performance.js" defer></script>' : ""}
