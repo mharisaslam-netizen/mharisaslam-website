@@ -315,6 +315,7 @@ const useCases = [
   },
   {
     slug: "retail-clearance-stock-profitability", title: "Retail clearance and stock profitability", sector: "Retail", geography: "Oman", type: "Operating pilot",
+    workedExample: "For a separate illustration, [compare cash receipts and gross profit before and after a markdown in Oman](https://www.mharisaslam.com/markets/oman#worked-example).",
     summary: "A clearance pilot judged against cash release and the full store P&L.",
     overview: "An anonymized operating pilot. The evidence supports a real test and uneven P&L movement, not a lasting turnaround claim.",
     problem: "Slow stock tied up cash, but deeper discounts could also destroy gross profit and leave store overhead uncovered.",
@@ -576,7 +577,9 @@ const supportingArchitecture = item => architectureExhibit(3, "Technology and da
   { title: "Control", items: ["Permissions", "Audit", "Measurement"] }
 ], "Operational facts stay in source systems. AI prepares or ranks work inside defined permissions.");
 
-const supportingEconomics = item => equationExhibit(2, "Commercial equation", [item.visual[0], item.visual[1] || "Qualified demand"], ["Acquisition and service", "Operating and control cost"], item.impactLabel === "Business Impact" ? "Verified operating result" : "Modeled contribution", "The exhibit shows the decision logic, not achieved financial values.");
+const supportingEconomics = item =>
+  (item.workedExample ? `<div class="report-prose"><p>${inlineLinks(item.workedExample)}</p></div>` : "") +
+  equationExhibit(2, "Commercial equation", [item.visual[0], item.visual[1] || "Qualified demand"], ["Acquisition and service", "Operating and control cost"], item.impactLabel === "Business Impact" ? "Verified operating result" : "Modeled contribution", "The exhibit shows the decision logic, not achieved financial values.");
 
 const supportingCaseBody = item => {
   const contents = [

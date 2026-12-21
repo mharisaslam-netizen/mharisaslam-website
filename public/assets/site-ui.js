@@ -55,6 +55,28 @@
     });
   }
 
+  // Only these five in-article routes count. Keep navigation and contact events separate.
+  const readingLinks = new Map([
+    ["/markets/oman", ["/use-cases/retail-clearance-stock-profitability", "link_om_to_clearance"]],
+    ["/use-cases/retail-clearance-stock-profitability", ["/markets/oman#worked-example", "link_clearance_to_om"]],
+    ["/insights/gcc-omnichannel-retail-operating-model", ["/markets/qatar#worked-example", "link_omnichannel_to_qa"]],
+    ["/insights/marketplace-economics-gmv-revenue-contribution-gcc", ["/markets/qatar#worked-example", "link_economics_to_qa"]],
+    ["/insights/qatar-ecommerce-licence-2026-merchant-economics", ["/markets/qatar#worked-example", "link_licence_to_qa"]]
+  ]);
+  const readingRoute = readingLinks.get(window.location.pathname);
+  if (readingRoute) {
+    const [destination, eventName] = readingRoute;
+    const recordReading = event => {
+      if (event.defaultPrevented || typeof window.gtag !== "function") return;
+      if (event.button !== (event.type === "auxclick" ? 1 : 0)) return;
+      const link = event.target.closest?.("main a[href]");
+      if (!link || link.origin !== window.location.origin) return;
+      if (link.pathname + link.hash === destination) window.gtag("event", eventName);
+    };
+    document.addEventListener("click", recordReading);
+    document.addEventListener("auxclick", recordReading);
+  }
+
   // These are interest signals, never proof of a sent or qualified enquiry.
   document.addEventListener("click", event => {
     const link = event.target.closest?.("a[href]");
