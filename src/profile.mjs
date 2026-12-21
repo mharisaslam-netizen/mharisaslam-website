@@ -1,4 +1,5 @@
 // Public archive pages use only published roles, articles and hypothetical examples.
+import { ownerBody } from './owner-notes.mjs';
 import { marketMath, arabicBody, arabicMarkets } from './market-math.mjs';
 import { site } from './v2-content.mjs';
 import { expandedLibraryCases } from './v4-expansion.mjs';
@@ -95,7 +96,7 @@ const resources = [
 const siteLink = (path,[url,name]) => `<a href="${url}"${path===url||url!=='/'&&path.startsWith(url+'/')||url==='/use-cases'&&['/ai-commerce','/career-runway'].includes(path)?' aria-current="page"':''}>${name}</a>`;
 export function header(path) {
   const desktop = siteLinks.map(link=>siteLink(path,link)).join('');
-  const mobile = [siteLinks[0],siteLinks[2],siteLinks[5],siteLinks[1],siteLinks[3],siteLinks[4],...siteLinks.slice(6,9),...countries.slice(0,2),siteLinks[9]].map(link=>siteLink(path,link)).join('');
+  const mobile = [siteLinks[0],siteLinks[2],['/family-business-turnaround','Family Business'],siteLinks[5],siteLinks[1],siteLinks[3],siteLinks[4],...siteLinks.slice(6,9),...countries,siteLinks[9]].map(link=>siteLink(path,link)).join('');
   return `<header id="ha-head" class="site-header"><div class="ha-inner">${logo}<nav class="desktop-nav" aria-label="Primary">${desktop}</nav>
     <div class="ha-shortcuts">${siteLink(path,siteLinks[2])}${siteLink(path,siteLinks[5])}</div>
     <details class="mobile-nav"><summary aria-label="Open navigation"><span>Menu</span><i></i></summary><nav class="mobile-panel" aria-label="Primary">${mobile}</nav></details></div></header>`;
@@ -103,7 +104,7 @@ export function header(path) {
 const footerGroup = (name,links)=>`<nav aria-label="${name}"><strong>${name}</strong>${links.map(link=>siteLink('',link)).join('')}</nav>`;
 const footer = `<footer class="ha-foot"><div class="wrap"><div class="ha-sitemap">
   <div>${logo}<p>Personal writing on retail and digital commerce in the Gulf.</p></div>
-  ${footerGroup('Explore',[siteLinks[2],siteLinks[5],siteLinks[6],siteLinks[7],siteLinks[3],['/expertise-index','Expertise Index']])}
+  ${footerGroup('Explore',[siteLinks[2],['/family-business-turnaround','Family Business'],siteLinks[5],siteLinks[6],siteLinks[7],siteLinks[3],['/expertise-index','Expertise Index']])}
   ${footerGroup('Markets',[siteLinks[1],...countries])}
   ${footerGroup('Further reading',resources)}
   ${footerGroup('Profile',[siteLinks[8],siteLinks[4],siteLinks[9],['/privacy','Privacy']])}
@@ -132,6 +133,10 @@ function home() {
     <p class="lede">I founded online retailer Roumaan and later led a retail group in Oman. From Doha, I write about business performance, digital commerce and growth across the Gulf.</p>
     <div class="choices"><a class="light-btn" href="/business-performance">Business Performance</a><a class="text-btn" href="/use-cases">View ${count} use cases</a></div>
   </div></div></section>
+  <nav class="ha-guides" aria-label="Featured reading"><div class="wrap">
+  <a href="/family-business-turnaround">${graphic('<path d="m3 6 9-3 9 3-9 4-9-4Zm0 0v12l9 3 9-3V6m-9 4v11M7 8l9-4"/>')}<span>Family business</span></a>
+  <a href="/family-business-turnaround#assessment">${graphic('<rect x="5" y="4" width="14" height="17" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1" fill="#eff6f4"/><path d="m8.5 13 2.5 2.5 5-5"/>')}<span>Health assessment</span></a>
+  <a href="/markets/uae">${graphic('<path d="M3 20h18M5 20V9l4-1v12m0 0V5l5-2v17m0 0V10l5 2v8"/>')}<span>UAE retail</span></a></div></nav>
   <section class="wrap ha-feature" id="performance">
     <div class="ha-media"><img src="/assets/business-performance-hero.webp" width="1200" height="800" alt="Illustration connecting a retail store, stockroom and fulfilment centre"></div>
     <div class="ha-copy"><h2><a href="/business-performance">Business Performance</a></h2>
@@ -144,9 +149,9 @@ function home() {
     <div class="ha-highlights">${highlights.map(([asset,url,name,q])=>`<a href="/use-cases/${url}"><img width="1280" height="800" src="/assets/${asset}.webp" alt="" loading="lazy"><span>${name}</span><h3>${q}</h3></a>`).join('')}</div>
     <div class="ha-extras"><strong>More cases</strong><a href="/use-cases/warehouse-working-capital-3pl">Warehouse capacity</a><a href="/use-cases/rent-as-a-utility-qatar">Rent payments in Qatar</a><a href="/use-cases/saudi-market-entry-distribution">Saudi distribution</a></div>
   </div></section>
-  <section class="wrap ha-block" id="markets"><div class="ha-line"><div><h2><a href="/gcc-growth-transformation">GCC Growth</a></h2><p>Market perspectives on expansion, local operations and the cost of serving customers.</p></div><a class="ha-all" href="/gcc-growth-transformation">Explore GCC Growth</a></div><div class="cities">
-    ${Object.entries(markets).map(([key,m])=>`<a class="city" href="/markets/${key}">${view(key)}<div><h3>${m.label}</h3><p>${m.subject}</p></div></a>`).join('')}</div>
-    <div class="ha-extras"><strong>Across the Gulf</strong><a href="/markets/saudi-arabia">Saudi Arabia</a><a href="/markets/uae">United Arab Emirates</a><a href="/insights/saudi-market-entry-retail-commerce-economics">Retail market entry in Saudi Arabia</a></div>
+  <section class="wrap ha-block" id="markets"><div class="ha-line"><div><h2><a href="/gcc-growth-transformation">GCC Growth</a></h2><p>Market perspectives on expansion, local operations and the cost of serving customers.</p></div><a class="ha-all" href="/gcc-growth-transformation">Explore GCC Growth</a></div><div class="cities ha-country-three">
+    ${Object.entries({...markets,uae:{label:'UAE',subject:'Retail growth and purchasing'}}).map(([key,m])=>`<a class="city" href="/markets/${key}">${view(key)}<div><h3>${m.label}</h3><p>${m.subject}</p></div></a>`).join('')}</div>
+    <div class="ha-extras"><strong>Across the Gulf</strong><a href="/markets/saudi-arabia">Saudi Arabia</a><a href="/family-business-turnaround">Family businesses across the GCC</a><a href="/insights/saudi-market-entry-retail-commerce-economics">Retail market entry in Saudi Arabia</a></div>
   </section>
   <section class="ha-ai"><div class="wrap ha-block split"><div>${label('Applied AI')}<h2><a href="/ai-transformation">AI &amp; Transformation</a></h2><p>Which tasks can a system handle, and when should a person decide?</p><a class="light-btn" href="/ai-transformation">Explore AI applications</a></div>
     <div>${[
@@ -201,7 +206,7 @@ export function profileBody(page) {
       <div dir="ltr" lang="en">${footer}</div>
       <script src="/assets/site-ui.js" defer></script><script src="/assets/market-math.js" defer></script></body>`;
   }
-  const markup = `<body class="profile"><a class="skip-link" href="#main">Skip to content</a>${header(page.path)}<main id="main">${page.market?market(page.market):page.path==='/contact'?contact():home()}</main>${footer}
-  <script src="/assets/site-ui.js" defer></script>${page.market?'<script src="/assets/market-math.js" defer></script>':''}${page.path==='/contact'?'<script src="/assets/profile-contact.js" defer></script>':''}</body>`;
+  const markup = `<body class="profile"><a class="skip-link" href="#main">Skip to content</a>${header(page.path)}<main id="main">${page.owner?ownerBody(page):page.market?market(page.market):page.path==='/contact'?contact():home()}</main>${footer}
+  <script src="/assets/site-ui.js" defer></script>${page.owner?'<script src="/assets/owner-notes.js" defer></script>':''}${page.market?'<script src="/assets/market-math.js" defer></script>':''}${page.path==='/contact'?'<script src="/assets/profile-contact.js" defer></script>':''}</body>`;
   return page.market ? markup.replaceAll('href="/contact"', `href="/contact?market=${page.market}"`) : markup;
 }

@@ -1,3 +1,4 @@
+import { familyPage } from "../src/owner-notes.mjs";
 import { header, marketPages, withProfile, profileBody } from "../src/profile.mjs";
 import { cp, mkdir, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
@@ -13,7 +14,7 @@ import { priorityContentFor } from "../src/priority-case-content.mjs";
 import { applySearchPublishing } from "../src/search-publishing.mjs";
 import { applyCasePageUpdate, hasCaseExperience, renderCaseExperience } from "../src/case-experience.mjs";
 
-const basePages = [...marketPages, businessPerformancePage, advisoryPage, executiveProfilePage, uaeMarketPage, saudiMarketPage, ...pages]
+const basePages = [...marketPages, familyPage, businessPerformancePage, advisoryPage, executiveProfilePage, uaeMarketPage, saudiMarketPage, ...pages]
   .map(applySearchPublishing)
   .map(applyCasePageUpdate)
   .map(withProfile);
@@ -22,6 +23,7 @@ const priorityIndexPaths = new Set([
   "/about",
   "/gcc-executive-profile",
   "/business-performance",
+  "/family-business-turnaround",
   "/gcc-growth-transformation",
   "/ar/markets/oman",
   "/ar/markets/qatar",
@@ -67,6 +69,8 @@ const commercialBridgePaths = new Set(["/", "/about", "/track-record", "/use-cas
 const root = fileURLToPath(new URL("..", import.meta.url));
 const assetVersion = (process.env.VERCEL_GIT_COMMIT_SHA || process.env.GITHUB_SHA || "local").slice(0, 12);
 const versionUiAssets = html => html
+  .replaceAll('/assets/owner-notes.js"', `/assets/owner-notes.js?v=${assetVersion}"`)
+  .replaceAll('/assets/owner-notes.css"', `/assets/owner-notes.css?v=${assetVersion}"`)
   .replaceAll('/assets/market-math.js"', `/assets/market-math.js?v=${assetVersion}"`)
   .replaceAll('/assets/market-math.css"', `/assets/market-math.css?v=${assetVersion}"`)
   .replaceAll('/assets/profile-navigation.css"', `/assets/profile-navigation.css?v=${assetVersion}"`)
@@ -191,6 +195,7 @@ ${page.lang === 'ar' ? '<html lang="ar" dir="rtl">' : '<html lang="en">'}
   ${page.kind === "business-performance" ? '<link rel="stylesheet" href="/assets/business-performance.css">' : ""}
   ${usesCaseExperience ? '<link rel="stylesheet" href="/assets/case-experience.css">' : ""}
 `}
+  ${page.owner ? '<link rel="stylesheet" href="/assets/owner-notes.css">' : ''}
   <link rel="stylesheet" href="/assets/profile-navigation.css"><link rel="icon" href="/assets/favicon.png" type="image/png">
   <script type="application/ld+json">${safeJson(schema)}</script>
 </head>`;
@@ -234,7 +239,7 @@ function advisoryConversion(page) {
   return `<section class="section" aria-labelledby="advisory-contact"><div class="section-heading"><p class="eyebrow">Operating perspective</p><h2 id="advisory-contact">From commercial question to operating model.</h2></div><div class="report-prose"><p>The strongest operating questions connect commercial economics, ownership, technology and execution. The public cases show how the value pool, evidence, decision rights and implementation gates can be made explicit.</p></div><div class="hero-actions"><a class="button" href="/use-cases">Explore use cases</a><a class="button button-secondary" href="/track-record">Review operating evidence</a></div></section>`;
 }
 function footer() {
-  return `<footer class="site-footer"><div class="footer-inner"><div class="footer-top"><div class="footer-title">Muhammad Haris Aslam<br>GCC operator and business builder.</div><nav class="footer-links" aria-label="Explore"><p>Explore</p><a href="/gcc-growth-transformation">GCC Growth</a><a href="/markets/oman">Oman</a><a href="/markets/qatar">Qatar</a><a href="/markets/saudi-arabia">Saudi Growth</a><a href="/markets/uae">UAE Growth</a><a href="/gcc-executive-profile">Expertise</a><a href="/business-performance">Business Performance</a><a href="/track-record">Track Record</a><a href="/use-cases">Use Cases</a><a href="/ai-transformation">AI & Transformation</a><a href="/insights">Insights</a><a href="/expertise-index">Expertise Index</a></nav><nav class="footer-links" aria-label="Priority expertise"><p>Priority expertise</p><a href="/use-cases/retail-group-transformation">Retail transformation</a><a href="/use-cases/saudi-market-entry-distribution">Saudi market entry</a><a href="/use-cases/enterprise-ai-transformation-practice">Enterprise AI</a><a href="/use-cases/warehouse-working-capital-3pl">Working capital & logistics</a><a href="/use-cases/enterprise-software-marketplace">Enterprise marketplace</a><a href="/use-cases/leading-saudi-bank-commerce-ecosystem">Saudi banking ecosystem</a><a href="/use-cases/vocational-training-and-employer-platform">AI & workforce skills</a><a href="/use-cases/telco-commerce-loyalty-and-payments-ecosystem">Telco commerce & payments</a></nav><nav class="footer-links" aria-label="Connect"><p>Connect</p><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy</a><a href="tel:${site.phone}">Call ${site.phoneDisplay}</a><a href="${site.whatsapp}" rel="noopener">WhatsApp</a><a href="${site.linkedin}" rel="me noopener">LinkedIn</a><a href="mailto:${site.email}">${site.email}</a></nav></div><div class="footer-meta"><span>© ${new Date().getUTCFullYear()} ${site.name}</span><span>GCC operating experience</span></div></div></footer>`;
+  return `<footer class="site-footer"><div class="footer-inner"><div class="footer-top"><div class="footer-title">Muhammad Haris Aslam<br>GCC operator and business builder.</div><nav class="footer-links" aria-label="Explore"><p>Explore</p><a href="/gcc-growth-transformation">GCC Growth</a><a href="/markets/oman">Oman</a><a href="/markets/qatar">Qatar</a><a href="/markets/saudi-arabia">Saudi Growth</a><a href="/markets/uae">UAE Growth</a><a href="/gcc-executive-profile">Expertise</a><a href="/business-performance">Business Performance</a><a href="/family-business-turnaround">Family Business</a><a href="/track-record">Track Record</a><a href="/use-cases">Use Cases</a><a href="/ai-transformation">AI & Transformation</a><a href="/insights">Insights</a><a href="/expertise-index">Expertise Index</a></nav><nav class="footer-links" aria-label="Priority expertise"><p>Priority expertise</p><a href="/use-cases/retail-group-transformation">Retail transformation</a><a href="/use-cases/saudi-market-entry-distribution">Saudi market entry</a><a href="/use-cases/enterprise-ai-transformation-practice">Enterprise AI</a><a href="/use-cases/warehouse-working-capital-3pl">Working capital & logistics</a><a href="/use-cases/enterprise-software-marketplace">Enterprise marketplace</a><a href="/use-cases/leading-saudi-bank-commerce-ecosystem">Saudi banking ecosystem</a><a href="/use-cases/vocational-training-and-employer-platform">AI & workforce skills</a><a href="/use-cases/telco-commerce-loyalty-and-payments-ecosystem">Telco commerce & payments</a></nav><nav class="footer-links" aria-label="Connect"><p>Connect</p><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy</a><a href="tel:${site.phone}">Call ${site.phoneDisplay}</a><a href="${site.whatsapp}" rel="noopener">WhatsApp</a><a href="${site.linkedin}" rel="me noopener">LinkedIn</a><a href="mailto:${site.email}">${site.email}</a></nav></div><div class="footer-meta"><span>© ${new Date().getUTCFullYear()} ${site.name}</span><span>GCC operating experience</span></div></div></footer>`;
 }
 function render404() {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page not found | ${site.shortName}</title><meta name="robots" content="noindex,follow"><link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/profile-navigation.css"><link rel="icon" href="/assets/favicon.png" type="image/png"></head><body>${header("")}<main id="main" class="not-found"><p class="error-code">404 · PAGE NOT FOUND</p><h1>Page not found</h1><p>Try the homepage, GCC growth perspective, track record or use cases.</p><p><a class="button" href="/">Return home</a></p></main>${footer()}</body></html>`;
@@ -263,6 +268,8 @@ function schemaGraph(page, url, crumbs) {
   const webpage = { "@type":page.type === "Article" ? "WebPage" : page.type, "@id":`${url}#webpage`, url, name:page.title, description:page.description, isPartOf:{"@id":website["@id"]}, about:{"@id":person["@id"]}, inLanguage:page.lang || "en", breadcrumb:{"@id":`${url}#breadcrumb`} };
   if (page.type === "ProfilePage") webpage.mainEntity = {"@id":person["@id"]};
   const breadcrumb = { "@type":"BreadcrumbList", "@id":`${url}#breadcrumb`, itemListElement:crumbs.map(([name, href], index) => ({"@type":"ListItem",position:index+1,name,item:`${site.origin}${href === "/" ? "/" : href}`})) };
+  if (page.owner) webpage.author = {"@id":person["@id"]};
+  if (page.path === '/markets/uae') webpage.spatialCoverage = {"@type":"Country",name:"United Arab Emirates"};
   if (page.market) {
     webpage.spatialCoverage = {"@type":"Country",name:page.market==="oman"?"Oman":"Qatar"};
     webpage.author = {"@id":person["@id"]};
@@ -332,7 +339,7 @@ function sitemapXml(sourcePages) {
 }
 function llmsTxt() {
   const links = allPages.map(p => `- [${pageLabel(p)}](${site.origin}${p.path === "/" ? "/" : p.path}): ${p.description}`).join("\n");
-  return `# ${site.name}\n\n> GCC operator, business builder and transformation leader across commerce, retail, marketplaces, enterprise technology and AI.\n\n## GCC Growth & Transformation\n\n- [GCC Growth & Transformation](${site.origin}${advisoryPage.path}): ${advisoryPage.description}\n- [UAE Growth & Digital Transformation](${site.origin}${uaeMarketPage.path}): ${uaeMarketPage.description}\n- [Saudi Arabia Growth & Market Entry](${site.origin}${saudiMarketPage.path}): ${saudiMarketPage.description}\n\n## Public pages\n\n${links}\n`;
+  return `# ${site.name}\n\n> GCC operator, business builder and transformation leader across commerce, retail, marketplaces, enterprise technology and AI.\n\n## GCC Growth & Transformation\n\n- [GCC Growth & Transformation](${site.origin}${advisoryPage.path}): ${advisoryPage.description}\n- [UAE retail growth and working capital](${site.origin}${uaeMarketPage.path}): ${uaeMarketPage.description}\n- [Saudi Arabia Growth & Market Entry](${site.origin}${saudiMarketPage.path}): ${saudiMarketPage.description}\n\n## Public pages\n\n${links}\n`;
 }
 function pageLabel(page) { return page.path === "/" ? "Home" : page.title.split("|")[0].trim(); }
 function safeJson(value) { return JSON.stringify(value).replaceAll("<", "\\u003c"); }

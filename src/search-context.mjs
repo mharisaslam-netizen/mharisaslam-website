@@ -86,8 +86,20 @@ const clusters = [
 ];
 
 export function relatedReadingFor(path) {
+  const connections = {
+    "/use-cases/retail-group-transformation": ["/family-business-turnaround","When to keep or close a family’s first shop"],
+    "/track-record/salman-miraq": ["/family-business-turnaround","Family business turnaround and delegation"],
+    "/use-cases/90-day-margin-to-cash-turnaround": ["/markets/uae","How a supplier discount changes cash and margin"],
+    "/use-cases/ai-working-capital-inventory-agent": ["/markets/uae","Test a purchase order in dirhams"],
+    "/use-cases/retail-clearance-stock-profitability": ["/business-performance","Which decisions release working capital?"],
+    "/use-cases/retail-sop-and-customer-experience-reset": ["/family-business-turnaround","Delegation in a family business"],
+    "/gcc-growth-transformation": ["/family-business-turnaround","Family business turnaround across the GCC"]
+  };
   const candidates = clusters.filter(group => group.some(([href]) => href === path)).flat();
-  return [...new Map(candidates.filter(([href]) => href !== path)).entries()].slice(0, 4);
+  const links=[...new Map(candidates.filter(([href]) => href !== path)).entries()].slice(0,4);
+  const extra=connections[path];
+  if(extra && !links.some(([href])=>href===extra[0]))links.push(extra);
+  return links;
 }
 
 // Hypothetical operating tests; no client deployment or achieved result is implied.
