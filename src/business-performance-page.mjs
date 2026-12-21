@@ -95,7 +95,7 @@ export const businessPerformancePage = {
       <article class="bp-evidence-card"><div class="bp-evidence-top"><span class="bp-eyebrow">OMAN · COUNTRY OPERATIONS</span><span class="bp-evidence-index">02</span></div><h3>Floward Oman</h3><p class="bp-role">Country launch and operating leadership</p><p>Built the local commercial and fulfilment setup, connecting assortment, suppliers, trading campaigns and delivery execution.</p><div class="bp-evidence-relevance"><span>RELEVANT OPERATING QUESTION</span><p>Can the local operation deliver the customer promise as demand grows?</p></div><a class="bp-text-link" aria-label="Read the operating record for Floward Oman" href="/track-record/floward-oman">Read the operating record</a></article>
       <article class="bp-evidence-card"><div class="bp-evidence-top"><span class="bp-eyebrow">OMAN · 2014-18</span><span class="bp-evidence-index">03</span></div><h3>Roumaan</h3><p class="bp-role">Founder and operator</p><p>Built and operated a multi-category online retailer, spanning the proposition, catalogue, merchandising, order flow and fulfilment.</p><div class="bp-evidence-relevance"><span>RELEVANT OPERATING QUESTION</span><p>Does the proposition hold together from the customer’s first visit to the delivered order?</p></div><a class="bp-text-link" aria-label="Read the operating record for Roumaan" href="/track-record/roumaan">Read the operating record</a></article>
     </div>
-    <div class="bp-current-focus"><span class="bp-eyebrow">CURRENT OPERATING FOCUS</span><p>Strategic digital commerce, marketplace and operating-model transformation within a major telecom operator in Qatar.</p></div>
+    <div class="bp-current-focus"><span class="bp-eyebrow">AREAS OF INTEREST</span><p>Retail economics, digital commerce and the relationship between sales, margin and cash.</p></div>
     <p class="bp-evidence-boundary">The linked records describe role and scope. They do not claim an unpublished group-wide financial uplift.</p>
   </div>
 </section>
@@ -109,6 +109,6 @@ export const businessPerformancePage = {
     <div class="bp-regional-note"><strong>A GCC perspective, with market-level decisions.</strong><p>The questions are relevant across Qatar, Oman, Saudi Arabia and Bahrain. Customer behaviour, commercial arrangements and operating requirements still need to be tested market by market.</p></div>
   </div>
 </section>
-<section class="bp-contact-section"><div class="bp-shell bp-contact-layout"><div><p class="bp-eyebrow">CONTINUE THE CONVERSATION</p><h2>Start with a specific<br>business question.</h2><p>For questions about the ideas or operating experience shared here, connect by email or LinkedIn.</p></div><div class="bp-contact-actions"><a class="bp-button bp-button-light" href="/contact">Contact Haris</a><a class="bp-contact-secondary" href="/track-record">Explore the full track record</a></div></div></section>
+<section class="bp-contact-section"><div class="bp-shell bp-contact-layout"><div><p class="bp-eyebrow">AUTHOR</p><h2>Muhammad Haris Aslam</h2><p>Personal notes on retail and digital commerce in the Gulf.</p></div><div class="bp-contact-actions"><a class="bp-button bp-button-light" href="/contact">Correspondence</a><a class="bp-contact-secondary" href="/track-record">Explore the full track record</a></div></div></section>
 `
 };

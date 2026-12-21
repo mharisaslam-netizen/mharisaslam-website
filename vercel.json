@@ -245,16 +245,6 @@
       "permanent": true
     },
     {
-      "source": "/markets/qatar",
-      "destination": "/track-record",
-      "permanent": true
-    },
-    {
-      "source": "/markets/oman",
-      "destination": "/track-record",
-      "permanent": true
-    },
-    {
       "source": "/markets/ksa",
       "destination": "/markets/saudi-arabia",
       "permanent": true

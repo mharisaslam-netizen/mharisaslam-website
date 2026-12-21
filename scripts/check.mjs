@@ -1,4 +1,4 @@
-import { profileHeadline } from "../src/profile-facts.mjs";
+import { currentRole } from "../src/profile-facts.mjs";
 import { readdir, readFile, stat } from "node:fs/promises";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -64,9 +64,13 @@ const positioningRoutes = new Set([
   "/contact"
 ]);
 const forbiddenCaseNames = /\bSAB\b|Bank Dhofar|Floward|\bBDO\b|KalSoft|Al Raid|Vodafone|VOPAY|Salman Corporation|Miraq|\bKSM\b/i;
-const currentEmployerNames = /MARQA|Vodafone Qatar/i;
-const permittedRoleSentence = "Based in Doha, with deep operating experience in Oman. Currently consulting on digital commerce and marketplaces for a major telecom operator in Qatar.";
-
+const currentEmployerNames = /MARQA|Vodafone|major telecom operator in Qatar|currently consulting on/i;
+const profileRoutes = new Set(["/", "/markets/oman", "/markets/qatar", "/contact"]);
+const fullNavigation = [...navigation, ["Business Performance","/business-performance"], ["GCC Growth","/gcc-growth-transformation"], ["Expertise","/gcc-executive-profile"]];
+const redirects = JSON.parse(await readFile(join(root,"../vercel.json"),"utf8")).redirects;
+const priorityMap = await readFile(join(root,"sitemap-priority.xml"),"utf8");
+const discovery = await readFile(join(root,"llms.txt"),"utf8");
+const noPitch = /discuss (your pilot|a marketplace|a retail)|bring your latest|request a quote|book (a |an )?(call|meeting|consultation)|hire me|available for (?:hire|assignments|work|projects|consulting)|consulting services|contact for pricing|start a project|accepting clients/i;
 for (const file of htmlFiles) {
   const route = routeFor(file);
   const html = await readFile(file, "utf8");
@@ -102,8 +106,9 @@ for (const file of htmlFiles) {
     const desktop = capture(html, /<nav class="desktop-nav"[^>]*>(.*?)<\/nav>/s);
     const mobile = capture(html, /<nav class="mobile-panel"[^>]*>(.*?)<\/nav>/s);
     for (const [label, nav] of [["desktop", desktop], ["mobile", mobile]]) {
-      for (const [name, href] of navigation) {
-        if (!nav.includes(`href="${href}"`)) errors.push(`${route}: ${label} navigation missing ${name}`);
+      for (const [name, href] of fullNavigation) {
+        const destination = href === "/contact" && profileRoutes.has(route) && route.startsWith("/markets/") ? "/contact?market=" + route.split("/").pop() : href;
+        if (!nav.includes(`href="${destination}"`)) errors.push(`${route}: ${label} navigation missing ${name}`);
       }
       if (nav.includes('href="/ventures"') || nav.includes('href="/work"')) errors.push(`${route}: ${label} has rejected navigation`);
     }
@@ -120,13 +125,26 @@ for (const file of htmlFiles) {
   }
 
   for (const regex of jobSignals) if (regex.test(html)) errors.push(`${route}: job-seeking signal ${regex}`);
-  if (positioningRoutes.has(route)) {
+  if (positioningRoutes.has(route) || profileRoutes.has(route)) {
     for (const regex of solicitationSignals) if (regex.test(html)) errors.push(`${route}: solicitation/recruiter signal ${regex}`);
   }
   for (const regex of rejectedLanguage) if (regex.test(html)) errors.push(`${route}: rejected language ${regex}`);
   for (const regex of developmentNotes) if (regex.test(html)) errors.push(`${route}: public development note ${regex}`);
   if (currentEmployerNames.test(html)) errors.push(`${route}: current-employer name exposed`);
-  if (!["/", "/about", "/track-record"].includes(route) && html.includes(permittedRoleSentence)) errors.push(`${route}: current-role sentence appears outside approved pages`);
+  if (noPitch.test(html)) errors.push(`${route}: invitation to seek work`);
+  if (profileRoutes.has(route)) {
+    if (!html.includes('class="profile"') || !html.includes('/assets/profile.css')) errors.push(`${route}: profile styles missing`);
+    if (/"@type":"(?:Offer|Service|LocalBusiness)"|<form\b/i.test(html)) errors.push(`${route}: commercial markup`);
+    for (const href of ["/about", "/use-cases", "/ai-transformation"]) if (!html.includes(`href="${href}"`)) errors.push(`${route}: missing archive link ${href}`);
+    if (redirects.some(r=>r.source === route)) errors.push(`${route}: route still redirects`);
+    if (route.startsWith("/markets/")) {
+      const country = route.split("/").pop();
+      for (const token of ['type="radio"', 'id="choice0"', 'id="choice1"', 'Illustrative figures', 'class="lesson"', 'spatialCoverage', '/contact?market='+country, '/assets/profile-'+country+'.webp']) {
+        if (!html.includes(token)) errors.push(`${route}: missing ${token}`);
+      }
+      if (!priorityMap.includes(site.origin+route+"</loc>") || !discovery.includes(site.origin+route+")")) errors.push(`${route}: missing discovery link`);
+    }
+  }
   if (/[—–]/.test(html)) errors.push(`${route}: em or en dash found`);
   if (html.includes("__bundler") || html.includes("Unpacking...")) errors.push(`${route}: unpacking shell`);
 }
@@ -148,35 +166,15 @@ for (const removedNewsMarker of ["Live market feed", "home-live-news", "data-liv
 for (const socialMarker of [
   'property="og:image" content="https://www.mharisaslam.com/assets/og-card-v2.png"',
   'name="twitter:image" content="https://www.mharisaslam.com/assets/og-card-v2.png"',
-  "Muhammad Haris Aslam shares operating experience in GCC digital commerce, retail turnaround, marketplaces, working capital, market entry and applied AI."
+  "Muhammad Haris Aslam on retail turnaround, e-commerce and marketplaces in Oman and Qatar."
 ]) if (!home.includes(socialMarker)) errors.push(`home missing social-sharing marker ${socialMarker}`);
 try {
   const socialImage = await stat(join(root, "assets", "og-card-v2.png"));
   if (!socialImage.isFile() || socialImage.size < 10_000) errors.push("home social-sharing image is missing or unexpectedly small");
 } catch { errors.push("home social-sharing image is missing"); }
-for (const sentence of [
-  profileHeadline,
-  "An operator's perspective on the economics, systems and decisions behind digital commerce, retail, marketplaces and applied AI in the GCC."
-]) if (!home.includes(sentence)) errors.push(`home missing required copy: ${sentence}`);
-for (const heading of ["Does growth earn its cost?", "Where is cash getting trapped?", "What must be true before scale?", "Which decisions can be improved?", "Selected business problems", "Operating evidence", "AI Commerce Command Center", "Insights"]) {
-  if (!home.includes(heading)) errors.push(`home missing section ${heading}`);
+for (const marker of ["<h1>Haris Aslam</h1>", "Executive profile", "Market perspectives", "Selected writing", "Career history", "Track Record", "GCC Growth", "Use Cases", "Business Performance", "AI &amp; Transformation", "Browse all 79 cases", "Applied AI", 'href="/markets/oman"', 'href="/markets/qatar"', 'href="/contact"', 'src="/assets/haris-aslam.webp"', 'class="light-btn" href="/business-performance"', '"@type":"ProfilePage"']) {
+  if (!home.includes(marker)) errors.push(`home missing profile element ${marker}`);
 }
-for (const marker of ["v3-home-hero", "v3-capability-system", "v3-sector-ribbon", "v3-case-editorial", "v3-value-band", "v3-evidence-band", "v3-ai-products", "v3-insight-ledger"]) {
-  if (!home.includes(marker)) errors.push(`home missing visual module ${marker}`);
-}
-for (const marker of ["v4-home-bio", "v4-home-rent", "gcc-growth-bridge"]) {
-  if (!home.includes(marker)) errors.push(`home missing repaired layout marker ${marker}`);
-}
-for (const href of [`tel:${site.phone}`, site.whatsapp, `mailto:${site.email}`, site.linkedin]) {
-  if (!home.includes(`href="${href}"`)) errors.push(`home footer missing preserved contact route ${href}`);
-}
-for (const credential of ["Commerce economics", "Operating models", "GCC growth", "Applied AI"]) {
-  if (!home.includes(credential)) errors.push(`home missing credential ${credential}`);
-}
-
-const homeHero = home.match(/<section class="v3-home-hero">.*?<\/section>/s)?.[0] || "";
-if (!homeHero.includes('class="v3-button" href="/track-record">View track record')) errors.push("home: track record must be the main hero action");
-if (home.indexOf('class="v3-evidence-band"') > home.indexOf('class="v3-case-editorial"')) errors.push("home: operating evidence must appear before strategy cases");
 if (home.includes("Seventeen years") || home.includes("19+ years")) errors.push("home: do not headline unconfirmed tenure");
 
 const expertisePage = await pageHtml("/gcc-executive-profile");
@@ -340,7 +338,7 @@ for (const item of aiOperatingCases) if (!ai.includes(`href="${item.href}"`)) er
 
 const useCasesIndex = await pageHtml("/use-cases");
 count(useCasesIndex, /class="v3-library-entry/g, expandedLibraryCases.length, "/use-cases", "library entries");
-for (const marker of ["case-filters", "data-sector=", "data-problem=", "data-solution=", "case-count", "reset-filters", 'href="/use-cases/leading-saudi-bank-commerce-ecosystem"']) {
+for (const marker of ['id="case-query"', 'id="browse"', "case-filters", "data-sector=", "data-problem=", "data-solution=", "case-count", "reset-filters", 'href="/use-cases/leading-saudi-bank-commerce-ecosystem"']) {
   if (!useCasesIndex.includes(marker)) errors.push(`/use-cases: missing library capability ${marker}`);
 }
 for (const expected of ["Banking &amp; Fintech", "Telecom", "Retail &amp; Consumer", "Marketplaces", "Enterprise Technology", "Logistics", "New Ventures", "Customer Experience", "AI / Automation", "Operating Model"]) {
@@ -398,10 +396,9 @@ for (const marker of [
 ]) if (!v4CssSource.includes(marker)) errors.push(`responsive V4 repair missing ${marker}`);
 
 const aboutPage = await pageHtml("/about");
-count(aboutPage, new RegExp(permittedRoleSentence.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g"), 1, "/about", "permitted current-role sentence");
-count(home, new RegExp(permittedRoleSentence.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g"), 1, "/", "permitted current-role sentence");
-count(trackIndex, new RegExp(permittedRoleSentence.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g"), 1, "/track-record", "permitted current-role sentence");
-
+for (const [route,html] of [["/about", aboutPage], ["/track-record", trackIndex]]) {
+  if (!html.includes(currentRole)) errors.push(route + ": neutral biography missing");
+}
 if (!aboutPage.includes("MBA, Sikkim Manipal University (2014)")) errors.push("/about: missing verified MBA");
 const contactPage = await pageHtml("/contact");
 const contactGrid = contactPage.match(/<div class="contact-grid">.*?<p class="contact-note">/s)?.[0] || "";
@@ -417,14 +414,10 @@ for (const marker of [
   `href="tel:${site.phone}"`,
   `href="${site.whatsapp}"`,
   site.phoneDisplay,
-  "Message Haris on WhatsApp",
-  "contact-interest signals"
+  "WhatsApp", 'id="copy-email"', 'id="draft"', 'id="topic"',
+  "Nothing is sent from this page", "without message content"
 ]) if (!contactPage.includes(marker)) errors.push(`/contact: missing ${marker}`);
-for (const html of [home, contactPage]) {
-  if (!html.includes(`href="tel:${site.phone}"`)) errors.push(`footer: missing phone link`);
-  if (!html.includes(`href="${site.whatsapp}"`)) errors.push(`footer: missing WhatsApp link`);
-}
-
+if (!contactPage.includes("/assets/profile-contact.js")) errors.push("Missing contact subject selection");
 const insightsIndex = await pageHtml("/insights");
 count(insightsIndex, /class="v4-insight-card"/g, insightPageCount, "/insights", "editorial insight cards");
 for (const marker of ["min read", "Read insight", "v4-insight-waterfall", "v4-insight-funnel", "v4-insight-bridge", "v4-insight-ladder", "v4-insight-architecture"]) {

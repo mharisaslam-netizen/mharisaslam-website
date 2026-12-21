@@ -84,6 +84,11 @@ async function runInteractions(page, viewport, engineName) {
 
   await page.goto(`${baseUrl}/use-cases`, { waitUntil: "domcontentloaded", timeout: 30000 });
   const initialCount = Number(await page.locator("#case-count").innerText());
+  await page.locator("#case-query").fill("inventory");
+  const searched = Number(await page.locator("#case-count").innerText());
+  if (searched < 1 || searched >= initialCount) issues.push("case search did not narrow results");
+  await page.locator("#reset-filters").click();
+  if (await page.locator("#case-query").inputValue()) issues.push("search not reset");
   const firstFilter = page.locator('#case-filters button[data-filter-value]:not([data-filter-value="All"])').first();
   await firstFilter.click();
   const filteredCount = Number(await page.locator("#case-count").innerText());
@@ -95,6 +100,19 @@ async function runInteractions(page, viewport, engineName) {
   await page.locator("#tab-cash").click();
   if (await page.locator("#tab-cash").getAttribute("aria-selected") !== "true") issues.push("Business Performance cash tab not selected");
   if (!await page.locator("#panel-cash").isVisible()) issues.push("Business Performance cash panel not visible");
+
+  for (const [market, original, alternate] of [["oman", "OMR 280", "OMR 400"], ["qatar", "+QAR 7", "−QAR 3"]]) {
+    await page.goto(`${baseUrl}/markets/${market}`, { waitUntil: "domcontentloaded", timeout: 30000 });
+    const reading = page.locator(".result:visible strong");
+    if ((await reading.innerText()).trim() !== original) issues.push(market + ": initial example");
+    await page.locator('label[for="choice1"]').click();
+    if ((await reading.innerText()).trim() !== alternate) issues.push(market + ": switched example");
+    await page.locator(".next a").first().click();
+    await page.waitForSelector("#topic");
+    if (await page.locator("#topic").inputValue() !== market) issues.push(market + ": lost subject");
+    const address = new URL(await page.locator("#draft").getAttribute("href"));
+    if (address.protocol !== "mailto:" || !address.searchParams.get("subject")?.toLowerCase().startsWith(market)) issues.push(market + ": email draft");
+  }
 
   await page.goto(`${baseUrl}/contact`, { waitUntil: "domcontentloaded", timeout: 30000 });
   for (const href of ["tel:+96898110669", "https://wa.me/96898110669", "mailto:haris@mharisaslam.com"]) {
