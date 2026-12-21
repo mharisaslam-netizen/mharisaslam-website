@@ -2,7 +2,8 @@
 export const editorialTitles = {
   "/contact": "Contact Haris Aslam | GCC Commerce & Retail",
   "/insights": "GCC Commerce, Growth & Transformation Insights | Haris Aslam",
-  "/insights/etisalat-eand-strategy-reset-2026": "Etisalat e& Strategy Reset 2026 | Haris Aslam",
+  "/insights/etisalat-eand-strategy-reset-2026": "Why e& Returned to Etisalat and What It Means for AI",
+  "/insights/gcc-omnichannel-retail-operating-model": "How to Choose a GCC Omnichannel Retail Platform | Haris Aslam",
   "/track-record/salman-miraq": "Salman & Miraq: Retail Operating Experience | Haris Aslam",
   "/use-cases/retail-clearance-stock-profitability": "Retail Clearance, Stock & Profitability | Haris Aslam",
   "/use-cases/leading-saudi-bank-commerce-ecosystem": "Saudi Bank Commerce Ecosystem | Haris Aslam",
@@ -61,6 +62,12 @@ export function applySearchPublishing(page) {
     const end = page.v3Body.indexOf("</section>");
     if (end < 0 || !page.v3Body.slice(0, end).includes("<h1")) throw new Error(`Collection hero missing: ${page.path}`);
     updated = { ...updated, dateModified: "2026-11-17", v3Body: page.v3Body.slice(0, end + 10) + topicCollectionsHtml() + page.v3Body.slice(end + 10) };
+  }
+  if (updated.path === "/insights/etisalat-eand-strategy-reset-2026") {
+    updated = {...updated, dateModified:"2026-12-21", description:"What changed as e& returned to Etisalat? Read the portfolio decisions and four business priorities behind its network and AI strategy."};
+  }
+  if (updated.path === "/insights/gcc-omnichannel-retail-operating-model") {
+    updated = {...updated, dateModified:"2026-12-21", description:"Compare GCC retail platforms on store stock accuracy, order routing, returns and fulfilment cost. See when delivery turns a profitable order into a loss."};
   }
   return updated;
 }

@@ -23,6 +23,8 @@ const priorityIndexPaths = new Set([
   "/gcc-executive-profile",
   "/business-performance",
   "/gcc-growth-transformation",
+  "/ar/markets/oman",
+  "/ar/markets/qatar",
   "/markets/oman",
   "/markets/qatar",
   "/markets/saudi-arabia",
@@ -65,6 +67,8 @@ const commercialBridgePaths = new Set(["/", "/about", "/track-record", "/use-cas
 const root = fileURLToPath(new URL("..", import.meta.url));
 const assetVersion = (process.env.VERCEL_GIT_COMMIT_SHA || process.env.GITHUB_SHA || "local").slice(0, 12);
 const versionUiAssets = html => html
+  .replaceAll('/assets/market-math.js"', `/assets/market-math.js?v=${assetVersion}"`)
+  .replaceAll('/assets/market-math.css"', `/assets/market-math.css?v=${assetVersion}"`)
   .replaceAll('/assets/profile-navigation.css"', `/assets/profile-navigation.css?v=${assetVersion}"`)
   .replaceAll('/assets/profile.css"', `/assets/profile.css?v=${assetVersion}"`)
   .replaceAll('/assets/profile-contact.js"', `/assets/profile-contact.js?v=${assetVersion}"`)
@@ -143,7 +147,7 @@ function render(page) {
   const socialImage = page.ogImage || `${site.origin}/assets/og-card.png`;
   const socialImageAlt = page.ogImageAlt || "Muhammad Haris Aslam, operator, builder and transformation leader";
   const head = `<!doctype html>
-<html lang="en">
+${page.lang === 'ar' ? '<html lang="ar" dir="rtl">' : '<html lang="en">'}
 <head>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-QW1VSXTK3G"></script>
   <script>
@@ -160,6 +164,10 @@ function render(page) {
   <meta name="description" content="${escapeHtml(page.description)}">
   <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
   <link rel="canonical" href="${url}">
+  ${page.market ? `<link rel="alternate" hreflang="en" href="${site.origin}/markets/${page.market}">
+  <link rel="alternate" hreflang="ar" href="${site.origin}/ar/markets/${page.market}">
+  <link rel="alternate" hreflang="x-default" href="${site.origin}/markets/${page.market}">
+  <link rel="stylesheet" href="/assets/market-math.css">` : ""}
   <meta property="og:type" content="${page.type === "ProfilePage" ? "profile" : page.type === "Article" ? "article" : "website"}">
   <meta property="og:site_name" content="${site.name}">
   <meta property="og:title" content="${escapeHtml(page.title)}">
@@ -238,6 +246,10 @@ function breadcrumbItems(path) {
     const page = allPages.find(item => item.path === path);
     return [["Home", "/"], ["Use Cases", "/use-cases"], [page.h1, path]];
   }
+  if (path.startsWith("/ar/markets/") || ["/markets/oman","/markets/qatar"].includes(path)) {
+    const current = allPages.find(item=>item.path===path);
+    return [[current.lang === "ar" ? "الرئيسية" : "Home","/"],[current.h1,path]];
+  }
   const parts = path.split("/").filter(Boolean); let acc = "";
   const hubLabels = { "/gcc-growth-transformation":"GCC Growth & Transformation", "/gcc-executive-profile":"Expertise", "/track-record":"Track Record", "/use-cases":"Use Cases", "/ai-transformation":"AI & Transformation", "/insights":"Insights", "/markets/uae":"UAE Growth & Transformation", "/markets/saudi-arabia":"Saudi Arabia Growth & Market Entry" };
   return [["Home","/"], ...parts.map(p => { acc += `/${p}`; const page = allPages.find(item => item.path === acc); return page ? [page.path === path ? page.h1 : hubLabels[page.path] || page.h1, acc] : null; }).filter(Boolean)];
@@ -248,7 +260,7 @@ function breadcrumbs(items) {
 function schemaGraph(page, url, crumbs) {
   const person = { "@type":"Person", "@id":`${site.origin}/#person`, name:site.name, url:`${site.origin}/about`, image:`${site.origin}/assets/haris-aslam.webp`, telephone:site.phone, sameAs:[site.linkedin], jobTitle:"GCC operator and business builder", description:"Operator, business builder and transformation leader across commerce, retail, marketplaces, enterprise technology and applied AI.", knowsAbout:["Retail transformation","Marketplace operating models","Digital commerce","GCC growth","Family-business transformation","Venture building","Applied AI","Payments and logistics"] };
   const website = { "@type":"WebSite", "@id":`${site.origin}/#website`, url:`${site.origin}/`, name:site.name, publisher:{"@id":person["@id"]}, inLanguage:"en" };
-  const webpage = { "@type":page.type === "Article" ? "WebPage" : page.type, "@id":`${url}#webpage`, url, name:page.title, description:page.description, isPartOf:{"@id":website["@id"]}, about:{"@id":person["@id"]}, inLanguage:"en", breadcrumb:{"@id":`${url}#breadcrumb`} };
+  const webpage = { "@type":page.type === "Article" ? "WebPage" : page.type, "@id":`${url}#webpage`, url, name:page.title, description:page.description, isPartOf:{"@id":website["@id"]}, about:{"@id":person["@id"]}, inLanguage:page.lang || "en", breadcrumb:{"@id":`${url}#breadcrumb`} };
   if (page.type === "ProfilePage") webpage.mainEntity = {"@id":person["@id"]};
   const breadcrumb = { "@type":"BreadcrumbList", "@id":`${url}#breadcrumb`, itemListElement:crumbs.map(([name, href], index) => ({"@type":"ListItem",position:index+1,name,item:`${site.origin}${href === "/" ? "/" : href}`})) };
   if (page.market) {

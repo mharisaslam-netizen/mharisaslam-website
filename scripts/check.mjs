@@ -75,7 +75,17 @@ for (const file of htmlFiles) {
   const route = routeFor(file);
   const html = await readFile(file, "utf8");
   if (route !== "/404") {
-    count(html, /<html lang="en">/gi, 1, route, "language");
+    const arabic = route.startsWith("/ar/markets/");
+    count(html, arabic ? /<html lang="ar" dir="rtl">/gi : /<html lang="en">/gi, 1, route, "language");
+    if (/^\/(ar\/)?markets\/(oman|qatar)$/.test(route)) {
+      const country = route.split("/").pop();
+      for (const [locale,prefix] of [["ar","/ar"],["en",""],["x-default",""]]) {
+        if (!html.includes(`hreflang="${locale}" href="${site.origin}${prefix}/markets/${country}"`)) errors.push(route + ": missing language link " + locale);
+      }
+      for (const token of ['id="calculator"', '/assets/market-math.js', '/assets/market-math.css', 'id="worked-example"', '/contact?market='+country]) {
+        if (!html.includes(token)) errors.push(route + ": missing " + token);
+      }
+    }
     count(html, /<meta name="viewport"/gi, 1, route, "viewport");
     count(html, /<main id="main">/gi, 1, route, "main");
     count(html, /<main\b/gi, 1, route, "main landmark");

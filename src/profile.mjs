@@ -1,4 +1,5 @@
 // Public archive pages use only published roles, articles and hypothetical examples.
+import { marketMath, arabicBody, arabicMarkets } from './market-math.mjs';
 import { site } from './v2-content.mjs';
 import { expandedLibraryCases } from './v4-expansion.mjs';
 
@@ -59,6 +60,9 @@ const refresh = { profile: true, dateModified:'2026-12-21' };
 export const marketPages = Object.entries(markets).map(([key,m]) => ({
   ...refresh, market:key, path:'/markets/'+key, kind:'market', type:'CollectionPage', title:m.title, description:m.description, h1:m.subject+' in '+m.label
 }));
+for (const [market,m] of Object.entries(arabicMarkets)) {
+  marketPages.push({ ...refresh, path:'/ar/markets/'+market, lang:'ar', market, kind:'market', type:'CollectionPage', title:m.title, description:m.description, h1:m.h1 });
+}
 export function withProfile(p) {
   if (p.path === '/') return { ...refresh, path:'/', type:'ProfilePage', kind:'home', h1:'Haris Aslam', title:'Haris Aslam | Retail and Digital Commerce in Oman and Qatar',
     description:'Muhammad Haris Aslam on retail turnaround, e-commerce and marketplaces in Oman and Qatar. Career history, worked examples and writing from Doha.',
@@ -163,7 +167,7 @@ function home() {
 }
 function market(key) {
   const m = markets[key], other = key==='qatar'?'oman':'qatar';
-  return `<section class="scene">${view(key,true)}<div class="wrap">${label(m.city+' / '+m.label)}<h1>${m.subject} in ${m.label}</h1><p>${m.summary}</p></div></section>
+  return `<section class="scene">${view(key,true)}<div class="wrap"><a class="mc-lang" lang="ar" dir="rtl" href="/ar/markets/${key}">العربية</a>${label(m.city+' / '+m.label)}<h1>${m.subject} in ${m.label}</h1><p>${m.summary}</p></div></section>
   <section class="wrap group work" id="worked-example">
     <div>${label('Worked example')}<h2>${m.question}</h2><p>${m.explanation}</p><p>${m.detail}</p></div>
     <div class="model"><fieldset><legend>Illustrative figures · ${m.label}</legend>
@@ -172,6 +176,7 @@ function market(key) {
     </fieldset></div>
     <div class="lesson"><strong>What changes</strong><p>${m.conclusion}</p></div>
   </section>
+  ${marketMath(key)}
   <section class="wash"><div class="wrap group split"><div>${label('Further reading')}<h2>${m.reading}</h2></div><div>${m.links.map(item).join('')}</div></div></section>
   <section class="wrap group split"><div>${label('Field notes')}<h2>Related questions</h2></div><div>${questions(m.questions)}</div></section>
   <div class="wrap next"><a href="/contact?market=${key}">Correspondence about ${m.label} </a><a href="/markets/${other}">Explore ${markets[other].label} </a></div>`;
@@ -189,7 +194,14 @@ function contact() {
     </div><p class="contact-note">Email opens in your app. Nothing is sent from this page. Contact links record clicks only, without message content.</p></div></div>`;
 }
 export function profileBody(page) {
+  if (page.lang === 'ar') {
+    return `<body class="profile"><a class="skip-link" href="#main">انتقل إلى المحتوى</a>
+      <div dir="ltr" lang="en">${header(page.path)}</div>
+      <main id="main">${arabicBody(page.market)}</main>
+      <div dir="ltr" lang="en">${footer}</div>
+      <script src="/assets/site-ui.js" defer></script><script src="/assets/market-math.js" defer></script></body>`;
+  }
   const markup = `<body class="profile"><a class="skip-link" href="#main">Skip to content</a>${header(page.path)}<main id="main">${page.market?market(page.market):page.path==='/contact'?contact():home()}</main>${footer}
-  <script src="/assets/site-ui.js" defer></script>${page.path==='/contact'?'<script src="/assets/profile-contact.js" defer></script>':''}</body>`;
+  <script src="/assets/site-ui.js" defer></script>${page.market?'<script src="/assets/market-math.js" defer></script>':''}${page.path==='/contact'?'<script src="/assets/profile-contact.js" defer></script>':''}</body>`;
   return page.market ? markup.replaceAll('href="/contact"', `href="/contact?market=${page.market}"`) : markup;
 }
