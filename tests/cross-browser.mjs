@@ -42,6 +42,36 @@ async function inspect(page) {
 
 async function runInteractions(page, viewport, engineName) {
   const issues = [];
+  const caseChecks = [
+    ["telco-led-national-marketplace", "+7 QAR", "−1 QAR"],
+    ["retail-group-transformation", "+90 OMR", "−40 OMR"]
+  ];
+  for (const [caseSlug, initial, alternative] of caseChecks) {
+    await page.goto(`${baseUrl}/use-cases/${caseSlug}`, { waitUntil: "domcontentloaded", timeout: 30000 });
+    const model = page.locator("#case-model");
+    const initialResult = model.locator(".ce-scenario-0 .ce-amount");
+    const alternativeResult = model.locator(".ce-scenario-1 .ce-amount");
+    if (!await initialResult.isVisible() || (await initialResult.innerText()).trim() !== initial) issues.push(`${caseSlug}: incorrect initial contribution`);
+
+    const option = model.locator('label[for="ce-scenario-1"]');
+    if (viewport.width < 768) await option.tap();
+    else await option.click();
+    if (!await alternativeResult.isVisible() || (await alternativeResult.innerText()).trim() !== alternative || await initialResult.isVisible()) {
+      issues.push(`${caseSlug}: contribution did not change after selecting the alternative`);
+    }
+
+    await page.locator(".ce-disclosure summary").click();
+    if (!await page.locator(".ce-detail-body").isVisible()) issues.push(`${caseSlug}: detailed method did not open`);
+    const expanded = await inspect(page);
+    if (expanded.scrollWidth > expanded.clientWidth + 2) issues.push(`${caseSlug}: expanded method overflows ${expanded.scrollWidth}/${expanded.clientWidth}`);
+
+    await page.locator('.ce-actions a[href="#case-contact"]').click();
+    const cta = page.locator("#case-contact .ce-button");
+    if (!new URL(page.url()).hash.endsWith("case-contact") || await cta.getAttribute("href") !== "/contact") {
+      issues.push(`${caseSlug}: contact action does not reach the contact link`);
+    }
+  }
+
   await page.goto(`${baseUrl}/insights/marketplace-economics-gmv-revenue-contribution-gcc`, { waitUntil: "load", timeout: 30000 });
   await page.getByLabel("Platform-funded incentive", { exact: true }).fill("16");
   if (await page.locator('[data-model-output="contribution"]').innerText() !== "0.00") issues.push("calculator did not update the zero-contribution scenario");
@@ -97,7 +127,7 @@ await Promise.all(Object.entries(engines).map(async ([engineName, engine]) => {
         viewport: { width: viewport.width, height: viewport.height },
         deviceScaleFactor: 1,
         hasTouch: viewport.width <= 768,
-        isMobile: viewport.width < 768
+        isMobile: viewport.width < 768 && engineName !== "firefox"
       });
       const page = await context.newPage();
       let currentRoute = "";

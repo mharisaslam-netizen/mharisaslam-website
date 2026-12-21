@@ -248,12 +248,19 @@ for (const page of pages.filter(page => page.kind === "case")) {
     // Guard against an empty case, not an SEO word-count target. The source facts,
     // authority, economics and risk sections above carry the content contract.
     if (aiWords < 300) errors.push(`${page.path}: incomplete AI operating case, found ${aiWords} words`);
-  } else if (html.includes("v4-note-hero")) {
+  } else if (html.includes("v4-note-hero") || (page.path === "/use-cases/telco-led-national-marketplace" && html.includes("case-experience ce-telco"))) {
     for (const marker of ["Executive summary", "Business problem and commercial opportunity", "Solution, technology and operating model", "Implementation, KPIs and risk"]) {
       if (!html.includes(marker)) errors.push(`${page.path}: missing strategy-note section ${marker}`);
     }
     if (!/Modeled business impact|Business impact boundary/i.test(html)) errors.push(`${page.path}: missing strategy-note impact boundary`);
-    atLeast(html, /class="v4-case-exhibit/g, 3, page.path, "strategy-note exhibits");
+    if (html.includes("case-experience ce-telco")) {
+      atLeast(html, /class="v4-case-exhibit/g, 2, page.path, "strategy-note exhibits");
+      for (const marker of ['id="case-model"', 'id="ce-scenario-0"', 'id="ce-scenario-1"', 'id="case-plan"', 'id="case-contact"']) {
+        if (!html.includes(marker)) errors.push(`${page.path}: missing case interaction ${marker}`);
+      }
+    } else {
+      atLeast(html, /class="v4-case-exhibit/g, 3, page.path, "strategy-note exhibits");
+    }
     atLeast(v3WordCount(html), 600, page.path, "strategy-note words");
   } else {
     errors.push(`${page.path}: unknown use-case presentation`);
