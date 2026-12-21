@@ -1,0 +1,28 @@
+.mc{display:grid;grid-template-columns:1.03fr 1fr;gap:24px 6%;align-items:center;padding-block:34px;border-block:1px solid var(--line);scroll-margin-top:92px}
+.mc h2{font-size:clamp(1.8rem,3vw,2.55rem);letter-spacing:-.033em;line-height:1.13}
+.mc p,.mc-faq p{margin-top:12px;color:var(--muted)}
+.mc-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 18px;margin-block:22px 12px}
+.mc-fields label{display:flex;flex-direction:column;justify-content:space-between;gap:6px;font-size:.88rem;font-weight:550}
+.mc-fields input{width:100%;box-sizing:border-box;border-radius:10px;min-height:48px;padding:10px 12px;color:var(--ink);background:var(--paper);border:1px solid #baccc8;font:600 17px DM,Arial,sans-serif}
+.mc-fields input[aria-invalid=true]{border-color:#a32e25}
+.mc-output{padding:clamp(20px,3vw,35px);border-radius:22px;background:#103e3d;color:white;min-width:0}
+.mc[data-market=qatar] .mc-output{background:#532735}
+.mc-output dl div{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #ffffff3f;padding:14px 0;font-size:.97rem}
+.mc-output dl div:first-child{display:block;padding-top:0}
+.mc-output dd{font-size:1.15rem;font-weight:650;color:#bde9d5;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;min-width:0}
+.mc[data-market=qatar] dd{color:#ffdcbd}
+.mc-output dl div:first-child dd{font-size:clamp(1.9rem,4vw,3.1rem);line-height:1.24;letter-spacing:-.04em;margin-top:6px}
+.mc-output p{color:#fafafa;font-size:.96rem}
+.mc button,.mc summary,.mc-faq summary{background:none;border:0;padding:12px 0;font:600 1rem/1.45 DM,Arial,sans-serif;color:var(--sea);cursor:pointer}
+.mc details{grid-column:1/-1}.mc details p{max-width:780px}
+.mc-lang{display:inline-flex;align-items:center;min-height:44px;padding:4px 17px;border-radius:30px;border:1px solid #ffffffa0;color:white!important;font:600 17px Arial,sans-serif;position:relative;z-index:1;margin-bottom:12px;background:#10292cdc}
+.mc-note{padding-inline-start:16px;border-inline-start:3px solid var(--sea);margin-top:18px}
+.mc-read,.mc-faq{display:block;border-block-end:1px solid var(--line);padding-block:15px}
+.mc-read{color:var(--sea);font-weight:600}
+html[lang=ar] main,html[lang=ar] main :is(p,h1,h2,summary,button,label,dt,a){font-family:Tahoma,Arial,"Noto Sans Arabic",sans-serif;letter-spacing:normal;text-transform:none;line-height:1.8}
+html[lang=ar] main .scene:before{background:linear-gradient(270deg,#0c2025ed,#0c2025bc 53%,#0c20255c)}
+html[lang=ar] main .scene h1{font-size:clamp(32px,4.1vw,60px);line-height:1.4}
+html[lang=ar] main h2{line-height:1.5}
+html[lang=ar] main .scene p{color:#fff}
+html[lang=ar] .mc-output dd{font-family:DM,Arial,sans-serif}
+@media(max-width:780px){.mc{grid-template-columns:100%;gap:15px}.mc-output dl div:not(:first-child){flex-wrap:wrap}.mc-fields{gap:12px}.mc-fields label{font-size:.86rem}.mc button,.mc summary{font-size:.95rem}html[lang=ar] main .scene:before{background:linear-gradient(0deg,#0c2025 58%,#0c20252b)}.mc :is(h2,dd){overflow-wrap:anywhere}}

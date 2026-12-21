@@ -1,0 +1,93 @@
+const scenarios = {
+  oman: {
+    title: ['How much cash will a markdown release?', 'كم سيولة يوفر خفض السعر؟'],
+    hint: ['Compare sales over four weeks. Use Omani rials and whole units.', 'قارن المبيعات خلال أربعة أسابيع. أدخل الأسعار بالريال العُماني والكميات بأعداد صحيحة.'],
+    inputs: [
+      ['Stock on hand','عدد القطع المتاحة',50,1], ['Cost per unit','تكلفة القطعة',8,.001],
+      ['Original price','السعر الأصلي',14,.001], ['Reduced price','السعر بعد التخفيض',10,.001],
+      ['Sales at full price, units','المبيعات بالسعر الأصلي (قطعة)',20,1], ['Sales after discount, units','المبيعات بعد التخفيض (قطعة)',40,1]
+    ],
+    rows: [
+      ['Change in cash receipts','التغيّر في المتحصلات النقدية'],
+      ['Change in gross profit','التغيّر في مجمل الربح'],
+      ['Units needed to match gross profit','عدد القطع اللازم للحفاظ على مجمل الربح'],
+      ['Stock remaining at cost after markdown','تكلفة المخزون المتبقي بعد التخفيض']
+    ],
+    method: [
+      'Multiply the selling price by the units sold to find cash receipts. Subtract the cost of those units for gross profit. The example assumes immediate payment and excludes selling costs. Compare the same period in both scenarios.',
+      'المتحصلات النقدية تساوي سعر البيع مضروبًا في عدد القطع المبيعة. ولحساب مجمل الربح نطرح تكلفة تلك القطع من المتحصلات. يفترض المثال سداد الثمن فورًا ويستبعد مصاريف البيع. قارن الخيارين على مدى الفترة نفسها.'
+    ]
+  },
+  qatar: {
+    title: ['How large should the basket be for free delivery?', 'ما الحد الأدنى لقيمة الطلب لتقديم توصيل مجاني؟'],
+    hint: ['Enter amounts in Qatari riyals. Use gross margin as a percentage of sales.', 'أدخل المبالغ بالريال القطري، وهامش الربح الإجمالي كنسبة مئوية من المبيعات.'],
+    inputs: [
+      ['Basket value','قيمة الطلب',120,.01], ['Gross margin (%)','هامش الربح الإجمالي (%)',25,.01],
+      ['Payment and packing','رسوم الدفع والتغليف',8,.01], ['Courier cost','تكلفة التوصيل',25,.01],
+      ['Delivery fee charged','رسوم التوصيل على العميل',10,.01], ['Target contribution','هامش المساهمة المستهدف بالريال',7,.01]
+    ],
+    rows: [
+      ['Basket for target contribution','قيمة الطلب لتحقيق المساهمة المستهدفة'],
+      ['Break-even basket','قيمة الطلب عند نقطة التعادل'],
+      ['Contribution with fee','المساهمة عند تحصيل رسوم التوصيل'],
+      ['Contribution with free delivery','المساهمة عند تقديم توصيل مجاني']
+    ],
+    method: [
+      'Divide payment, packing and courier costs plus the target contribution by the gross margin as a decimal. This assumes constant costs per order and a constant margin. It excludes fixed costs, returns and customer acquisition. For retailers selling their own stock.',
+      'اجمع رسوم الدفع والتغليف وتكلفة التوصيل والمساهمة المستهدفة، ثم اقسم المجموع على هامش الربح الإجمالي بصيغته العشرية. يفترض الحساب ثبات الهامش وتكاليف الطلب الواحد، ويستبعد التكاليف الثابتة والمرتجعات وتكلفة استقطاب العميل. يخص المثال متجرًا يبيع بضاعته مباشرة.'
+    ]
+  }
+};
+
+export function marketMath(key, ar = false) {
+  const c = scenarios[key], i = ar ? 1 : 0;
+  const fields = c.inputs.map(row => `<label>${row[i]}<input type="text" dir="ltr" inputmode="${row[3] === 1 ? 'numeric' : 'decimal'}" data-step="${row[3]}" value="${row[2]}" autocomplete="off" maxlength="12"></label>`).join('');
+  const rows = c.rows.map(row => `<div><dt>${row[i]}</dt><dd><bdi dir="ltr"></bdi></dd></div>`).join('');
+  return `<section id="calculator" class="wrap mc" data-market="${key}" hidden>
+  <div><h2>${c.title[i]}</h2><p>${c.hint[i]}</p><div class="mc-fields">${fields}</div>
+  <button type="button">${ar?'استعادة أرقام المثال':'Reset example'}</button></div>
+  <div class="mc-output" aria-live="polite" aria-atomic="true"><dl>${rows}</dl><p></p></div>
+  <details><summary>${ar?'طريقة الحساب والافتراضات':'How the calculation works'}</summary><p>${c.method[i]}</p></details></section>`;
+}
+
+export const arabicMarkets = {
+  oman: {
+    name: 'عُمان', city: 'مسقط',
+    title: 'تصريف المخزون الراكد في عُمان | حاسبة السيولة والربح',
+    description: 'كيف يؤثر خفض السعر على سيولة متاجر التجزئة في عُمان؟ قارن المتحصلات ومجمل الربح واحسب عدد القطع التي يجب بيعها قبل اتخاذ قرار التخفيض.',
+    h1: 'متى يستحق المخزون الراكد تخفيض السعر؟',
+    intro: 'قد تبقى سلعة على الرف في مسقط بينما يطلبها العملاء في صحار. قبل تخفيض سعرها في جميع الفروع، أقارن حصيلة البيع بتكلفة نقلها إلى الفرع الذي يحتاج إليها.',
+    question: 'كيف تزيد السيولة وينخفض الربح؟',
+    answer: 'لنفترض أن المتجر اشترى 50 قطعة بتكلفة 8 ريالات عُمانية للقطعة. إذا باع 20 قطعة بسعر 14 ريالًا، يحصل على 280 ريالًا ويحقق مجمل ربح قدره 120 ريالًا. وإذا باع 40 قطعة بسعر 10 ريالات، يحصل على 400 ريال وينخفض مجمل الربح إلى 80 ريالًا.',
+    decision: 'يضيف التخفيض 120 ريالًا إلى المتحصلات ويخفض مجمل الربح بمقدار 40 ريالًا. وللحفاظ على الربح الأصلي، يجب بيع 60 قطعة بالسعر المخفض، بينما المتاح 50 قطعة فقط.',
+    faq: [
+      ['متى يكون نقل المخزون بين الفروع أفضل؟','إذا كان الفرع الآخر يستطيع البيع بالسعر الأصلي، أقارن فرق الربح بتكلفة النقل والمناولة واحتمال بقاء بعض القطع من دون بيع.'],
+      ['ما أول تقرير أراجعه؟','أبدأ بتكلفة المخزون حسب الصنف والفرع، ثم أراجع تاريخ آخر عملية بيع والكمية المطلوبة من المورد. قد يتزامن التخفيض مع وصول طلبية جديدة تزيد المخزون مرة أخرى.']
+    ],
+    links:[['/use-cases/retail-clearance-stock-profitability','تجربة تصريف المخزون وربحية المتجر'],['/use-cases/retail-group-transformation','خطة لتحسين أداء التجزئة خلال 90 يومًا']]
+  },
+  qatar: {
+    name: 'قطر', city: 'الدوحة',
+    title: 'حاسبة الحد الأدنى للتوصيل المجاني في قطر | Haris Aslam',
+    description: 'احسب قيمة الطلب التي تغطي تكلفة التوصيل المجاني في قطر وتحقق هامش المساهمة المستهدف بعد خصم تكلفة البضاعة ورسوم الدفع والتغليف.',
+    h1: 'كم يجب أن تبلغ قيمة الطلب لتغطية التوصيل المجاني في قطر؟',
+    intro: 'قد يحقق متجر في الدوحة ربحًا من بيع المنتج ثم يخسر عند توصيله. أبدأ بحساب المبلغ المتبقي من كل طلب بعد دفع تكاليف البضاعة والتغليف والدفع والتوصيل.',
+    question: 'متى يتحول طلب بقيمة 120 ريالًا إلى خسارة؟',
+    answer: 'لنفترض أن تكلفة البضاعة 90 ريالًا قطريًا، ورسوم الدفع والتغليف 8 ريالات، وتكلفة التوصيل 25 ريالًا. إذا دفع العميل 10 ريالات للتوصيل، يتبقى للمتجر 7 ريالات من الطلب قبل التكاليف الثابتة. وإذا أعفاه المتجر من الرسوم، يخسر 3 ريالات.',
+    decision: 'عند هامش ربح إجمالي قدره 25٪ وتكاليف أخرى قدرها 33 ريالًا للطلب، تبلغ نقطة التعادل مع التوصيل المجاني 132 ريالًا. وللحفاظ على مساهمة قدرها 7 ريالات، يجب أن تبلغ قيمة الطلب 160 ريالًا.',
+    faq: [
+      ['هل أطبق حدًا واحدًا في جميع المناطق؟','أقارن تكلفة التوصيل ونسبة نجاح التسليم من المحاولة الأولى في كل منطقة. فإذا اختلفت التكلفة، أحسب نقطة التعادل لكل منطقة قبل اعتماد حد موحد.'],
+      ['هل ينطبق الحساب على منصات البيع متعددة التجار؟','إذا كانت المنصة وسيطًا، أبدأ بالعمولة والرسوم التي تحتفظ بها، ثم أخصم ما تتحمله من تكاليف الدفع والتوصيل والمرتجعات.']
+    ],
+    links:[['/insights/qatar-ecommerce-licence-2026-merchant-economics','تكلفة تشغيل متجر إلكتروني في قطر'],['/insights/marketplace-economics-gmv-revenue-contribution-gcc','حساب ربحية الطلب في منصات التجارة الإلكترونية']]
+  }
+};
+export function arabicBody(key) {
+  const c = arabicMarkets[key], other = key === 'oman' ? 'qatar' : 'oman';
+  return `<section class="scene"><img src="/assets/profile-${key}.webp" alt="" width="1672" height="941" fetchpriority="high"><div class="wrap"><a class="mc-lang" lang="en" href="/markets/${key}">English</a><p class="label">${c.city} · ${c.name}</p><h1>${c.h1}</h1><p>${c.intro}</p></div></section>
+  <section class="wrap group split" id="worked-example"><div><p class="label">مثال توضيحي</p><h2>${c.question}</h2></div><div><p>${c.answer}</p><p class="mc-note">${c.decision}</p></div></section>
+  ${marketMath(key,true)}
+  <section class="wrap group split"><h2>أسئلة عملية</h2><div>${c.faq.map(([q,a])=>`<details class="mc-faq"><summary>${q}</summary><p>${a}</p></details>`).join('')}</div></section>
+  <section class="wash"><div class="wrap group split"><h2>قراءات بالإنجليزية</h2><div>${c.links.map(([u,l])=>`<a class="mc-read" href="${u}" hreflang="en">${l} ←</a>`).join('')}</div></div></section>
+  <div class="wrap next"><a href="/contact?market=${key}">مراسلات حول المقال</a><a href="/ar/markets/${other}">المزيد عن ${arabicMarkets[other].name}</a></div>`;
+}
