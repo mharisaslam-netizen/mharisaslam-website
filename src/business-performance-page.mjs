@@ -3,8 +3,9 @@ export const businessPerformancePage = {
   type: "WebPage",
   kind: "business-performance",
   v3: true,
+  dateModified: "2026-12-21",
   title: "GCC Retail Turnaround & Working Capital | Haris Aslam",
-  description: "An operator's perspective on stronger margins, healthier cash and disciplined growth for established businesses in Qatar, Oman, Saudi Arabia and Bahrain.",
+  description: "Four ways to review margins, cash, growth and delegation in GCC retail. Worked examples from Oman and the UAE, plus a family business health assessment.",
   eyebrow: "Business Performance",
   h1: "Stronger margins. Healthier cash flow. Growth you can execute.",
   intro: "An operator’s perspective on the commercial and operating questions facing established businesses across the GCC.",
@@ -17,9 +18,9 @@ export const businessPerformancePage = {
         <p class="bp-eyebrow bp-pill">BUSINESS PERFORMANCE</p>
         <h1>Stronger margins.<br>Healthier cash flow.<br><span>Growth you can execute.</span></h1>
         <div class="bp-spectrum" aria-hidden="true"></div>
-        <p class="bp-hero-intro">As a business grows across stores, products or channels, sales tell only part of the story. The next decisions shape how much growth earns, how quickly it turns into cash and how consistently the team can deliver.</p>
+        <p class="bp-hero-intro">A buyer wins a discount. Sales grow. The bank balance falls. I follow a purchase from the supplier’s invoice to the customer’s payment to see where the cash went.</p>
         <p class="bp-hero-support">An operator’s perspective on the commercial and operating questions facing established businesses across the GCC.</p>
-        <div class="bp-actions"><a class="bp-button bp-button-light" href="#operating-questions">Explore the operating questions</a><a class="bp-button bp-button-outline" href="#operating-evidence">View the experience</a></div>
+        <div class="bp-actions"><a class="bp-button bp-button-light" href="#operating-questions">Explore four decisions</a><a class="bp-button bp-button-outline" href="#operating-evidence">Operating history</a></div>
       </div>
       <div class="bp-hero-visual">
         <figure class="bp-operating-image"><img src="/assets/business-performance-hero.webp" alt="Conceptual illustration connecting retail, inventory, fulfilment and disciplined business operations" width="1200" height="800" fetchpriority="high"><figcaption>Commercial decisions. Connected operations.</figcaption></figure>
@@ -51,30 +52,35 @@ export const businessPerformancePage = {
           <p class="bp-panel-kicker">READ THE ECONOMICS</p><h3>What does each sale<br>really contribute?</h3><p>Revenue can hide discounting, weak product mix and expensive service. Read performance by product, customer and channel, including the cost of fulfilment, returns and support.</p>
           <div class="bp-decision-block"><span>THE DECISION</span><p>Where should pricing, assortment, customer terms or channel effort change before more volume is added?</p></div>
           <h4>Put the evidence on one page</h4><ul><li>Sales and gross margin by category or channel</li><li>Discounts, returns and cost to serve</li><li>Contribution after the costs that move with the sale</li></ul>
-          <p class="bp-panel-bottom">A useful result: a clear view of what to grow, reprice, simplify or stop.</p>
+          <div class="bp-worked"><h4>Illustrative example</h4><p>On a sale of AED 100, goods cost AED 65 and fulfilment costs AED 15. A 10% price cut halves contribution from AED 20 to AED 10. It takes twice as many orders to earn the same amount.</p></div><div class="bp-paths"><a href="/use-cases/retail-group-transformation">Retail turnaround</a><a href="/use-cases/retail-clearance-stock-profitability">Stock clearance</a><a href="/use-cases/ai-category-merchandising-copilot">Category decisions</a></div>
         </div>
         <div class="bp-question-panel" id="panel-cash" role="tabpanel" aria-labelledby="tab-cash" tabindex="0">
           <p class="bp-panel-kicker">FOLLOW THE CASH</p><h3>Where is cash waiting<br>to become useful again?</h3><p>Stock on the shelf, slow collections and supplier commitments compete for the same cash. Purchasing and sales decisions need to be read together, with finance and operations using the same facts.</p>
           <div class="bp-decision-block"><span>THE DECISION</span><p>Which purchases should slow down, which stock needs a commercial action and which collection issues need an accountable owner?</p></div>
           <h4>Put the evidence on one page</h4><ul><li>Stock age, sell-through and open purchase commitments</li><li>Receivables ageing, disputes and collection ownership</li><li>Supplier terms alongside expected customer receipts</li></ul>
-          <p class="bp-panel-bottom">A useful result: specific cash-release actions with their margin and service trade-offs visible.</p>
+          <div class="bp-worked"><h4>Illustrative example</h4><p>An extra 300 units at AED 72 tie up AED 21,600 before a single sale. A lower price on the rest of the order offsets some of that cost. Compare both invoices before approving the purchase.</p></div><div class="bp-paths"><a href="/use-cases/90-day-margin-to-cash-turnaround">90-day cash plan</a><a href="/use-cases/warehouse-working-capital-3pl">Warehouse capacity</a><a href="/use-cases/ai-working-capital-inventory-agent">Inventory review</a></div>
         </div>
         <div class="bp-question-panel" id="panel-growth" role="tabpanel" aria-labelledby="tab-growth" tabindex="0">
           <p class="bp-panel-kicker">PROVE THE NEXT STEP</p><h3>What must be true<br>before committing more?</h3><p>A new market, brand, store or digital channel creates another operating obligation. The case needs customer demand, commercial rights, landed cost and local delivery capacity to work together.</p>
           <div class="bp-decision-block"><span>THE DECISION</span><p>What is the smallest credible test, what capital does it put at risk and what evidence would justify the next commitment?</p></div>
           <h4>Put the evidence on one page</h4><ul><li>Customer demand and route-to-market assumptions</li><li>Landed contribution and working-capital requirement</li><li>Local capabilities, decision gates and stop conditions</li></ul>
-          <p class="bp-panel-bottom">A useful result: a staged growth decision, with explicit conditions for expanding or pausing.</p>
+          <div class="bp-worked"><h4>Illustrative example</h4><p>An additional branch needs AED 60,000 a month to cover fixed costs. At AED 30 contribution per order, it needs 2,000 additional orders each month. Sales diverted from nearby stores do not count as new demand.</p></div><div class="bp-paths"><a href="/use-cases/saudi-market-entry-distribution">Saudi distribution</a><a href="/use-cases/qatar-retail-market-entry-feasibility">Qatar retail entry</a><a href="/use-cases/multi-category-digital-commerce">Digital commerce</a></div>
         </div>
         <div class="bp-question-panel" id="panel-execution" role="tabpanel" aria-labelledby="tab-execution" tabindex="0">
           <p class="bp-panel-kicker">MAKE THE PLAN OPERABLE</p><h3>Can the team act<br>without another escalation?</h3><p>A business can outgrow its informal ways of working. Repeated exceptions, unclear authority and fragmented systems make routine decisions slow, even when the strategy is understood.</p>
           <div class="bp-decision-block"><span>THE DECISION</span><p>Which decisions belong with the team, what information do they need and which exceptions should come back to leadership?</p></div>
           <h4>Put the evidence on one page</h4><ul><li>Critical workflows and recurring points of delay</li><li>A named decision owner and clear escalation limits</li><li>A short operating review tied to margin, cash and service</li></ul>
-          <p class="bp-panel-bottom">A useful result: clearer accountability, fewer avoidable hand-offs and a way to check execution.</p>
+          <div class="bp-worked"><h4>Illustrative example</h4><p>If the founder signs every transfer, give two store managers a shared limit for one month. Record transfer time, the units sold after transfer and exceptions. Check whether the change actually saved time and recovered margin.</p></div><div class="bp-paths"><a href="/use-cases/retail-sop-and-customer-experience-reset">Store routines</a><a href="/use-cases/ai-retail-turnaround-cockpit">Retail review</a><a href="/use-cases/ai-last-mile-exception-manager">Delivery exceptions</a></div>
         </div>
       </div>
     </div>
   </div>
 </section>
+<section class="bp-family" id="family-ownership"><div class="bp-shell"><div class="bp-owner-in">
+    <img src="/assets/family-owners.webp" width="1536" height="1024" loading="lazy" alt="Illustration of two generations in a warehouse">
+    <div><p class="bp-eyebrow">FAMILY OWNERSHIP</p><h2>Which decisions still depend on the founder?</h2><p>An order can meet the buyer’s margin target and still cost more cash than the business has available. I look at who sets the limit, who checks the numbers and who can make an exception.</p>
+    <div class="bp-paths"><a href="/family-business-turnaround">Family business turnaround</a><a href="/family-business-turnaround#assessment">Health assessment</a></div></div>
+  </div></div></section>
 <section class="bp-approach-section bp-section" id="working-approach">
   <div class="bp-shell">
     <div class="bp-section-heading"><div><p class="bp-eyebrow">FROM QUESTION TO EXECUTION</p><h2>A practical way<br>to work through it.</h2></div><p>The analysis becomes useful when management can act on it and review the consequences.</p></div>
@@ -100,13 +106,13 @@ export const businessPerformancePage = {
   </div>
 </section>
 <section class="bp-reading-section bp-section">
-  <div class="bp-shell"><div class="bp-section-heading"><div><p class="bp-eyebrow">TAKE THE QUESTION FURTHER</p><h2>Thinking you can examine.</h2></div><p>Published perspectives on the decisions behind stronger performance.</p></div>
+  <div class="bp-shell"><div class="bp-section-heading"><div><p class="bp-eyebrow">TAKE THE QUESTION FURTHER</p><h2>Examples from the Gulf</h2></div><p>Published perspectives on the decisions behind stronger performance.</p></div>
     <div class="bp-reading-grid">
       <a class="bp-reading-card" href="/insights/distributor-cash-allocation-operating-system-ai"><span class="bp-reading-category">CASH &amp; DISTRIBUTION</span><h3>Where is cash trapped?</h3><p>A proposed framework for connecting stock, receivables and commercial choices to cash allocation.</p><span class="bp-reading-link">Read the perspective</span></a>
       <a class="bp-reading-card" href="/insights/marketplace-economics-gmv-revenue-contribution-gcc"><span class="bp-reading-category">COMMERCE ECONOMICS</span><h3>Growth beyond the headline.</h3><p>Follow the bridge from transaction value to revenue, contribution and cash.</p><span class="bp-reading-link">Read the perspective</span></a>
       <a class="bp-reading-card" href="/insights/saudi-market-entry-retail-commerce-economics"><span class="bp-reading-category">DISCIPLINED EXPANSION</span><h3>The economics before entry.</h3><p>Examine demand, landed contribution and operating readiness before expanding into Saudi Arabia.</p><span class="bp-reading-link">Read the perspective</span></a>
     </div>
-    <div class="bp-regional-note"><strong>A GCC perspective, with market-level decisions.</strong><p>The questions are relevant across Qatar, Oman, Saudi Arabia and Bahrain. Customer behaviour, commercial arrangements and operating requirements still need to be tested market by market.</p></div>
+    <div class="bp-local"><a href="/markets/uae#order-test">UAE · Supplier discount</a><a href="/markets/oman#worked-example">Oman · Stock clearance</a><a href="/markets/qatar#worked-example">Qatar · Delivery cost</a></div><div class="bp-regional-note"><strong>A GCC perspective, with market-level decisions.</strong><p>Compare a purchasing decision in the UAE, a price change in Oman and the cost of delivering an order in Qatar. Each example starts with different assumptions.</p></div>
   </div>
 </section>
 <section class="bp-contact-section"><div class="bp-shell bp-contact-layout"><div><p class="bp-eyebrow">AUTHOR</p><h2>Muhammad Haris Aslam</h2><p>Personal notes on retail and digital commerce in the Gulf.</p></div><div class="bp-contact-actions"><a class="bp-button bp-button-light" href="/contact">Correspondence</a><a class="bp-contact-secondary" href="/track-record">Explore the full track record</a></div></div></section>

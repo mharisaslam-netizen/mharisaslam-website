@@ -33,6 +33,7 @@ export const operatingTopics = [
     intro: "Connect store and category performance to inventory decisions, supplier commitments and realized cash.",
     links: [
       ["/business-performance", "Retail performance and working capital"],
+      ["/family-business-turnaround", "Family business turnaround and succession"],
       ["/use-cases/retail-group-transformation", "Retail recovery operating framework"],
       ["/insights/margin-to-cash-retail-turnaround", "The margin-to-cash bridge"],
       ["/use-cases/ai-working-capital-inventory-agent", "AI inventory and working-capital workflow"],
@@ -46,7 +47,7 @@ export const operatingTopics = [
     links: [
       ["/gcc-growth-transformation", "GCC growth and transformation perspective"],
       ["/markets/saudi-arabia", "Saudi Arabia market-entry perspective"],
-      ["/markets/uae", "UAE growth and operating models"],
+      ["/markets/uae", "UAE retail growth, buying and working capital"],
       ["/use-cases/saudi-market-entry-distribution", "Saudi distribution and ecommerce entry"],
       ["/use-cases/ai-market-entry-intelligence-engine", "Market-entry intelligence workflow"]
     ]
