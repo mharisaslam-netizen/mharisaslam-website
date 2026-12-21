@@ -278,7 +278,8 @@ export const deepInsights = [
         "paragraphs": [
           "The closest inventory node is not always the best fulfilment node. A store may be geographically close but operationally busy. A warehouse may be farther away but cheaper and more reliable. A supplier may be able to drop-ship a bulky item more efficiently than either. The allocation decision should therefore balance customer promise, stock risk and cost-to-serve.",
           "A useful allocation engine starts with a small number of rules: promised delivery time, inventory confidence, pick cost, transport cost, split-shipment risk and the value of preserving store stock for walk-in demand. Over time, the model can become more sophisticated, but management should first make the economics visible.",
-          "The key KPI is not simply delivery speed. It is completed-order contribution at the promised service level. Fast delivery that repeatedly creates negative contribution is not an omnichannel advantage; it is an expensive subsidy."
+          "The key KPI is not simply delivery speed. It is completed-order contribution at the promised service level. Fast delivery that repeatedly creates negative contribution is not an omnichannel advantage; it is an expensive subsidy.",
+          "In the [Doha delivery example](https://www.mharisaslam.com/markets/qatar#worked-example), waiving a QAR 10 fee turns a QAR 7 contribution into a QAR 3 loss on the same order."
         ]
       },
       {
@@ -437,7 +438,8 @@ export const deepInsights = [
         "paragraphs": [
           "Delivery is one of the fastest ways for marketplace economics to deteriorate. The courier invoice is only the visible component. Packaging, failed attempts, address issues, cash-on-delivery handling, return collection, claims and customer support also belong in the cost-to-serve.",
           "Management should model delivery contribution per order by service type and geography. A simple framework is customer delivery charge plus seller or platform service revenue minus courier, packaging, payment and exception cost. If that number is negative, the subsidy should be deliberate and attached to a measurable customer or category objective.",
-          "Blanket free delivery can be useful during acquisition, but it should not become invisible structural leakage. Thresholds, membership, category rules or seller-funded promotions can be better tools when they are grounded in order economics."
+          "Blanket free delivery can be useful during acquisition, but it should not become invisible structural leakage. Thresholds, membership, category rules or seller-funded promotions can be better tools when they are grounded in order economics.",
+          "For a retailer selling its own stock, the calculation starts with product margin. The [free delivery example in Qatar](https://www.mharisaslam.com/markets/qatar#worked-example) shows why a 25% margin and QAR 33 in other variable costs require a QAR 132 basket to break even."
         ]
       },
       {

@@ -18,6 +18,7 @@ const markets = {
     metric: 'Cash receipts', conclusion: 'The markdown brings in OMR 120 more cash but earns OMR 40 less gross profit. If the remaining units can sell at full price elsewhere, a transfer may be the better first move.',
     reading: 'From the Oman archive',
     links: [
+      ['/use-cases/retail-clearance-stock-profitability','Operating pilot','Clearing slow-moving stock in Oman','How markdowns affected cash and store profitability'],
       ['/track-record/salman-miraq','Career','Leading a retail group in Oman','Salman Corporation · Chief Executive Officer'],
       ['/use-cases/retail-group-transformation','Case study','A 90-day retail turnaround','Store results, stock ageing and weekly cash flow'],
       ['/track-record/roumaan','Career','Building Roumaan','From the first suppliers to day-to-day order fulfilment'],
@@ -163,7 +164,7 @@ function home() {
 function market(key) {
   const m = markets[key], other = key==='qatar'?'oman':'qatar';
   return `<section class="scene">${view(key,true)}<div class="wrap">${label(m.city+' / '+m.label)}<h1>${m.subject} in ${m.label}</h1><p>${m.summary}</p></div></section>
-  <section class="wrap group work">
+  <section class="wrap group work" id="worked-example">
     <div>${label('Worked example')}<h2>${m.question}</h2><p>${m.explanation}</p><p>${m.detail}</p></div>
     <div class="model"><fieldset><legend>Illustrative figures · ${m.label}</legend>
     ${m.options.map(([option],i)=>`<input id="choice${i}" type="radio" name="scenario" value="${i}" ${i?'':'checked'}><label for="choice${i}">${option}</label>`).join('')}

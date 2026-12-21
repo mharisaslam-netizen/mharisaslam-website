@@ -142,3 +142,4 @@ footer{background:var(--deep);color:white}.footlinks,.end{justify-content:space-
   .profile .hero-in .choices{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
   .profile .hero-in .choices a{width:100%;min-height:46px;font-size:.94rem}
 }
+#worked-example{scroll-margin-top:96px}
