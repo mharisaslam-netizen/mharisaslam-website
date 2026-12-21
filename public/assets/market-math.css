@@ -15,6 +15,9 @@
 .mc-output p{color:#fafafa;font-size:.96rem}
 .mc button,.mc summary,.mc-faq summary{background:none;border:0;padding:12px 0;font:600 1rem/1.45 DM,Arial,sans-serif;color:var(--sea);cursor:pointer}
 .mc details{grid-column:1/-1}.mc details p{max-width:780px}
+.mc-follow{grid-column:1/-1;max-width:750px;padding-block-start:22px;border-block-start:1px solid var(--line)}
+.mc-follow h3{font-size:1.2rem;line-height:1.4}
+.mc-follow a{display:inline-flex;align-items:center;min-height:46px;line-height:1.5;margin-top:8px;color:var(--sea);font-weight:600;text-decoration:underline;text-underline-offset:4px}
 .mc-lang{display:inline-flex;align-items:center;min-height:44px;padding:4px 17px;border-radius:30px;border:1px solid #ffffffa0;color:white!important;font:600 17px Arial,sans-serif;position:relative;z-index:1;margin-bottom:12px;background:#10292cdc}
 .mc-note{padding-inline-start:16px;border-inline-start:3px solid var(--sea);margin-top:18px}
 .mc-read,.mc-faq{display:block;border-block-end:1px solid var(--line);padding-block:15px}

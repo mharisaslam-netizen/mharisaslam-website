@@ -114,6 +114,51 @@ async function runInteractions(page, viewport, engineName) {
     if (address.protocol !== "mailto:" || !address.searchParams.get("subject")?.toLowerCase().startsWith(market)) issues.push(market + ": email draft");
   }
 
+  // Follow each case to its local example, including the Arabic links. Never open a mail app.
+  const follow = async link => {
+    if (viewport.width < 768) await link.tap({timeout:6000});
+    else await link.click({timeout:6000});
+  };
+  for (const [source,market,locale] of [
+    ["retail-group-transformation","oman",""], ["retail-group-transformation","oman","/ar"],
+    ["telco-led-national-marketplace","qatar",""], ["telco-led-national-marketplace","qatar","/ar"],
+    ["retail-group-transformation","uae",""]
+  ]) {
+    const path = locale + "/markets/" + market;
+    const anchor = market === "uae" ? "#order-test" : "#calculator";
+    await page.goto(baseUrl + "/use-cases/" + source);
+    await follow(page.locator('.ce-note a[href="' + path + anchor + '"]'));
+    await page.waitForURL(baseUrl + path + anchor, {timeout:10000});
+    const box = page.locator(anchor);
+    await box.waitFor({state:"visible",timeout:6000});
+    const dims = await box.boundingBox();
+    if (!dims || dims.y >= viewport.height || dims.y + dims.height <= 0) issues.push(path + ": calculator not in view after link");
+    if (market === "uae") {
+      await page.locator("#order-disc").press("End");
+      if (!(await page.locator("#gain").innerText()).includes("12,800")) issues.push(path + ": discount change");
+      await follow(page.locator("#order-reset"));
+      if (!(await page.locator("#gain").innerText()).includes("3,200")) issues.push(path + ": order reset");
+    } else {
+      const first = box.locator(".mc-output bdi").first();
+      const initial = market === "oman" ? "OMR 120" : "QAR 160";
+      const changed = market === "oman" ? "OMR 20" : "QAR 132";
+      const lastInput = box.locator("input").last();
+      if ((await first.textContent()).trim() !== initial) issues.push(path + ": default amount");
+      await lastInput.fill(market === "oman" ? (locale ? "٣٠" : "30") : (locale ? "٠" : "0"));
+      if ((await first.textContent()).trim() !== changed) issues.push(path + ": edited amount");
+      await follow(box.locator("button"));
+      if ((await first.textContent()).trim() !== initial) issues.push(path + ": reset");
+    }
+    await follow(box.locator('a[href="/contact?market=' + market + '"]'));
+    await page.waitForSelector("#topic",{timeout:6000});
+    const draftURL = new URL(await page.locator("#draft").getAttribute("href"));
+    if (await page.locator("#topic").inputValue() !== market || draftURL.protocol !== "mailto:" ||
+        !draftURL.searchParams.get("subject")?.toLowerCase().startsWith(market)) issues.push(path + ": missing market on email draft");
+  }
+  await page.goto(baseUrl + "/use-cases/ai-last-mile-exception-manager");
+  await follow(page.locator('.v3-case-nav a[href="#platforms"]'));
+  if (await page.locator("#platforms tbody tr").count() !== 2 ||
+      await page.locator('#platforms tbody a[href^="https://"]').count() !== 3) issues.push("Missing ETA comparisons or source links");
   await page.goto(`${baseUrl}/contact`, { waitUntil: "domcontentloaded", timeout: 30000 });
   for (const href of ["tel:+96898110669", "https://wa.me/96898110669", "mailto:haris@mharisaslam.com"]) {
     if (await page.locator(`a[href="${href}"]`).count() < 1) issues.push(`missing contact route ${href}`);
@@ -147,6 +192,9 @@ await Promise.all(Object.entries(engines).map(async ([engineName, engine]) => {
         hasTouch: viewport.width <= 768,
         isMobile: viewport.width < 768 && engineName !== "firefox"
       });
+      // Keep automated page loads and link checks out of the site's analytics.
+      await context.route(/^https?:\/\/([^.]+\.)*(googletagmanager|google-analytics)\.com\//, route =>
+        route.fulfill({status:200, contentType:"application/javascript", body:""}));
       const page = await context.newPage();
       let currentRoute = "";
       let pageErrors = [];

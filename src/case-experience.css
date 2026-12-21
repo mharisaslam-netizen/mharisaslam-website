@@ -40,6 +40,14 @@
 .case-experience .ce-nav a:hover{color:var(--ce-blue);text-decoration:underline}
 .ce-plan,.ce-reference,.ce-contact{scroll-margin-top:95px}
 .ce-plan{padding:64px 0 50px}
+.ce-note{padding-block:clamp(28px,4vw,56px);background:#f4f7fc}
+.ce-note .ce-container{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:6%}
+.case-experience .ce-note h2{font-size:clamp(1.55rem,2.45vw,2.3rem);line-height:1.15;letter-spacing:-.035em;text-wrap:pretty}
+.case-experience .ce-note p{color:var(--ce-muted);line-height:1.65}
+.case-experience .ce-note p+p{margin-top:.9rem}
+.ce-links{display:flex;flex-wrap:wrap;gap:2px 22px;margin-top:12px}
+.case-experience .ce-links a{padding:11px 0;font-size:.97rem;font-weight:650;color:#1542b9;text-decoration:underline;text-underline-offset:.23em;overflow-wrap:anywhere}
+@media(max-width:760px){.ce-note .ce-container{grid-template-columns:minmax(0,1fr);gap:18px}}
 .case-experience .ce-plan h2,.case-experience .ce-contact h2{font-size:clamp(1.85rem,3vw,2.75rem);letter-spacing:-.043em;font-weight:760;line-height:1.12}
 .case-experience .ce-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;list-style:none;padding:0;margin-top:24px;border:1px solid var(--ce-border);border-radius:16px;background:#f8faff}
 .ce-steps li{padding:20px;min-width:0}

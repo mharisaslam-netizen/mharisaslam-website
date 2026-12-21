@@ -69,7 +69,7 @@ export function withProfile(p) {
     description:'Muhammad Haris Aslam on retail turnaround, e-commerce and marketplaces in Oman and Qatar. Career history, worked examples and writing from Doha.',
     ogImage:site.origin+'/assets/og-card-v2.png', ogImageAlt:'Muhammad Haris Aslam, retail and digital commerce in the Gulf' };
   if (p.path === '/contact') return { ...refresh, path:'/contact', type:'ContactPage', kind:'contact', h1:'Contact', title:'Contact | Muhammad Haris Aslam',
-    description:'Personal correspondence with Muhammad Haris Aslam about published articles, case studies and career history in Oman and Qatar.' };
+    description:'Personal correspondence with Muhammad Haris Aslam about published articles and examples from Oman, Qatar and the UAE.' };
   return p;
 }
 const graphic=(d,cls='')=>`<svg class="${cls}" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
@@ -189,7 +189,7 @@ function market(key) {
 function contact() {
   return `<div class="wrap contact"><div class="contact-bio"><div class="avatar">${portrait}</div>${label('Muhammad Haris Aslam')}<h1>Contact</h1><p>Personal correspondence about the articles, examples and career history on this site.</p><p class="privacy">Please leave out sensitive information and internal documents.</p></div>
     <div class="contact-grid"><div class="mail-box"><div class="mail-line">${mail} Email</div><div class="mail-row"><a href="mailto:${site.email}">${site.email}</a><button type="button" id="copy-email" aria-label="Copy email address" title="Copy email address" hidden>${copy}</button></div><span class="copy-state" role="status"></span>
-    <div id="draft-controls" hidden><label for="topic">Email subject</label><select id="topic"><option value="">General correspondence</option><option value="oman">Oman · Retail and working capital</option><option value="qatar">Qatar · E-commerce and marketplaces</option><option value="writing">Comment on an article</option><option value="correction">Correction or source note</option></select>
+    <div id="draft-controls" hidden><label for="topic">Email subject</label><select id="topic"><option value="">General correspondence</option><option value="oman">Oman · Retail and working capital</option><option value="qatar">Qatar · E-commerce and marketplaces</option><option value="uae">UAE · Purchasing and working capital</option><option value="writing">Comment on an article</option><option value="correction">Correction or source note</option></select>
     <a id="draft" class="light-btn" href="mailto:${site.email}">Open email draft </a></div></div>
     <div class="channels">
       <a href="${site.linkedin}">${graphic('<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 11v5m0-9v.4m4 8.6v-5m0 2c0-3 5-3 5 0v3"/>')}<span>LinkedIn</span>Haris Aslam </a>
