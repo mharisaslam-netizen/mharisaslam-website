@@ -86,7 +86,7 @@ const uaeContent=()=>hero(uaePage,'United Arab Emirates · Retail and distributi
 <div>${tag('Purchasing and working capital')}<h2>Is the supplier discount worth it?</h2>
 <p>Take a retailer buying for stores in Dubai and Sharjah. The normal order is 500 units at AED 80. The supplier offers a discount on 800 units. Both orders are paid in full on delivery.</p>
 <p>Adjust the offer and the number of units sold. See what happens to the cost of goods sold, cash paid and unsold stock at cost.</p>
-<div class="on-small">Illustrative AED figures · Same selling price and sales volume in both cases. Excludes tax, storage, financing and markdowns.</div>
+<div class="on-small">Illustrative AED figures · Same selling price and sales volume in both cases. Gross profit excludes holding costs. The separate comparison deducts the extra costs you enter. Tax and future markdowns are excluded.</div>
 </div>
 <div class="on-card on-calc">
 <div class="on-meta"><b>Supplier offer</b><button type="button" id="order-reset">Reset</button></div>
@@ -94,6 +94,9 @@ const uaeContent=()=>hero(uaePage,'United Arab Emirates · Retail and distributi
 <input id="order-disc" type="range" min="0" max="40" step="1" value="10">
 <label for="order-sold">Units sold in 90 days <output id="sold" for="order-sold">400</output></label>
 <input id="order-sold" type="range" min="0" max="500" step="10" value="400">
+<label for="order-cost">Extra costs over 90 days <output id="extra-cost" for="order-cost">AED 2,000</output></label>
+<input id="order-cost" type="range" min="0" max="15000" step="100" value="2000" aria-describedby="cost-help">
+<p class="on-small" id="cost-help">Include only the extra storage, financing and handling costs of the larger order. Leave out the cost of the stock itself.</p>
 <table><caption>Order comparison in AED</caption><thead><tr><th scope="col">AED</th><th scope="col">500 units</th><th scope="col">800 units</th></tr></thead>
 <tbody>
 <tr><th scope="row">Unit cost</th><td>80</td><td id="uc">72</td></tr>
@@ -101,12 +104,16 @@ const uaeContent=()=>hero(uaePage,'United Arab Emirates · Retail and distributi
 <tr><th scope="row">Cost of sales</th><td id="basecost">32,000</td><td id="bigcost">28,800</td></tr>
 <tr><th scope="row">Stock left</th><td id="leftA">8,000</td><td id="leftB">28,800</td></tr>
 </tbody></table>
-<div class="on-verdict" role="status" aria-atomic="true"><p id="gain">AED 3,200 more gross profit</p><span id="cash">The larger order takes AED 17,600 more cash up front and leaves AED 20,800 more in stock.</span></div>
+<div class="on-verdict" role="status" aria-atomic="true"><p id="gain">AED 3,200 more gross profit</p><span id="cash">The larger order takes AED 17,600 more cash up front and leaves AED 20,800 more in stock.</span>
+<p id="net-gain">AED 1,200 ahead after extra costs</p><span id="cost-recovery">At AED 8 saved per unit, 250 sales cover the extra costs.</span></div>
 <noscript>Enable JavaScript to change the assumptions. The table shows the original offer.</noscript>
-<a class="on-txt" href="/contact?market=uae">Correspondence about this UAE example</a>
+<a class="on-txt" href="/contact?market=uae">Write to Haris about a purchasing decision</a>
 </div></section>
 <section class="on-shade" id="channels"><div class="wrap on-section">${tag('Across the Emirates')}<h2>Three checks before buying more</h2>
 <p class="on-lead">At the starting discount, 400 sales earn AED 3,200 more gross profit while the order requires AED 17,600 more cash up front. If the larger order adds AED 3,200 in storage, financing and markdown losses over the same period, it uses up that advantage. I would ask the buyer to estimate those costs before signing.</p>
+<div lang="ar" dir="rtl" class="on-ar"><h3>متى يستحق خصم المورد شراء كمية أكبر؟</h3>
+<p>في المثال أعلاه، ينخفض سعر الوحدة من ٨٠ إلى ٧٢ درهمًا عند طلب ٨٠٠ وحدة بدلًا من ٥٠٠. يدفع المتجر ١٧٬٦٠٠ درهم إضافية مقدمًا. إذا بلغت تكاليف التخزين والتمويل والمناولة الإضافية ٢٬٠٠٠ درهم خلال ٩٠ يومًا، فيجب بيع ٢٥٠ وحدة لتغطيتها. وعند بيع ٤٠٠ وحدة تبقى وفورات قدرها ١٬٢٠٠ درهم قبل أي تخفيض لاحق في سعر المخزون المتبقي.</p>
+<a class="on-txt" href="/contact?market=uae">مراسلة الكاتب حول قرار الشراء</a></div>
 <div class="on-thirds">
 <article><small>Procurement</small><h3>Negotiate delivery dates</h3><p>I would ask whether 500 units can arrive now and 300 later, with payment on each delivery. Check any cancellation terms before counting this as flexibility.</p><a href="/use-cases/90-day-margin-to-cash-turnaround">Margin and cash</a></article>
 <article><small>Stores</small><h3>Check demand by branch</h3><p>Suppose one Dubai branch runs out while Sharjah has twelve weeks of cover. Compare the cost of moving ten units with the margin lost if customers leave empty-handed.</p><a href="/use-cases/retail-clearance-stock-profitability">Clearance and transfers</a></article>

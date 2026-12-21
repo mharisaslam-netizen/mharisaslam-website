@@ -142,9 +142,12 @@ async function runInteractions(page, viewport, engineName) {
       const first = box.locator(".mc-output bdi").first();
       const initial = market === "oman" ? "OMR 120" : "QAR 160";
       const changed = market === "oman" ? "OMR 20" : "QAR 132";
+      const limit = box.locator(".mc-output bdi").last();
+      if ((await limit.textContent()).trim() !== (market === "oman" ? "OMR 11" : "QAR 15")) issues.push(path + ": starting limit");
       const lastInput = box.locator("input").last();
       if ((await first.textContent()).trim() !== initial) issues.push(path + ": default amount");
       await lastInput.fill(market === "oman" ? (locale ? "٣٠" : "30") : (locale ? "٠" : "0"));
+      if ((await limit.textContent()).trim() !== (market === "oman" ? "OMR 12" : "QAR 22")) issues.push(path + ": changed limit");
       if ((await first.textContent()).trim() !== changed) issues.push(path + ": edited amount");
       await follow(box.locator("button"));
       if ((await first.textContent()).trim() !== initial) issues.push(path + ": reset");
@@ -155,6 +158,36 @@ async function runInteractions(page, viewport, engineName) {
     if (await page.locator("#topic").inputValue() !== market || draftURL.protocol !== "mailto:" ||
         !draftURL.searchParams.get("subject")?.toLowerCase().startsWith(market)) issues.push(path + ": missing market on email draft");
   }
+  // Tap the newly published region links. Do not send any correspondence.
+  for (const [market,anchor] of [["oman","calculator"],["qatar","calculator"],["uae","order-test"]]) {
+    await page.goto(baseUrl + "/gcc-growth-transformation");
+    const href = "/markets/" + market + "#" + anchor;
+    const card = page.locator('#growth-tests a[href="' + href + '"]');
+    if (viewport.width < 600 && (await card.boundingBox())?.width < viewport.width * .70)
+      issues.push(market + ": mobile comparison card too narrow");
+    await follow(card);
+    await page.waitForURL(baseUrl + href, {timeout:10000});
+    if (!await page.locator("#" + anchor).isVisible()) issues.push(market + ": example unavailable");
+    if (market === "uae") {
+      const costs = page.locator("#order-cost");
+      const net = page.locator("#net-gain");
+      await costs.press("End");
+      if (!(await net.innerText()).includes("11,800 behind")) issues.push("UAE extra costs");
+      await follow(page.locator("#order-reset"));
+      if (!(await net.innerText()).includes("1,200 ahead")) issues.push("UAE net reset");
+    }
+  }
+  await page.goto(baseUrl + "/insights/gcc-omnichannel-retail-operating-model");
+  await follow(page.locator('#platform-tests a[href="/ar/markets/qatar#calculator"]'));
+  await page.waitForURL(baseUrl + "/ar/markets/qatar#calculator", { timeout:10000 });
+  if (await page.locator("html").getAttribute("dir") !== "rtl") issues.push("Arabic retail link");
+  await page.goto(baseUrl + "/insights/etisalat-eand-strategy-reset-2026");
+  await follow(page.locator('#ai-evidence [lang="ar"] a[href="/contact?market=uae-ai"]'));
+  await page.waitForSelector("#topic",{timeout:6000});
+  const aiTarget = new URL(await page.locator("#draft").getAttribute("href"));
+  if (aiTarget.protocol !== "mailto:" || !aiTarget.searchParams.get("subject")?.includes("AI in customer service"))
+    issues.push("Arabic article lost email subject");
+
   await page.goto(baseUrl + "/use-cases/ai-last-mile-exception-manager");
   await follow(page.locator('.v3-case-nav a[href="#platforms"]'));
   if (await page.locator("#platforms tbody tr").count() !== 2 ||

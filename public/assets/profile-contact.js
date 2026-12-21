@@ -3,7 +3,7 @@
   const draft = document.querySelector('#draft');
   const email = document.querySelector('.mail-row a').textContent;
   const market = new URLSearchParams(location.search).get('market');
-  if (['oman','qatar','uae'].includes(market)) select.value = market;
+  if (['oman','qatar','uae','uae-ai'].includes(market)) select.value = market;
   const update = () => {
     const subject = select.options[select.selectedIndex].textContent;
     draft.href = 'mailto:' + email + '?subject=' + encodeURIComponent(subject);

@@ -9,7 +9,7 @@ import { executiveProfilePage } from "../src/executive-profile-page.mjs";
 import { uaeMarketPage } from "../src/uae-market-page.mjs";
 import { saudiMarketPage } from "../src/saudi-market-page.mjs";
 import { businessPerformancePage } from "../src/business-performance-page.mjs";
-import { relatedReadingFor, searchUpdateDate } from "../src/search-context.mjs";
+import { relatedReadingFor, searchUpdateDate, marketExamples } from "../src/search-context.mjs";
 import { priorityContentFor } from "../src/priority-case-content.mjs";
 import { applySearchPublishing } from "../src/search-publishing.mjs";
 import { applyCasePageUpdate, hasCaseExperience, renderCaseExperience } from "../src/case-experience.mjs";
@@ -330,6 +330,7 @@ function prioritySitemap() {
   return sitemapXml(priorityPages);
 }
 function modifiedDate(page) {
+  if (marketExamples[page.path] || page.path === "/expertise-index") return "2026-12-21";
   if (["/about", "/track-record", "/business-performance", "/insights/etisalat-eand-strategy-reset-2026", "/use-cases/telco-led-national-marketplace", "/use-cases/retail-group-transformation"].includes(page.path)) return "2026-12-21";
   // Never stamp every URL with the build date. Only record a known content edit.
   return page.dateModified || (relatedReadingFor(page.path).length ? searchUpdateDate : undefined);

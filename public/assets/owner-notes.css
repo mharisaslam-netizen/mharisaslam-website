@@ -139,3 +139,9 @@
  #health-check{box-shadow:none;border:0;padding:16px 0}.on-shade{background:none}
  #health-results article{break-inside:avoid}#health-results a{min-height:0}
 }
+
+.on-calc .on-verdict #net-gain{border-top:1px solid #ffffff54;padding-top:16px;margin-top:16px}
+.on-ar{max-width:740px;margin:26px 0;padding:22px;background:white;border-radius:16px}
+.on-ar,.on-ar :is(p,h3,a){font-family:Tahoma,Arial,sans-serif;line-height:1.85;letter-spacing:normal}
+.on-calc label{flex-wrap:wrap}
+.on-section .on-ar h3{font-size:clamp(1.25rem,3vw,1.65rem);margin-bottom:8px;line-height:1.55}
