@@ -1,8 +1,8 @@
 const telco = {
   name: "telco",
   label: "Marketplace design",
-  headline: "Prove your telco marketplace before you scale.",
-  lede: "Run a 90-day pilot that tests demand, seller readiness and what you earn on every completed order.",
+  headline: "How a telco marketplace pilot works.",
+  lede: "An illustrative 90-day pilot looks at demand, seller readiness and the contribution from a completed order.",
   panel: "Order contribution",
   detail: "Illustrative QAR 250 order",
   scenarios: [
@@ -16,9 +16,9 @@ const telco = {
     ["Days 31–60", "Test real demand", "Track completed orders, seller reliability and contribution in a limited cohort."],
     ["Days 61–90", "Make the scale decision", "Review repeat demand after offers end and reconcile each category with finance."]
   ],
-  callTitle: "Planning a marketplace launch?",
-  callCopy: "Bring the proposed category, delivery promise and target launch window to a discussion with Haris.",
-  callAction: "Discuss your pilot",
+  callTitle: "About this example",
+  callCopy: "These figures illustrate the method. Comments and corrections can be sent to the author.",
+  callAction: "Correspondence",
   primary: "See the pilot plan",
   libraryTitle: "Marketplace operating playbook",
   libraryCopy: "Seller release checks, responsibility mapping, technology and finance controls."
@@ -27,8 +27,8 @@ const telco = {
 const retail = {
   name: "retail",
   label: "Retail turnaround",
-  headline: "Release cash tied up in stock.",
-  lede: "A 90-day plan for retail owners and CFOs to protect store contribution, address aged stock and regain a weekly view of cash.",
+  headline: "When cash is tied up in stock.",
+  lede: "A 90-day case study in store contribution, aged stock and weekly cash flow.",
   panel: "Stock recovery decision",
   detail: "Illustrative OMR scenario · 100 units in stock",
   scenarios: [
@@ -42,9 +42,9 @@ const retail = {
     ["Days 31–60", "Read the actual result", "Reconcile receipts, margin and remaining stock separately each week."],
     ["Days 61–90", "Protect what works", "Keep availability on core lines and scale only the interventions the cash and P&L support."]
   ],
-  callTitle: "Need a clear view of retail cash?",
-  callCopy: "Bring your latest store P&L, aged-stock report and the cash decision facing management.",
-  callAction: "Discuss a retail diagnostic",
+  callTitle: "About this example",
+  callCopy: "These figures illustrate the method. Comments and corrections can be sent to the author.",
+  callAction: "Correspondence",
   primary: "See the 90-day plan",
   libraryTitle: "Operating case and diagnostic method",
   libraryCopy: "The original Oman operating case, the worked example and what finance should reconcile."
@@ -97,7 +97,7 @@ export function renderCaseExperience(page, supportingHtml, contact = "/contact")
       <div class="ce-actions"><a class="ce-button ce-button-primary" href="#case-plan">${escape(content.primary)} <span aria-hidden="true">↓</span></a><a class="ce-button ce-button-secondary" href="#case-contact">${escape(content.callAction)}</a></div></div>
       ${scenarioPanel(content)}
     </div></section>
-    <nav class="ce-nav" aria-label="Page sections"><div class="ce-container"><a href="#case-model">Worked example</a><a href="#case-plan">90-day plan</a><a href="#case-details">Full method</a><a href="#case-contact">Get in touch</a></div></nav>
+    <nav class="ce-nav" aria-label="Page sections"><div class="ce-container"><a href="#case-model">Worked example</a><a href="#case-plan">90-day plan</a><a href="#case-details">Full method</a><a href="#case-contact">Correspondence</a></div></nav>
     <section class="ce-plan" id="case-plan" aria-labelledby="case-plan-heading"><div class="ce-container"><h2 id="case-plan-heading">${escape(content.methodHeading)}</h2><ol class="ce-steps">${steps}</ol></div></section>
     <section class="ce-reference" id="case-details" aria-label="Detailed method"><div class="ce-container"><details class="ce-disclosure"><summary><span><strong>${escape(content.libraryTitle)}</strong><small>${escape(content.libraryCopy)}</small></span><span class="ce-disclosure-icon" aria-hidden="true">+</span></summary><div class="ce-detail-body">${supportingHtml}</div></details></div></section>
     <section class="ce-contact" id="case-contact" aria-labelledby="case-contact-heading"><div class="ce-container"><div class="ce-contact-inner"><div><h2 id="case-contact-heading">${escape(content.callTitle)}</h2><p>${escape(content.callCopy)}</p></div><a class="ce-button ce-button-inverse" href="${escape(contact)}">${escape(content.callAction)} <span aria-hidden="true">→</span></a></div></div></section>

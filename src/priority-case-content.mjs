@@ -10,7 +10,7 @@ export function telcoMarketplaceBody() {
   return `${section("executive-summary", "Executive summary", prose([
     "Start with one customer segment, one category and one delivery promise. Test whether telecom distribution brings incremental completed orders, whether sellers fulfil the promise and whether the platform earns a positive contribution after delivery, payments, returns, support and incentives. Expand one variable at a time after finance and operations agree that the evidence supports it.",
     "Pick a measurable advantage. For example, compare an eligible subscriber cohort offered a compatible device accessory with a comparable cohort receiving business-as-usual treatment. Record completed orders, retained fees and subsidy per eligible subscriber. Observe repeat purchasing after the introductory benefit ends.",
-    "This blueprint is written by Muhammad Haris Aslam, a GCC commerce operator based in Doha. The pilot design and numbers are illustrative. <a href=\"/about\">See the author's operating background</a>."
+    "This independent example by Muhammad Haris Aslam uses an illustrative pilot design and fictional numbers. <a href=\"/about\">See the author's operating background</a>."
   ]))}
   ${section("pilot-decision", "A worked pilot decision in QAR", prose([
     "In this illustrative agency-model order, the customer buys QAR 250 of merchandise. A 12% take rate earns the platform QAR 30. QAR 8 of retained delivery revenue brings order revenue to QAR 38. Fulfilment, packaging, processing, care, expected returns and incentives together cost QAR 31. The resulting contribution is QAR 7 before fixed costs and any acquisition cost outside the order ledger."
@@ -82,7 +82,7 @@ export function telcoMarketplaceBody() {
     ["How do you tell whether subscriber distribution is working?", "Compare incremental completed orders and contribution per eligible subscriber against a relevant comparison. Read the result again after introductory incentives expire."],
     ["When should the pilot pause?", "Pause expansion when contribution misses the approved floor, recurring service failures breach the agreed limit or refunds and seller liabilities fail to reconcile. Give each exception a decision owner."],
     ["What should a marketplace readiness review cover?", "Review demand, the category and seller roster, fulfilment and returns, payments and settlement, governance and the downside business case. The output is a scoped pilot plan and explicit scale criteria."]
-  ]) + prose(["For a board-level launch or operating-model review, <a href=\"/contact\">discuss a marketplace pilot with Haris</a>."]))}`;
+  ]) + prose(["See the <a href=\"/insights/seller-onboarding-economics\">seller onboarding analysis</a> for a closer look at activation costs."]))}`;
 }
 
 const trustControls = () => section("seller-risk-decisions", "How should marketplace seller-risk evidence change the decision?", prose([
@@ -124,7 +124,7 @@ const retailActions = () => section("weekly-recovery-framework", "The first 90 d
 ]) + prose([
   "The operating scorecard should track store contribution, gross profit, stock age, availability on core lines and forecast-to-actual cash. A transfer changes the location of inventory. A supplier extension moves cash timing. A stock write-down affects valuation. Finance reconciles these effects separately.",
   "For inventory valuation, see <a href=\"https://www.ifrs.org/issued-standards/list-of-standards/ias-2-inventories/\" rel=\"noopener noreferrer\">IAS 2 Inventories</a>. See Haris's <a href=\"/track-record\">operating track record</a> for separate named roles and published evidence.",
-  "For an owner or CFO review, bring 13 weeks of cash movements, an aged-stock report and your latest store P&amp;L. <a href=\"/contact\">Discuss a retail margin and cash diagnostic with Haris</a>."
+  "A further example appears in the <a href=\"/markets/oman\">Oman retail notes</a>."
 ]));
 
 const modelInputs = [

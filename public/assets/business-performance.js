@@ -22,3 +22,14 @@ tabs.forEach((tab, index) => {
 });
 
 if (tabs.length) { document.body.classList.add('bp-enhanced'); activateTab(tabs[0]); }
+
+// A link from the profile can open a specific operating question.
+function openQuestion() {
+  const tab = tabs.find(item => '#' + item.id === location.hash);
+  if (tab) {
+    activateTab(tab);
+    document.getElementById('operating-questions')?.scrollIntoView({block:'start'});
+  }
+}
+openQuestion();
+window.addEventListener('hashchange', openQuestion);
