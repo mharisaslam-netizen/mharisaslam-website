@@ -41,12 +41,22 @@ const scenarios = {
 
 export function marketMath(key, ar = false) {
   const c = scenarios[key], i = ar ? 1 : 0;
+  const question = key==='oman'
+    ? ['Can a markdown preserve gross profit?', 'هل يمكن خفض السعر مع الحفاظ على مجمل الربح؟']
+    : ['What if the shop needs QAR 7 per order?', 'ماذا لو أراد المتجر تحقيق مساهمة قدرها ٧ ريالات لكل طلب؟'];
+  const example = key==='oman'
+    ? ['At the starting prices, each discounted unit earns OMR 2. Matching OMR 120 of gross profit would take 60 sales. With only 50 units in stock, even selling them all leaves a gap of OMR 20. Check demand at another branch before marking down the whole batch.',
+       'في المثال الأصلي، يبلغ مجمل الربح بعد التخفيض ريالين عُمانيين للقطعة. ولتحقيق مجمل ربح قدره ١٢٠ ريالًا، يجب بيع ٦٠ قطعة. المتاح ٥٠ قطعة فقط، لذا يبقى نقص قدره ٢٠ ريالًا حتى لو بيعت كلها. تحقّق من الطلب في الفروع الأخرى قبل تخفيض سعر الكمية بأكملها.']
+    : ['In the starting example, QAR 132 covers costs before fixed overhead. To keep QAR 7 with free delivery, add that amount to QAR 33 of payment, packing and courier costs. Divide QAR 40 by the 25% product margin. The basket needs to reach QAR 160.',
+       'في المثال الأصلي، تغطّي سلة بقيمة ١٣٢ ريالًا قطريًا التكاليف المتغيرة فقط. ولتحقيق مساهمة قدرها ٧ ريالات مع التوصيل المجاني، نضيفها إلى تكاليف الدفع والتغليف والتوصيل البالغة ٣٣ ريالًا. بقسمة ٤٠ ريالًا على هامش ربح إجمالي قدره ٢٥٪، نحصل على سلة بقيمة ١٦٠ ريالًا.'];
   const fields = c.inputs.map(row => `<label>${row[i]}<input type="text" dir="ltr" inputmode="${row[3] === 1 ? 'numeric' : 'decimal'}" data-step="${row[3]}" value="${row[2]}" autocomplete="off" maxlength="12"></label>`).join('');
   const rows = c.rows.map(row => `<div><dt>${row[i]}</dt><dd><bdi dir="ltr"></bdi></dd></div>`).join('');
   return `<section id="calculator" class="wrap mc" data-market="${key}" hidden>
   <div><h2>${c.title[i]}</h2><p>${c.hint[i]}</p><div class="mc-fields">${fields}</div>
   <button type="button">${ar?'استعادة أرقام المثال':'Reset example'}</button></div>
   <div class="mc-output" aria-live="polite" aria-atomic="true"><dl>${rows}</dl><p></p></div>
+  <div class="mc-follow"><h3>${question[i]}</h3><p>${example[i]}</p>
+    <a href="/contact?market=${key}">${ar?'مراسلة الكاتب حول هذا المثال':'Correspondence about this example'}</a></div>
   <details><summary>${ar?'طريقة الحساب والافتراضات':'How the calculation works'}</summary><p>${c.method[i]}</p></details></section>`;
 }
 

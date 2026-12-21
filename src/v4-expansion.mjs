@@ -292,15 +292,35 @@ const aiFlowExhibit = item => `<figure class="v4-ai-exhibit"><figcaption><span>0
 const aiArchitectureExhibit = item => `<figure class="v4-ai-exhibit dark"><figcaption><span>02</span><strong>Technology and data architecture</strong></figcaption><div class="v4-ai-stack">${item.architecture.map((layer,index)=>`<div><span>0${index+1}</span><b>${esc(layer)}</b><small>${index === 0 ? "Source and interaction" : index === item.architecture.length-1 ? "Control and evidence" : "Workflow capability"}</small></div>`).join("")}</div><div class="v4-source-strip"><span>Authoritative data</span>${item.authoritative.map(source=>`<b>${esc(source)}</b>`).join("")}</div></figure>`;
 const aiKpiExhibit = item => `<figure class="v4-ai-exhibit"><figcaption><span>03</span><strong>Economics and KPI framework</strong></figcaption><p>${esc(item.economics)}</p><div class="v4-kpi-grid">${item.kpis.map(kpi=>`<div><span>Measure</span><b>${esc(kpi)}</b></div>`).join("")}</div></figure>`;
 
+const deliveryPlatforms = `<section class="v3-case-section eta-compare" id="platforms" aria-labelledby="platform-question"><div class="v3-shell">
+  <header class="v3-case-heading"><span class="v3-label">Last-mile delivery</span><h2 id="platform-question">Which platforms offer ETA prediction and exception management?</h2></header>
+  <p>Bringg and DispatchTrack both describe estimated arrival times and tools for handling delivery exceptions. I would compare them on the same late route. When does the dispatcher first see a likely delay, and how much time is left to act?</p>
+  <table><caption>Two platforms to test against the same delivery promise</caption>
+    <thead><tr><th scope="col">Platform</th><th scope="col">What the vendor documents</th><th scope="col">What I would test</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Bringg</th><td><a href="https://help.bringg.com/v1/docs/optimization-settings-overview">Route planning</a> can factor in traffic when estimating arrivals. Advanced traffic integration is optional. <a href="https://help.bringg.com/docs/dispatcher-guide-resolve-delivery-problems-by-checking-alerts">Order alerts</a> flag late deliveries and delays in assigning a driver.</td><td>Leave a test order unassigned. Check when the dispatcher sees it and how the ETA changes after assignment.</td></tr>
+      <tr><th scope="row">DispatchTrack</th><td>The <a href="https://www.dispatchtrack.com/use-case-visibility/">delivery visibility tools</a> show live ETAs and let teams configure exception alerts.</td><td>Delay an early stop. Check which later stops show revised ETAs and whether the dispatcher gets a warning before a customer’s delivery window closes.</td></tr>
+    </tbody>
+  </table>
+  <p><strong>A simple acceptance test.</strong> Suppose an order is due by 3 pm. At 2:20 pm the ETA changes to 3:15 pm. An immediate alert gives the team 40 minutes to act. An alert at 3 pm gives them none. Record the first warning, the action taken and the actual arrival. Count false alarms too.</p>
+  <p>These are proposed tests. Product capabilities come from vendor documentation and may depend on configuration. Check the cost of an extra delivery attempt against the <a href="/markets/qatar#calculator">contribution on a Qatar retail order</a>.</p>
+</div></section>`;
+
 function aiOperatingPage(item) {
+  const lastMile = item.href === '/use-cases/ai-last-mile-exception-manager';
   const notes = practicalCaseNotes[item.href];
   const practicalTest = notes ? `<section class="v3-case-section" id="operating-test"><div class="v3-shell"><header class="v3-case-heading"><span class="v3-label">Practical operating test</span><h2>${esc(notes.heading)}</h2></header><div class="report-prose"><p>${esc(notes.scenario)}</p><h3>What to test</h3><p>${esc(notes.test)}</p><h3>Decision boundary</h3><p>${esc(notes.boundary)}</p></div></div></section>` : "";
   return {
     path: item.href, type: "WebPage", kind: "case", title: pageTitle(item.title), description: description(item.summary, item.title), eyebrow: `${item.status} · Practical AI operating case`, h1: item.title, intro: item.summary, v3: true,
-    dateModified: searchUpdateDate,
+    dateModified: lastMile ? "2026-12-21" : searchUpdateDate,
+    ...(lastMile ? {
+      title: "ETA Prediction and Delivery Exception Platforms | Haris Aslam",
+      description: "Compare Bringg and DispatchTrack for last-mile ETA prediction and delivery exceptions. Test when dispatchers see a delay and how much time they have to act."
+    } : {}),
     project: item.title === "AI Commerce Command Center" ? { name:item.title, status:item.status, description:item.summary } : undefined,
     v3Body: `<section class="v3-case-hero v4-ai-case-hero"><div class="v3-shell"><div><span class="v3-label">Practical AI operating case · ${esc(item.sector)}</span><h1>${esc(item.title)}</h1><p>${esc(item.summary)}</p><div class="v3-case-facts"><span><b>Management decision</b>${esc(item.decision)}</span><span><b>Authority model</b>Supervised and auditable</span><span><b>Outcome basis</b>Modeled business impact</span></div></div>${aiFlowExhibit(item)}</div></section>
-    <nav class="v3-case-nav" aria-label="Case chapters"><div class="v3-shell"><a href="#problem">Problem</a><a href="#model">Operating model</a><a href="#workflows">AI workflows</a><a href="#architecture">Architecture</a><a href="#economics">Economics</a><a href="#roadmap">Roadmap</a></div></nav>
+    <nav class="v3-case-nav" aria-label="Case chapters"><div class="v3-shell">${lastMile ? '<a href="#platforms">Compare platforms</a>' : ''}<a href="#problem">Problem</a><a href="#model">Operating model</a><a href="#workflows">AI workflows</a><a href="#architecture">Architecture</a><a href="#economics">Economics</a><a href="#roadmap">Roadmap</a></div></nav>
+    ${lastMile ? deliveryPlatforms : ''}
     <section class="v3-case-section" id="problem"><div class="v3-shell"><header class="v3-case-heading"><span class="v3-label">Problem and commercial diagnosis</span><h2>${esc(item.decision)}</h2></header><div class="report-prose"><p>${esc(item.summary)}</p><p>${esc(item.economics)}</p><p>This is a proposed operating design. It does not claim that a named enterprise has deployed the workflow or achieved the modeled benefit. Start by recording the current workload, cost and service result; compare the pilot with that baseline.</p></div></div></section>
     ${practicalTest}
     <section class="v3-case-section dark" id="model"><div class="v3-shell"><header class="v3-case-heading"><span class="v3-label">Operating model</span><h2>Who owns this decision?</h2></header><div class="report-prose"><p>The business owner sets the objective and the permitted scope for ${esc(item.title)}. The operating team reviews exceptions and records whether a recommendation was accepted, corrected or rejected. Finance validates any claimed monetary benefit.</p><h3>Decisions that remain with people</h3>${list(item.human)}<p>Record the source evidence, applicable rule, reviewer and outcome together. Missing evidence or an unresolved approval stops the proposed action and routes it to the accountable owner.</p></div></div></section>

@@ -103,8 +103,10 @@ const uaeContent=()=>hero(uaePage,'United Arab Emirates · Retail and distributi
 </tbody></table>
 <div class="on-verdict" role="status" aria-atomic="true"><p id="gain">AED 3,200 more gross profit</p><span id="cash">The larger order takes AED 17,600 more cash up front and leaves AED 20,800 more in stock.</span></div>
 <noscript>Enable JavaScript to change the assumptions. The table shows the original offer.</noscript>
+<a class="on-txt" href="/contact?market=uae">Correspondence about this UAE example</a>
 </div></section>
 <section class="on-shade" id="channels"><div class="wrap on-section">${tag('Across the Emirates')}<h2>Three checks before buying more</h2>
+<p class="on-lead">At the starting discount, 400 sales earn AED 3,200 more gross profit while the order requires AED 17,600 more cash up front. If the larger order adds AED 3,200 in storage, financing and markdown losses over the same period, it uses up that advantage. I would ask the buyer to estimate those costs before signing.</p>
 <div class="on-thirds">
 <article><small>Procurement</small><h3>Negotiate delivery dates</h3><p>I would ask whether 500 units can arrive now and 300 later, with payment on each delivery. Check any cancellation terms before counting this as flexibility.</p><a href="/use-cases/90-day-margin-to-cash-turnaround">Margin and cash</a></article>
 <article><small>Stores</small><h3>Check demand by branch</h3><p>Suppose one Dubai branch runs out while Sharjah has twelve weeks of cover. Compare the cost of moving ten units with the margin lost if customers leave empty-handed.</p><a href="/use-cases/retail-clearance-stock-profitability">Clearance and transfers</a></article>

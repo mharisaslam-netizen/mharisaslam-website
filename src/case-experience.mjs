@@ -1,8 +1,8 @@
 const telco = {
   name: "telco",
   label: "Marketplace design",
-  headline: "How a telco marketplace pilot works.",
-  lede: "An illustrative 90-day pilot looks at demand, seller readiness and the contribution from a completed order.",
+  headline: "Can a telco marketplace pilot turn a profit?",
+  lede: "On this illustrative QAR 250 order, paid delivery leaves QAR 7 before fixed costs. Free delivery loses QAR 1. A profitable pilot needs enough completed orders to cover its fixed costs too.",
   panel: "Order contribution",
   detail: "Illustrative QAR 250 order",
   scenarios: [
@@ -27,8 +27,8 @@ const telco = {
 const retail = {
   name: "retail",
   label: "Retail turnaround",
-  headline: "When cash is tied up in stock.",
-  lede: "A 90-day case study in store contribution, aged stock and weekly cash flow.",
+  headline: "Can a lower unit cost leave less cash?",
+  lede: "A 90-day retail turnaround in Oman. Compare the cash a markdown releases with the gross profit it costs, then test the next supplier offer.",
   panel: "Stock recovery decision",
   detail: "Illustrative OMR scenario · 100 units in stock",
   scenarios: [
@@ -60,12 +60,12 @@ export const hasCaseExperience = path => cases.has(path);
 
 const pageUpdates = new Map([
   ["/use-cases/telco-led-national-marketplace", {
-    title: "Telco Marketplace Pilot & Unit Economics | Haris Aslam",
-    description: "A GCC telecom marketplace pilot plan with a worked QAR contribution model, seller readiness checklist and 90-day scale decisions."
+    title: "Can a Telco Marketplace Pilot Turn a Profit? | Haris Aslam",
+    description: "Compare paid and free delivery on a QAR 250 order. Calculate how many completed orders cover the fixed costs of a 90-day telco marketplace pilot."
   }],
   ["/use-cases/retail-group-transformation", {
-    title: "Retail Turnaround: 90-Day Margin & Cash Plan | Haris Aslam",
-    description: "A 90-day retail turnaround plan for GCC family businesses: store contribution, aged stock, weekly cash forecasts and a worked Oman example."
+    title: "Retail Turnaround, COGS and Cash Flow in Oman | Haris Aslam",
+    description: "How can a retailer lower the cost of goods sold without tying up cash? Compare two markdowns, supplier terms and gross margin in a 90-day Oman retail example."
   }]
 ]);
 
@@ -88,6 +88,23 @@ function scenarioPanel(content) {
   return `<aside id="case-model" class="ce-model"><h2>${escape(content.panel)}</h2><p class="ce-model-context">${escape(content.detail)}</p><fieldset class="ce-fieldset"><legend class="ce-sr">Compare operating assumptions</legend>${options}<div class="ce-switch">${labels}</div><div class="ce-results">${content.scenarios.map(scenarioResult).join("")}</div></fieldset></aside>`;
 }
 
+function decisionNote(content) {
+  if (content.name === 'retail') return `<section class="ce-note" aria-labelledby="cogs-question"><div class="ce-container">
+    <h2 id="cogs-question">How can a retailer cut the cost of goods sold without tying up more cash?</h2>
+    <div><p>Start with the units sold. In the illustrative targeted markdown, 60 units cost OMR 10 each. Cost of goods sold (COGS) is OMR 600. Sales of OMR 720 leave OMR 120 gross profit, a 16.7% gross margin. Deduct OMR 30 in direct selling costs and the contribution is OMR 90.</p>
+    <p>Deeper clearance brings in OMR 70 more cash after selling costs. Yet selling 80 units at cost leaves no gross profit. The OMR 40 selling cost becomes a loss on those sales.</p>
+    <p>If the next order costs OMR 9 per unit, selling the same 60 units at the same price adds OMR 60 to gross profit. But if the supplier requires 150 units instead of 100, the upfront payment rises from OMR 1,000 to OMR 1,350. Ask whether the supplier will split delivery and payment before accepting the discount.</p>
+    <div class="ce-links"><a href="/markets/oman#calculator">Compare markdowns in OMR</a><a lang="ar" dir="rtl" href="/ar/markets/oman#calculator">حاسبة تصريف المخزون في عُمان</a><a href="/markets/uae#order-test">Compare supplier offers in AED</a></div></div>
+  </div></section>`;
+  return `<section class="ce-note" aria-labelledby="delivery-question"><div class="ce-container">
+    <h2 id="delivery-question">Can this marketplace afford free delivery?</h2>
+    <div><p>In the illustrative order above, QAR 30 of commission falls QAR 1 short of QAR 31 in variable costs. With free delivery, every extra order at those rates adds QAR 1 to the loss before fixed costs. A QAR 1 delivery fee would only break even on variable costs.</p>
+    <p>At QAR 7 per completed order, a pilot with QAR 35,000 in fixed costs needs 5,000 orders just to break even. This assumes the same commission and costs on every order, with no other income or losses.</p>
+    <p>A retailer selling its own stock starts with gross profit instead of commission. The Qatar example shows how to calculate the basket size that covers delivery for that retailer.</p>
+    <div class="ce-links"><a href="/markets/qatar#calculator">Calculate a retail delivery threshold in QAR</a><a lang="ar" dir="rtl" href="/ar/markets/qatar#calculator">حاسبة الحد الأدنى للتوصيل المجاني في قطر</a></div></div>
+  </div></section>`;
+}
+
 export function renderCaseExperience(page, supportingHtml, contact = "/contact") {
   const content = cases.get(page.path);
   const steps = content.steps.map(([period, title, description]) => `<li><p class="ce-period">${escape(period.replaceAll("–", " to "))}</p><h3>${escape(title)}</h3><p>${escape(description)}</p></li>`).join("");
@@ -98,6 +115,7 @@ export function renderCaseExperience(page, supportingHtml, contact = "/contact")
       ${scenarioPanel(content)}
     </div></section>
     <nav class="ce-nav" aria-label="Page sections"><div class="ce-container"><a href="#case-model">Worked example</a><a href="#case-plan">90-day plan</a><a href="#case-details">Full method</a><a href="#case-contact">Correspondence</a></div></nav>
+    ${decisionNote(content)}
     <section class="ce-plan" id="case-plan" aria-labelledby="case-plan-heading"><div class="ce-container"><h2 id="case-plan-heading">${escape(content.methodHeading)}</h2><ol class="ce-steps">${steps}</ol></div></section>
     <section class="ce-reference" id="case-details" aria-label="Detailed method"><div class="ce-container"><details class="ce-disclosure"><summary><span><strong>${escape(content.libraryTitle)}</strong><small>${escape(content.libraryCopy)}</small></span><span class="ce-disclosure-icon" aria-hidden="true">+</span></summary><div class="ce-detail-body">${supportingHtml}</div></details></div></section>
     <section class="ce-contact" id="case-contact" aria-labelledby="case-contact-heading"><div class="ce-container"><div class="ce-contact-inner"><div><h2 id="case-contact-heading">${escape(content.callTitle)}</h2><p>${escape(content.callCopy)}</p></div><a class="ce-button ce-button-inverse" href="${escape(contact)}">${escape(content.callAction)} <span aria-hidden="true">→</span></a></div></div></section>
