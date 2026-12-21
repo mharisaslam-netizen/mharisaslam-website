@@ -85,6 +85,25 @@ const clusters = [
   ]
 ];
 
+// Only map a case when the linked calculation addresses a decision in it.
+export const marketExamples = {
+  "/use-cases/ai-category-merchandising-copilot": ["/markets/oman#calculator", "Calculate the price that protects gross profit on ageing stock in Oman"],
+  "/use-cases/ai-pricing-promotion-control-tower": ["/markets/oman#calculator", "How many more units would an Oman shop need to sell after a price cut?"],
+  "/use-cases/ai-retail-turnaround-cockpit": ["/markets/oman#calculator", "Compare cash receipts and gross profit after an Oman markdown"],
+  "/use-cases/department-store-value-creation": ["/markets/oman#calculator", "Check a branch transfer against a markdown in Oman"],
+  "/use-cases/surplus-and-clearance-marketplace": ["/markets/oman#calculator", "Test the clearance price and remaining inventory in Omani rials"],
+  "/use-cases/warehouse-working-capital-3pl": ["/markets/oman#calculator", "How much cash can slow stock release in Oman?"],
+  "/use-cases/ai-enabled-logistics-exception-management": ["/markets/qatar#calculator", "How a second delivery changes contribution on an order in Qatar"],
+  "/use-cases/chocolate-commerce-proposition": ["/markets/qatar#calculator", "Test the basket needed to offer free delivery in Doha"],
+  "/use-cases/partner-based-gifting-fulfilment": ["/markets/qatar#calculator", "Work out the courier allowance on a Qatar gift order"],
+  "/use-cases/partner-retail-gifting-network": ["/markets/qatar#calculator", "How much can a shop in Qatar spend delivering a gift?"],
+  "/use-cases/physical-and-digital-store-network": ["/markets/qatar#calculator", "Check the cost of fulfilling a Qatar order from a shop"],
+  "/use-cases/qatar-retail-market-entry-feasibility": ["/markets/qatar#calculator", "Test a Qatar shop’s online delivery economics in riyals"],
+  "/use-cases/ai-procurement-supplier-negotiation-copilot": ["/markets/uae#order-test", "Compare a UAE supplier’s minimum order with the cash it requires"],
+  "/use-cases/private-label-fragrance-model": ["/markets/uae#order-test", "How many sales justify a larger fragrance order in the UAE?"],
+  "/use-cases/heritage-lifestyle-and-blue-pottery-commerce": ["/markets/uae#order-test", "Test the cash cost of buying a larger batch in the UAE"],
+  "/use-cases/premium-corporate-gifting": ["/markets/uae#order-test", "Check volume discounts against holding costs for a UAE gift order"],
+};
 export function relatedReadingFor(path) {
   const connections = {
     "/use-cases/retail-group-transformation": ["/family-business-turnaround","When to keep or close a family’s first shop"],
@@ -97,7 +116,7 @@ export function relatedReadingFor(path) {
   };
   const candidates = clusters.filter(group => group.some(([href]) => href === path)).flat();
   const links=[...new Map(candidates.filter(([href]) => href !== path)).entries()].slice(0,4);
-  const extra=connections[path];
+  const extra=marketExamples[path] || connections[path];
   if(extra && !links.some(([href])=>href===extra[0]))links.push(extra);
   return links;
 }

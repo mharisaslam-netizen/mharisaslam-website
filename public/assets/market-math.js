@@ -32,7 +32,9 @@
       const gross = (regular-cost)*before;
       const needed = sale>cost ? Math.ceil(gross/(sale-cost)) : Infinity;
       const units = Number.isFinite(needed)?number(needed):(ar?'غير ممكن':'Not attainable');
-      show([money(sale*after-regular*before),money((sale-cost)*after-gross),units,money((stock-after)*cost)],
+      // Round the minimum price up to the next baisa. Zero sales cannot earn a positive gross profit.
+      const floor = after ? money(cost + Math.ceil(gross/after)) : (ar?'غير ممكن':'Not attainable');
+      show([money(sale*after-regular*before),money((sale-cost)*after-gross),units,money((stock-after)*cost),floor],
         needed > stock ? (ar?'بيع كامل المخزون بهذا السعر لن يحقق مجمل الربح الأصلي. قارن تكلفة نقل البضاعة إلى فرع آخر.':'Even selling every unit at this price would miss the original gross profit. Check the cost of a transfer first.')
         : after < needed ? (ar?'المبيعات المتوقعة أقل من الكمية المطلوبة للحفاظ على مجمل الربح.':'The expected sales volume falls short of the original gross profit.')
         : (ar?'تغطي المبيعات المتوقعة مجمل الربح الأصلي. راجع حجم الطلب الفعلي في الفروع.':'This volume preserves gross profit. Check it against actual branch demand.'));
@@ -41,7 +43,10 @@
       if (!basket || !margin || margin>10000) return show(null,ar?'أدخل قيمة طلب موجبة وهامشًا أكبر من صفر ولا يتجاوز 100٪.':'Use a positive basket and a gross margin above zero and up to 100%.');
       const fixed = other+courier, goal = Math.ceil((fixed+target)*10000/margin);
       const free = Math.round(basket*margin/10000)-fixed;
-      show([money(goal),money(Math.ceil(fixed*10000/margin)),money(free+fee),money(free)],
+      // A courier quote must fit within this limit, rounded down to whole dirhams.
+      const limit = Math.floor(basket*margin/10000)-other-target;
+      const allowance = limit < 0 ? (ar?'غير ممكن حتى قبل التوصيل':'Target missed before delivery') : money(limit);
+      show([money(goal),money(Math.ceil(fixed*10000/margin)),money(free+fee),money(free),allowance],
         basket >= goal ? (ar?'يحقق الطلب المساهمة المستهدفة مع التوصيل المجاني.':'The current order covers the target with free delivery.')
         : (ar?'قيمة الطلب أقل من الحد المطلوب. قارن الحد بقيم الطلبات الفعلية قبل تعديل العرض.':'The basket falls short. Check how many actual orders reach this threshold before changing delivery terms.'));
     }

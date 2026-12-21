@@ -11,7 +11,8 @@ const scenarios = {
       ['Change in cash receipts','التغيّر في المتحصلات النقدية'],
       ['Change in gross profit','التغيّر في مجمل الربح'],
       ['Units needed to match gross profit','عدد القطع اللازم للحفاظ على مجمل الربح'],
-      ['Stock remaining at cost after markdown','تكلفة المخزون المتبقي بعد التخفيض']
+      ['Stock remaining at cost after markdown','تكلفة المخزون المتبقي بعد التخفيض'],
+      ['Lowest price for the original gross profit at expected volume','أدنى سعر يحافظ على مجمل الربح عند بيع الكمية المتوقعة']
     ],
     method: [
       'Multiply the selling price by the units sold to find cash receipts. Subtract the cost of those units for gross profit. The example assumes immediate payment and excludes selling costs. Compare the same period in both scenarios.',
@@ -30,7 +31,8 @@ const scenarios = {
       ['Basket for target contribution','قيمة الطلب لتحقيق المساهمة المستهدفة'],
       ['Break-even basket','قيمة الطلب عند نقطة التعادل'],
       ['Contribution with fee','المساهمة عند تحصيل رسوم التوصيل'],
-      ['Contribution with free delivery','المساهمة عند تقديم توصيل مجاني']
+      ['Contribution with free delivery','المساهمة عند تقديم توصيل مجاني'],
+      ['Maximum courier cost for the target with free delivery','أقصى تكلفة توصيل تسمح بتحقيق المساهمة المستهدفة عند الشحن المجاني']
     ],
     method: [
       'Divide payment, packing and courier costs plus the target contribution by the gross margin as a decimal. This assumes constant costs per order and a constant margin. It excludes fixed costs, returns and customer acquisition. For retailers selling their own stock.',
@@ -49,6 +51,15 @@ export function marketMath(key, ar = false) {
        'في المثال الأصلي، يبلغ مجمل الربح بعد التخفيض ريالين عُمانيين للقطعة. ولتحقيق مجمل ربح قدره ١٢٠ ريالًا، يجب بيع ٦٠ قطعة. المتاح ٥٠ قطعة فقط، لذا يبقى نقص قدره ٢٠ ريالًا حتى لو بيعت كلها. تحقّق من الطلب في الفروع الأخرى قبل تخفيض سعر الكمية بأكملها.']
     : ['In the starting example, QAR 132 covers costs before fixed overhead. To keep QAR 7 with free delivery, add that amount to QAR 33 of payment, packing and courier costs. Divide QAR 40 by the 25% product margin. The basket needs to reach QAR 160.',
        'في المثال الأصلي، تغطّي سلة بقيمة ١٣٢ ريالًا قطريًا التكاليف المتغيرة فقط. ولتحقيق مساهمة قدرها ٧ ريالات مع التوصيل المجاني، نضيفها إلى تكاليف الدفع والتغليف والتوصيل البالغة ٣٣ ريالًا. بقسمة ٤٠ ريالًا على هامش ربح إجمالي قدره ٢٥٪، نحصل على سلة بقيمة ١٦٠ ريالًا.'];
+  const test = key === 'oman'
+    ? [
+        ['What price protects gross profit on 40 sales?', 'In this example, each of the 40 sales must earn OMR 3 to match the original OMR 120. Add the OMR 8 unit cost. The lowest price is OMR 11. At OMR 10, transferring ten units to a branch that can sell them for OMR 14 instead would recover OMR 40 before transfer costs, if total sales stay at 40.'],
+        ['ما أقل سعر يحافظ على مجمل الربح عند بيع ٤٠ قطعة؟', 'في هذا المثال نُقسّم مجمل الربح الأصلي، وهو ١٢٠ ريالًا عُمانيًا، على ٤٠ قطعة. نحتاج إلى ربح ٣ ريالات للقطعة. بإضافة التكلفة البالغة ٨ ريالات يصبح الحد الأدنى للسعر ١١ ريالًا. وإذا باع فرع آخر ١٠ قطع بسعر ١٤ ريالًا بدلًا من ١٠ ريالات، يستعيد المتجر ٤٠ ريالًا قبل تكلفة النقل، بافتراض بيع ٤٠ قطعة إجمالًا.']
+      ]
+    : [
+        ['How much can the shop pay a courier?', 'In this example a QAR 120 basket earns QAR 30 gross profit. Deduct QAR 8 for payment and packing and reserve QAR 7 for contribution. The shop can pay QAR 15 for free delivery. If the courier charges QAR 25, the shop needs a QAR 10 fee or a larger basket.'],
+        ['كم يمكن للمتجر أن يدفع لشركة التوصيل؟', 'في هذا المثال يبلغ مجمل الربح ٣٠ ريالًا قطريًا لطلب قيمته ١٢٠ ريالًا. بعد خصم ٨ ريالات للدفع والتغليف وتخصيص ٧ ريالات للمساهمة، يتبقى ١٥ ريالًا للتوصيل المجاني. إذا بلغت التكلفة ٢٥ ريالًا، يحتاج المتجر إلى تحصيل ١٠ ريالات من العميل أو رفع قيمة الطلب.']
+      ];
   const fields = c.inputs.map(row => `<label>${row[i]}<input type="text" dir="ltr" inputmode="${row[3] === 1 ? 'numeric' : 'decimal'}" data-step="${row[3]}" value="${row[2]}" autocomplete="off" maxlength="12"></label>`).join('');
   const rows = c.rows.map(row => `<div><dt>${row[i]}</dt><dd><bdi dir="ltr"></bdi></dd></div>`).join('');
   return `<section id="calculator" class="wrap mc" data-market="${key}" hidden>
@@ -56,7 +67,8 @@ export function marketMath(key, ar = false) {
   <button type="button">${ar?'استعادة أرقام المثال':'Reset example'}</button></div>
   <div class="mc-output" aria-live="polite" aria-atomic="true"><dl>${rows}</dl><p></p></div>
   <div class="mc-follow"><h3>${question[i]}</h3><p>${example[i]}</p>
-    <a href="/contact?market=${key}">${ar?'مراسلة الكاتب حول هذا المثال':'Correspondence about this example'}</a></div>
+    <h3>${test[i][0]}</h3><p>${test[i][1]}</p>
+    <a href="/contact?market=${key}">${ar?(key==='oman'?'مراسلة الكاتب حول تسعير المخزون':'مراسلة الكاتب حول تكلفة التوصيل'):(key==='oman'?'Write to Haris about a stock decision':'Write to Haris about a delivery threshold')}</a></div>
   <details><summary>${ar?'طريقة الحساب والافتراضات':'How the calculation works'}</summary><p>${c.method[i]}</p></details></section>`;
 }
 

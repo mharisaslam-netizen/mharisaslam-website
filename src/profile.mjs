@@ -182,14 +182,21 @@ function market(key) {
     <div class="lesson"><strong>What changes</strong><p>${m.conclusion}</p></div>
   </section>
   ${marketMath(key)}
+  ${key==='oman' ? `<section class="wrap group split" id="oman-record">
+    <div>${label('Operating experience')}<h2>Retail and delivery in Oman</h2></div>
+    <div><p>My experience in Oman spans online retail at Roumaan and local operations at Floward. In gifting, a delivery that misses the occasion can undo the value of having the right product in stock.</p>
+    <a class="mc-read" href="https://www.omanobserver.om/ampArticle/47082" rel="noopener noreferrer">Oman Observer · Local sourcing seminar, 2018</a>
+    <a class="mc-read" href="https://floward.co/floward-inaugurates-new-head-office-in-muscat/" rel="noopener noreferrer">Floward · Muscat office opening, 2022</a>
+    <a class="mc-read" href="https://timesofoman.com/article/123701-floward-to-expand-operations-in-oman-provide-more-jobs-for-omani-youths" rel="noopener noreferrer">Times of Oman · My role as Oman country manager, 2022</a></div>
+  </section>` : ''}
   <section class="wash"><div class="wrap group split"><div>${label('Further reading')}<h2>${m.reading}</h2></div><div>${m.links.map(item).join('')}</div></div></section>
   <section class="wrap group split"><div>${label('Field notes')}<h2>Related questions</h2></div><div>${questions(m.questions)}</div></section>
   <div class="wrap next"><a href="/contact?market=${key}">Correspondence about ${m.label} </a><a href="/markets/${other}">Explore ${markets[other].label} </a></div>`;
 }
 function contact() {
-  return `<div class="wrap contact"><div class="contact-bio"><div class="avatar">${portrait}</div>${label('Muhammad Haris Aslam')}<h1>Contact</h1><p>Personal correspondence about the articles, examples and career history on this site.</p><p class="privacy">Please leave out sensitive information and internal documents.</p></div>
+  return `<div class="wrap contact"><div class="contact-bio"><div class="avatar">${portrait}</div>${label('Muhammad Haris Aslam')}<h1>Contact</h1><p>For a question about a published example, mention the country, the decision you are weighing and what makes it difficult. A sentence or two is enough.</p><p class="privacy">Please leave out sensitive information and internal documents.</p></div>
     <div class="contact-grid"><div class="mail-box"><div class="mail-line">${mail} Email</div><div class="mail-row"><a href="mailto:${site.email}">${site.email}</a><button type="button" id="copy-email" aria-label="Copy email address" title="Copy email address" hidden>${copy}</button></div><span class="copy-state" role="status"></span>
-    <div id="draft-controls" hidden><label for="topic">Email subject</label><select id="topic"><option value="">General correspondence</option><option value="oman">Oman · Retail and working capital</option><option value="qatar">Qatar · E-commerce and marketplaces</option><option value="uae">UAE · Purchasing and working capital</option><option value="writing">Comment on an article</option><option value="correction">Correction or source note</option></select>
+    <div id="draft-controls" hidden><label for="topic">Email subject</label><select id="topic"><option value="">General correspondence</option><option value="oman">Oman · Retail and working capital</option><option value="qatar">Qatar · E-commerce and marketplaces</option><option value="uae">UAE · Purchasing and working capital</option><option value="uae-ai">UAE · AI in customer service</option><option value="writing">Comment on an article</option><option value="correction">Correction or source note</option></select>
     <a id="draft" class="light-btn" href="mailto:${site.email}">Open email draft </a></div></div>
     <div class="channels">
       <a href="${site.linkedin}">${graphic('<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 11v5m0-9v.4m4 8.6v-5m0 2c0-3 5-3 5 0v3"/>')}<span>LinkedIn</span>Haris Aslam </a>

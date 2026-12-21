@@ -2,11 +2,12 @@ export const advisoryPage = {
   path: "/gcc-growth-transformation",
   type: "WebPage",
   kind: "gcc-growth",
-  title: "GCC Growth Strategy & Market Entry | Haris Aslam",
-  description: "Operator-led perspective on GCC growth and transformation, connecting market entry, turnaround, digital commerce, AI, fintech, marketplaces and execution.",
-  eyebrow: "Saudi Arabia · UAE · GCC growth & transformation",
-  h1: "GCC growth and transformation for Saudi Arabia, the UAE and the wider Gulf.",
-  intro: "An operator-led perspective on how growth, market entry and transformation connect commercial economics, operating ownership, technology and execution across GCC markets.",
+  title: "GCC Growth Strategy | Can the Business Afford to Expand?",
+  dateModified: "2026-12-21",
+  description: "Should a GCC business expand now? Test stock clearance in Oman, free delivery in Qatar and supplier discounts in the UAE before committing more cash.",
+  eyebrow: "GCC growth and market entry",
+  h1: "Can the business afford to grow?",
+  intro: "Before opening another branch or entering a new Gulf market, I would ask how much cash the next hundred sales require and how much they leave behind.",
   faq: [
     {
       question: "What does this GCC growth and transformation perspective cover?",
@@ -46,6 +47,20 @@ export const advisoryPage = {
       <a class="button" href="/track-record">Review operating evidence</a>
       <a class="button button-secondary" href="/use-cases">Explore use cases</a>
     </div>
+
+    <section class="section" id="growth-tests" aria-labelledby="growth-tests-title">
+      <div class="section-heading"><p class="eyebrow">Three illustrative decisions</p><h2 id="growth-tests-title">What should a board ask its growth advisor?</h2></div>
+      <div class="report-prose"><p>Ask for the smallest test that could change the expansion decision. Agree on one condition for stopping before you commit the next round of cash. Here are three examples a retail team can check with its own numbers.</p></div>
+      <div class="card-grid">
+        <a class="work-card" href="/markets/oman#calculator"><span class="card-label">Oman · Inventory</span><h3>Clear the stock or transfer it?</h3><p>A markdown needs 60 sales to match the original gross profit. Only 50 units are on hand. Check demand at a second branch before cutting the price across the chain.</p><span class="card-link">Test a markdown in OMR →</span></a>
+        <a class="work-card" href="/markets/qatar#calculator"><span class="card-label">Qatar · E-commerce</span><h3>Can more orders cover free delivery?</h3><p>At a loss of QAR 3 per order before overhead, another 100 identical orders cost QAR 300. Find the basket value that covers delivery before extending the offer.</p><span class="card-link">Calculate a delivery threshold in QAR →</span></a>
+        <a class="work-card" href="/markets/uae#order-test"><span class="card-label">UAE · Purchasing</span><h3>Is a lower buying price worth it?</h3><p>A larger order adds AED 3,200 to gross profit on 400 sales but requires AED 17,600 more cash up front. Check the payment date against expected sales of the extra stock.</p><span class="card-link">Compare two supplier offers in AED →</span></a>
+      </div>
+      <div class="report-prose">
+        <h3>Retail experience in Oman</h3>
+        <p>During my time leading Salman Corporation, I spoke about two product launches in Oman. <a href="https://www.thearabianstories.com/2025/03/20/salman-stores-launches-exclusive-armaf-perfumes/" rel="noopener noreferrer">The Arabian Stories covered the ARMAF launch</a> in March 2025. In August, <a href="https://omaninfo.om/images/library/file/Book700641.pdf#page=16" rel="noopener noreferrer">Times of Oman covered the Beverly Hills Polo Club launch (PDF, B8)</a>. For a buyer reviewing an exclusive range, my first question would be how much of the opening order sold at full price before the next payment fell due.</p>
+      </div>
+    </section>
 
     <section class="section">
       <div class="section-heading"><p class="eyebrow">Operating perspective</p><h2>When the problem is too important to stay inside one function</h2></div>

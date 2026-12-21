@@ -2,21 +2,34 @@
  'use strict';
  const by=id=>document.getElementById(id);
  if(by('order-test')){
-   const price=by('order-disc'), count=by('order-sold');
+   const price=by('order-disc'), count=by('order-sold'), costs=by('order-cost');
    const money=new Intl.NumberFormat('en-GB',{maximumFractionDigits:2});
    function update(){
      const units=Number(count.value),discount=Number(price.value),cost=80*(100-discount)/100;
      const spend=cost*800,extra=spend-40000,gain=(80-cost)*units,stock=extra+gain;
      by('pct').textContent=discount+'%';by('sold').textContent=units;
      price.setAttribute('aria-valuetext',discount+' percent');count.setAttribute('aria-valuetext',units+' units');
-     for(const input of [price,count])input.style.setProperty('--level',input.value/input.max*100+'%');
+     const extraCosts = Number(costs.value);
+     const costLabel = 'AED ' + money.format(extraCosts);
+     by('extra-cost').textContent=costLabel;
+     costs.setAttribute('aria-valuetext',costLabel);
+     const savedFils = 80 * discount;
+     const netFils = savedFils * units - extraCosts * 100;
+     by('net-gain').textContent = netFils === 0 ? 'Break-even after extra costs' :
+       'AED ' + money.format(Math.abs(netFils)/100) + (netFils > 0 ? ' ahead' : ' behind') + ' after extra costs';
+     const needed = savedFils ? Math.ceil(extraCosts * 100 / savedFils) : Infinity;
+     by('cost-recovery').textContent = !extraCosts ? 'No extra costs entered.' :
+       !savedFils ? 'There is no unit saving to absorb those costs.' :
+       needed > 500 ? 'Even 500 sales would not cover these costs at this discount.' :
+       'At AED ' + money.format(savedFils/100) + ' saved per unit, ' + needed + ' sales cover the extra costs.';
+     for(const input of [price,count,costs])input.style.setProperty('--level',input.value/input.max*100+'%');
      for(const [id,value] of Object.entries({uc:cost,oc:spend,basecost:80*units,bigcost:units*cost,leftA:(500-units)*80,leftB:(800-units)*cost}))by(id).textContent=money.format(value);
      const compare=(amt,noun)=>Math.abs(amt)<0.005?'the same '+noun:'AED '+money.format(Math.abs(amt))+(amt<0?' less ':' more ')+noun;
      by('gain').textContent=gain>0?compare(gain,'gross profit'):'No gross profit difference';
      by('cash').textContent='The larger order takes '+compare(extra,'cash up front')+' and leaves '+compare(stock,'in stock at cost').replace('the same in stock','the same amount in stock')+'.';
    }
-   price.oninput=count.oninput=update;
-   by('order-reset').onclick=()=>{price.value=10;count.value=400;update()};
+   price.oninput=count.oninput=costs.oninput=update;
+   by('order-reset').onclick=()=>{price.value=10;count.value=400;costs.value=2000;update()};
    update();
  }
  if(!by('health-check'))return;

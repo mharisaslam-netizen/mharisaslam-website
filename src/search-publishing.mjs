@@ -2,8 +2,8 @@
 export const editorialTitles = {
   "/contact": "Contact Haris Aslam | GCC Commerce & Retail",
   "/insights": "GCC Commerce, Growth & Transformation Insights | Haris Aslam",
-  "/insights/etisalat-eand-strategy-reset-2026": "Why e& Returned to Etisalat and What It Means for AI",
-  "/insights/gcc-omnichannel-retail-operating-model": "How to Choose a GCC Omnichannel Retail Platform | Haris Aslam",
+  "/insights/etisalat-eand-strategy-reset-2026": "Etisalat’s AI Strategy | What Has Moved Beyond Pilots?",
+  "/insights/gcc-omnichannel-retail-operating-model": "GCC Omnichannel Retail Platforms | 3 Tests Before Buying",
   "/track-record/salman-miraq": "Salman & Miraq: Retail Operating Experience | Haris Aslam",
   "/use-cases/retail-clearance-stock-profitability": "Retail Clearance, Stock & Profitability | Haris Aslam",
   "/use-cases/leading-saudi-bank-commerce-ecosystem": "Saudi Bank Commerce Ecosystem | Haris Aslam",
@@ -57,6 +57,12 @@ export const operatingTopics = [
 const escape = value => String(value).replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 export const topicCollectionsHtml = () => `<section class="section operating-topics" aria-labelledby="operating-topics-heading"><div class="v3-shell"><div class="section-heading"><h2 id="operating-topics-heading">Explore by business problem</h2></div><div class="operating-topic-grid">${operatingTopics.map(topic => `<article><h3>${escape(topic.heading)}</h3><p>${escape(topic.intro)}</p><ul>${topic.links.map(([href, label]) => `<li><a href="${href}">${escape(label)}</a></li>`).join("")}</ul></article>`).join("")}</div></div></section>`;
 
+function openWithDecision(page, section) {
+  const anchor = '<article class="article-copy deep-article-copy">';
+  if (!page.body.includes(anchor)) throw new Error('Missing article opening for ' + page.path);
+  return page.body.replace(anchor, anchor + section);
+}
+
 export function applySearchPublishing(page) {
   let updated = editorialTitles[page.path] ? { ...page, title: editorialTitles[page.path], dateModified: "2026-11-17" } : page;
   if (["/use-cases", "/insights"].includes(page.path)) {
@@ -65,10 +71,45 @@ export function applySearchPublishing(page) {
     updated = { ...updated, dateModified: "2026-11-17", v3Body: page.v3Body.slice(0, end + 10) + topicCollectionsHtml() + page.v3Body.slice(end + 10) };
   }
   if (updated.path === "/insights/etisalat-eand-strategy-reset-2026") {
-    updated = {...updated, dateModified:"2026-12-21", description:"What changed as e& returned to Etisalat? Read the portfolio decisions and four business priorities behind its network and AI strategy."};
+    updated = {...updated, dateModified:"2026-12-21",
+      description:"What does the 2025 e& report show about AI at scale? Compare two support metrics and the evidence an enterprise buyer should ask for before rollout.",
+      h1:"What does the return to Etisalat mean for AI at scale?",
+      intro:"As e& returns to the Etisalat name, what can an enterprise buyer learn from its 2025 report? Two figures show why handling a conversation and resolving a problem are different measures.",
+      body:openWithDecision(updated,`
+        <section class="deep-insight-section" id="ai-evidence">
+          <h2>Can Etisalat take enterprise AI from pilot to scale?</h2>
+          <p>There is evidence of production use within the group. In its <a href="https://www.eand.com/content/dam/eand/assets/docs/annual-report/2025/eand-integrated-annualreporten.pdf#page=14" rel="noopener noreferrer">2025 integrated report, page 12</a>, e&amp; says AI resolved 85% of Careem support tickets end to end. At e&amp; money, it handled 88% of chats. The second figure leaves open how many customers needed further help.</p>
+          <p>For a UAE enterprise choosing a partner, I would ask to see a comparable customer deployment. Out of every 100 requests, how many stayed resolved for seven days, how many needed an employee and what did each lasting resolution cost? The group figures alone cannot predict that outcome for a new customer.</p>
+          <div lang="ar" dir="rtl" class="article-ar">
+            <h3>هل انتقلت اتصالات من تجارب الذكاء الاصطناعي إلى التطبيق الفعلي؟</h3>
+            <p>نعم، في بعض عمليات المجموعة. يذكر التقرير السنوي لعام ٢٠٢٥ أن الذكاء الاصطناعي حلّ ٨٥٪ من تذاكر الدعم في كريم بالكامل، بينما تعامل مع ٨٨٪ من المحادثات في <bdi dir="ltr">e&amp; money</bdi>. والفرق مهم. كم مشكلة حُلّت من دون أن يضطر العميل إلى التواصل مجدداً خلال أسبوع؟ هذا ما ينبغي التحقق منه في تجربة مماثلة قبل التوسّع.</p>
+            <h3>كيف نقيس تكلفة حلّ المشكلة؟</h3>
+            <p>مثال افتراضي لشركة في الإمارات. إذا أنفقت الشركة ٩٬٦٠٠ درهم لمعالجة ١٬٠٠٠ طلب، وحُلَّت ٨٠٠ حالة دون أن يضطر العميل للتواصل مجددًا بشأنها خلال سبعة أيام، فإن تكلفة الحالة المحلولة تبلغ ١٢ درهمًا. أما قسمة المبلغ على جميع الطلبات فتعطي ٩ دراهم و٦٠ فلسًا للطلب، وتشمل الحالات التي بقيت مفتوحة.</p>
+            <p><a href="/contact?market=uae-ai">مراسلة الكاتب حول قياس جودة الخدمة</a></p>
+          </div>
+          <p>Consider a hypothetical UAE support team spending AED 9,600 on 1,000 requests. If 800 were resolved with no repeat contact about the same problem within seven days, each lasting resolution cost AED 12. Counting every request would give AED 9.60, including the unresolved ones.</p>
+          <p><a href="/contact?market=uae-ai">Correspondence about the service example</a></p>
+          <p><a href="/use-cases/ai-customer-care-operating-model">How to check a customer service decision against the original order</a></p>
+        </section>`) };
   }
   if (updated.path === "/insights/gcc-omnichannel-retail-operating-model") {
-    updated = {...updated, dateModified:"2026-12-21", description:"Compare GCC retail platforms on store stock accuracy, order routing, returns and fulfilment cost. See when delivery turns a profitable order into a loss."};
+    updated = {...updated, dateModified:"2026-12-21",
+      description:"Compare GCC retail software with three live demo tests. Check the last item in stock, a split delivery and a return to another branch before rollout.",
+      h1:"How to choose an omnichannel retail platform in the GCC",
+      intro:"Give each software vendor the same three transactions. Ask the store manager, the delivery team and finance to check the records before comparing licence fees.",
+      body:openWithDecision(updated,`
+        <section class="deep-insight-section" id="platform-tests">
+          <h2>Three tests to run in a retail software demo</h2>
+          <h3>1. Two shoppers want the last unit</h3>
+          <p>Reserve the last item online, then try to sell it at the till in Muscat. Cancel the reservation. Both channels should show one available item again. Ask the vendor to show who released the stock and when.</p>
+          <h3>2. A Doha order needs a second courier</h3>
+          <p>Suppose a QAR 160 basket earns 25% gross margin. That leaves QAR 40. After QAR 8 for payment and packing and QAR 25 for delivery, the shop keeps QAR 7 before overhead. If a second dispatch adds QAR 12, the same sale loses QAR 5. Can the system show the loss before the order is split?</p>
+          <p><a href="/markets/qatar#calculator">Test the free delivery threshold with your own courier costs</a></p>
+          <p dir="rtl" lang="ar" class="article-ar"><a href="/ar/markets/qatar#calculator">احسب الحد الأدنى للطلب في قطر لتغطية التوصيل المجاني</a></p>
+          <h3>3. A Dubai sale comes back in Sharjah</h3>
+          <p>Return one item from a discounted online order to another branch. Trace its share of the discount, the refund and the stock movement. Compare the order record with the finance entry. A second scan of the return should leave both balances unchanged.</p>
+          <p>Record each result as demonstrated, manual workaround or unresolved. If a test creates duplicate stock or a second refund, repeat it successfully before rollout. Include the staff time for every workaround in the software comparison.</p>
+        </section>`) };
   }
   return updated;
 }

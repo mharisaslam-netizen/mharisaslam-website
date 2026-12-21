@@ -685,3 +685,15 @@ body:not(.v3-page):not(.pilot-page) summary:focus-visible{outline:3px solid #ffc
   .site-header .mobile-nav{display:block}
   .site-header .mobile-nav summary{width:44px;height:44px;display:grid;place-items:center;padding:0;font-size:1.45rem;line-height:1}
 }
+
+.deep-insight-section .article-ar{background:#f1f7f6;padding:clamp(16px,3vw,26px);border-radius:16px;margin:18px 0}
+.deep-insight-section .article-ar, .deep-insight-section .article-ar :is(h3,p,a){font-family:Tahoma,Arial,sans-serif;line-height:1.85;letter-spacing:normal;text-align:right}
+.deep-insight-section .article-ar h3:first-child{margin-top:0}
+.deep-insight-section .article-ar p:last-child{margin:0}
+#platform-tests a,#ai-evidence a{font-weight:600;text-decoration:underline;text-underline-offset:3px}
+/* A full card must stay readable even when long words fit poorly in the grid. */
+@media(max-width:960px){.card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.card-grid{grid-template-columns:minmax(0,1fr)}.card-grid .work-card{min-height:0}}
+#growth-tests .card-grid{margin:22px 0}
+#growth-tests .card-link{margin-top:auto;padding-top:16px}
+#growth-tests .report-prose a{color:#154d62;text-decoration:underline;text-underline-offset:3px}

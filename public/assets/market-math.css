@@ -29,3 +29,9 @@ html[lang=ar] main h2{line-height:1.5}
 html[lang=ar] main .scene p{color:#fff}
 html[lang=ar] .mc-output dd{font-family:DM,Arial,sans-serif}
 @media(max-width:780px){.mc{grid-template-columns:100%;gap:15px}.mc-output dl div:not(:first-child){flex-wrap:wrap}.mc-fields{gap:12px}.mc-fields label{font-size:.86rem}.mc button,.mc summary{font-size:.95rem}html[lang=ar] main .scene:before{background:linear-gradient(0deg,#0c2025 58%,#0c20252b)}.mc :is(h2,dd){overflow-wrap:anywhere}}
+
+.mc-follow p + h3{margin-top:22px}
+.mc-output dt{min-width:0}
+.mc-output dd{max-width:100%}
+.mc-output dl div:last-child{display:block;border:0;padding-bottom:0}
+.mc-output dl div:last-child dd{margin-block-start:4px}
