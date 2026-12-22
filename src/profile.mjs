@@ -59,10 +59,10 @@ const markets = {
 };
 const refresh = { profile: true, dateModified:'2026-12-21' };
 export const marketPages = Object.entries(markets).map(([key,m]) => ({
-  ...refresh, market:key, path:'/markets/'+key, kind:'market', type:'CollectionPage', title:m.title, description:m.description, h1:m.subject+' in '+m.label
+  ...refresh, dateModified:'2026-12-22', market:key, path:'/markets/'+key, kind:'market', type:'CollectionPage', title:m.title, description:m.description, h1:m.subject+' in '+m.label
 }));
 for (const [market,m] of Object.entries(arabicMarkets)) {
-  marketPages.push({ ...refresh, path:'/ar/markets/'+market, lang:'ar', market, kind:'market', type:'CollectionPage', title:m.title, description:m.description, h1:m.h1 });
+  marketPages.push({ ...refresh, dateModified:'2026-12-22', path:'/ar/markets/'+market, lang:'ar', market, kind:'market', type:'CollectionPage', title:m.title, description:m.description, h1:m.h1 });
 }
 export function withProfile(p) {
   if (p.path === '/') return { ...refresh, path:'/', type:'ProfilePage', kind:'home', h1:'Haris Aslam', title:'Haris Aslam | Retail and Digital Commerce in Oman and Qatar',

@@ -181,7 +181,59 @@ async function runInteractions(page, viewport, engineName) {
   await follow(page.locator('#platform-tests a[href="/ar/markets/qatar#calculator"]'));
   await page.waitForURL(baseUrl + "/ar/markets/qatar#calculator", { timeout:10000 });
   if (await page.locator("html").getAttribute("dir") !== "rtl") issues.push("Arabic retail link");
+  for (const [route, anchor] of [
+    ["/markets/oman", "cost-of-goods"], ["/markets/qatar", "cost-of-goods"],
+    ["/ar/markets/oman", "cost-of-goods"], ["/ar/markets/qatar", "cost-of-goods"],
+    ["/markets/uae", "supplier-rebates"], ["/use-cases/retail-group-transformation","procurement"]
+  ]) {
+    await page.goto(baseUrl + route + "#" + anchor);
+    const section = page.locator("#" + anchor);
+    await section.waitFor({state:"visible",timeout:6000});
+    if (await section.evaluate(el => el.scrollWidth > el.clientWidth + 2)) issues.push("overflow " + route);
+    if (engineName === "chromium" && [390,1366].includes(viewport.width)) {
+      await section.screenshot({path:"artifacts/" + slug(route) + "-" + viewport.name + ".png"});
+    }
+    if (anchor === "cost-of-goods") {
+      await follow(section.locator('a[href="/use-cases/retail-group-transformation#procurement"]'));
+      await page.waitForURL(baseUrl + "/use-cases/retail-group-transformation#procurement", {timeout:6000});
+    }
+  }
   await page.goto(baseUrl + "/insights/etisalat-eand-strategy-reset-2026");
+  const pilot = page.locator("#service-test");
+  const checkFit = async locator => {
+    const overflow = await locator.evaluate(node => {
+      const bounds = node.getBoundingClientRect();
+      return bounds.left < -1 || bounds.right > document.documentElement.clientWidth + 2 ||
+        node.scrollWidth > node.clientWidth + 2 ||
+        [...node.querySelectorAll('input,select,button')].some(control => {
+          const r = control.getBoundingClientRect();
+          return r.width > 0 && (r.height < 42 || r.left < bounds.left - 1 || r.right > bounds.right + 1);
+        });
+    });
+    if (overflow) issues.push("pilot has a clipped or undersized control");
+  };
+  if (await page.locator("#sp-change").innerText() !== "2.9% higher" ||
+      !(await page.locator("#sp-goal").innerText()).includes("720")) issues.push("pilot defaults");
+  await checkFit(pilot);
+  const capture = engineName === "chromium" && [390, 1366].includes(viewport.width);
+  if (capture) await pilot.screenshot({path:"artifacts/pilot-en-" + viewport.name + ".png"});
+  await follow(page.locator("[data-pilot-ar]"));
+  if (await pilot.getAttribute("dir") !== "rtl") issues.push("Arabic calculator direction");
+  await checkFit(pilot);
+  if (capture) await pilot.screenshot({path:"artifacts/pilot-ar-" + viewport.name + ".png"});
+  await page.locator("#sp-success").fill("٧٠٠");
+  await follow(page.locator("#sp-match"));
+  if (await page.locator("#sp-success").inputValue() !== "720") issues.push("pilot threshold");
+  await follow(page.locator("#sp-lang"));
+  if (await page.locator("#sp-change").innerText() !== "Same cost") issues.push("pilot language lost result");
+  await page.locator("#sp-success").fill("1001");
+  if (!await page.locator("#sp-error").isVisible() || await page.locator("#sp-match").isEnabled()) issues.push("invalid pilot");
+  await follow(page.locator("#sp-strong"));
+  await page.locator("#sp-unit").selectOption("OMR");
+  if (await page.locator("#sp-pilot").innerText() !== "OMR 9.600") issues.push("pilot precision");
+  await follow(page.locator("#sp-reset"));
+  if (await page.locator("#sp-current").innerText() !== "AED 12.00") issues.push("pilot reset");
+  console.log("Pilot interactions", engineName, viewport.name, "English and Arabic", issues.length);
   await follow(page.locator('#ai-evidence [lang="ar"] a[href="/contact?market=uae-ai"]'));
   await page.waitForSelector("#topic",{timeout:6000});
   const aiTarget = new URL(await page.locator("#draft").getAttribute("href"));

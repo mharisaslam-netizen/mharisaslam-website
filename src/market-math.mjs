@@ -69,7 +69,8 @@ export function marketMath(key, ar = false) {
   <div class="mc-follow"><h3>${question[i]}</h3><p>${example[i]}</p>
     <h3>${test[i][0]}</h3><p>${test[i][1]}</p>
     <a href="/contact?market=${key}">${ar?(key==='oman'?'مراسلة الكاتب حول تسعير المخزون':'مراسلة الكاتب حول تكلفة التوصيل'):(key==='oman'?'Write to Haris about a stock decision':'Write to Haris about a delivery threshold')}</a></div>
-  <details><summary>${ar?'طريقة الحساب والافتراضات':'How the calculation works'}</summary><p>${c.method[i]}</p></details></section>`;
+  <details><summary>${ar?'طريقة الحساب والافتراضات':'How the calculation works'}</summary><p>${c.method[i]}</p></details></section>
+  ${buyingNote(key, ar)}`;
 }
 
 export const arabicMarkets = {
@@ -112,4 +113,35 @@ export function arabicBody(key) {
   <section class="wrap group split"><h2>أسئلة عملية</h2><div>${c.faq.map(([q,a])=>`<details class="mc-faq"><summary>${q}</summary><p>${a}</p></details>`).join('')}</div></section>
   <section class="wash"><div class="wrap group split"><h2>قراءات بالإنجليزية</h2><div>${c.links.map(([u,l])=>`<a class="mc-read" href="${u}" hreflang="en">${l} ←</a>`).join('')}</div></div></section>
   <div class="wrap next"><a href="/contact?market=${key}">مراسلات حول المقال</a><a href="/ar/markets/${other}">المزيد عن ${arabicMarkets[other].name}</a></div>`;
+}
+
+// Keep the buying decision readable when calculators or scripts are unavailable.
+const buyingNotes = {
+  oman: [
+    ['Can a lower purchase price tie up more cash?',
+     'Consider a new order in Muscat. A supplier will cut the price from OMR 10 to OMR 9 if the shop buys 150 units instead of 100. Paying on delivery takes OMR 1,350 instead of OMR 1,000.',
+     'If the supplier will deliver and invoice 100 now and 50 later at OMR 9, the first payment drops to OMR 900. That defers OMR 450. The shop still owes it if the second delivery is binding. Check the cancellation date against expected sales.',
+     'See how purchasing decisions affect margin and inventory'],
+    ['هل يستهلك السعر الأقل سيولة أكبر؟',
+     'يعرض مورد في مسقط خفض سعر القطعة من ١٠ ريالات عُمانية إلى ٩ ريالات بشرط شراء ١٥٠ قطعة بدلًا من ١٠٠. عند السداد مقابل التسليم ترتفع الدفعة من ١٬٠٠٠ إلى ١٬٣٥٠ ريالًا.',
+     'إذا وافق المورد على تسليم ١٠٠ قطعة الآن و٥٠ لاحقًا بالسعر المنخفض، مع إصدار فاتورة لكل دفعة، يدفع المتجر ٩٠٠ ريال الآن. يتأجل دفع ٤٥٠ ريالًا وتبقى مستحقة إذا كان الطلب الثاني ملزمًا. راجع مهلة الإلغاء وتوقعات البيع.',
+     'أثر الشراء على الربح والمخزون بالإنجليزية']
+  ],
+  qatar: [
+    ['What can a Qatar retailer pay for the goods and still deliver free?',
+     'On the illustrative QAR 120 basket, payment, packing and delivery cost QAR 33. That leaves QAR 87 for the goods at break-even. At the original QAR 90 cost, the shop loses QAR 3 on every order before overhead.',
+     'To keep QAR 7 per order, the buyer would need a cost of QAR 80 or less. Compare that QAR 10 reduction with a lower courier rate or a larger basket. If a supplier requires a bigger order, check the cash tied up in unsold units first.',
+     'Check a supplier’s minimum order against available cash'],
+    ['كم يمكن أن يدفع المتجر ثمنًا للبضاعة مع التوصيل المجاني في قطر؟',
+     'في المثال التوضيحي تبلغ قيمة الطلب ١٢٠ ريالًا قطريًا، وتكلفة الدفع والتغليف والتوصيل ٣٣ ريالًا. يتبقى ٨٧ ريالًا للبضاعة عند نقطة التعادل. إذا بلغت تكلفتها ٩٠ ريالًا يخسر المتجر ٣ ريالات لكل طلب قبل المصاريف الثابتة.',
+     'للاحتفاظ بمساهمة قدرها ٧ ريالات لكل طلب، يجب ألا تتجاوز تكلفة البضاعة ٨٠ ريالًا. قارن خفض تكلفة الشراء بعشرة ريالات مع تخفيض أجرة التوصيل أو رفع قيمة الطلب. إذا اشترط المورد زيادة الكمية، احسب السيولة التي سيحتجزها المخزون الإضافي.',
+     'مقارنة الحد الأدنى للشراء بالسيولة المتاحة بالإنجليزية']
+  ]
+};
+
+function buyingNote(key, ar) {
+  const [title, offer, decision, link] = buyingNotes[key][ar ? 1 : 0];
+  return `<section class="wrap group split" id="cost-of-goods"><h2>${title}</h2>
+    <div><p>${offer}</p><p>${decision}</p>
+    <a class="mc-read" href="/use-cases/retail-group-transformation#procurement" hreflang="en">${link}</a></div></section>`;
 }

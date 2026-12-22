@@ -167,7 +167,7 @@ ${page.lang === 'ar' ? '<html lang="ar" dir="rtl">' : '<html lang="en">'}
   <title>${escapeHtml(page.title)}</title>
   <meta name="description" content="${escapeHtml(page.description)}">
   <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
-  <link rel="canonical" href="${url}">
+  <link rel="canonical" href="${url}">${page.path === "/insights/etisalat-eand-strategy-reset-2026" ? '<link rel="stylesheet" href="/assets/service-pilot.css"><script defer src="/assets/service-pilot.js"></script>' : ""}
   ${page.market ? `<link rel="alternate" hreflang="en" href="${site.origin}/markets/${page.market}">
   <link rel="alternate" hreflang="ar" href="${site.origin}/ar/markets/${page.market}">
   <link rel="alternate" hreflang="x-default" href="${site.origin}/markets/${page.market}">
@@ -330,6 +330,7 @@ function prioritySitemap() {
   return sitemapXml(priorityPages);
 }
 function modifiedDate(page) {
+  if (page.dateModified && page.dateModified > "2026-12-21") return page.dateModified;
   if (marketExamples[page.path] || page.path === "/expertise-index") return "2026-12-21";
   if (["/about", "/track-record", "/business-performance", "/insights/etisalat-eand-strategy-reset-2026", "/use-cases/telco-led-national-marketplace", "/use-cases/retail-group-transformation"].includes(page.path)) return "2026-12-21";
   // Never stamp every URL with the build date. Only record a known content edit.
