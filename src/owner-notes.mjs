@@ -2,13 +2,13 @@
 const family = '/family-business-turnaround';
 const entry = (path,title,h1,description,asset,alt)=>({
   path,title,h1,description,profile:true,owner:true,type:'WebPage',kind:'owner-note',
-  dateModified:'2026-12-21',ogImage:'https://www.mharisaslam.com/assets/'+asset+'.webp',ogImageAlt:alt
+  dateModified:path === '/markets/uae' ? '2026-12-22' : '2026-12-21',ogImage:'https://www.mharisaslam.com/assets/'+asset+'.webp',ogImageAlt:alt
 });
 export const familyPage=entry(family,'Family Business Turnaround in the GCC | Haris Aslam','Family business turnaround in the GCC',
   'How a family business can review cash, store losses, founder dependence and succession. Eight questions, a worked branch decision and a private self-assessment.',
   'family-owners','Illustration of two generations looking across a warehouse');
 export const uaePage=entry('/markets/uae','UAE Retail Growth, Purchasing & Cash Flow | Haris Aslam','Retail growth in the UAE',
-  'A worked UAE retail example in dirhams. Compare supplier discounts with stock commitments, test a purchase order and examine margin across stores and online.',
+  'Compare supplier discounts, rebate timing and working capital in UAE retail. Test a purchase order in AED and see a calculation from Spinneys’ FY2025 accounts.',
   'profile-uae','Illustration of Dubai Creek and the city skyline');
 const decisions=[
  ['Profitability','Sales are growing. Why is profit flat?','Can the team explain last month’s change in gross profit by product, price and cost?',
@@ -119,6 +119,18 @@ const uaeContent=()=>hero(uaePage,'United Arab Emirates · Retail and distributi
 <article><small>Stores</small><h3>Check demand by branch</h3><p>Suppose one Dubai branch runs out while Sharjah has twelve weeks of cover. Compare the cost of moving ten units with the margin lost if customers leave empty-handed.</p><a href="/use-cases/retail-clearance-stock-profitability">Clearance and transfers</a></article>
 <article><small>Digital commerce</small><h3>Follow a delivered order</h3><p>A sale online may need picking, packaging, a courier and a return trip. Compare the margin left after these costs with what the same unit earns in a store.</p><a href="/insights/gcc-omnichannel-retail-operating-model">Store and online economics</a></article>
 </div></div></section>
+<section class="wrap on-section on-grid" id="supplier-rebates">
+<div>${tag('UAE retail research · 22 December 2026')}<h2>When does a supplier rebate reach gross profit?</h2></div>
+<div><p class="on-lead">Spinneys 1961 Holding reported AED 275.64 million in rebates and other supplier benefits for 2025. For scale, that is AED 7.56 for every AED 100 of group revenue.</p>
+<p>My calculation divides AED 275.64 million by AED 3,646.759 million of consolidated revenue, including rental income, and multiplies by 100. This comparison describes the size of the benefits. A buyer cannot use 7.56% as a target discount or assume that the group collected the amount in cash.</p>
+<p>The group deducts benefits related to unsold inventory from its cost. Those amounts enter cost of sales when the goods sell. The timing matters when a supplier makes the rebate conditional on buying more.</p>
+<a class="on-txt" href="https://investors.spinneys.com/pdf/earning-pack/Spinneys%201961%20FY25%20AFS%20English.pdf#page=5" rel="noopener noreferrer">Spinneys FY2025 financial statements · auditor’s report, profit or loss and Note 2 (PDF)</a>
+<h3>Trace one credit through a store</h3>
+<p>Take a separate, illustrative order of 800 units with an earned AED 3 rebate on every unit. If the shop sells 400, AED 1,200 reduces cost of sales and AED 1,200 reduces the cost of the stock left. Check the supplier statement for the settlement date before including the credit in the cash forecast.</p>
+<div lang="ar" dir="rtl"><h3>متى يظهر خصم المورد في مجمل الربح؟</h3>
+<p>في مثال افتراضي، استحق متجر خصمًا قدره ٣ دراهم عن كل قطعة من أصل ٨٠٠ قطعة. إذا باع نصف الكمية، انخفضت تكلفة المبيعات بمقدار ١٬٢٠٠ درهم وانخفضت تكلفة المخزون المتبقي بالمقدار نفسه. يعتمد أثر الخصم على السيولة على موعد التسوية مع المورد.</p></div>
+<a class="on-txt" href="/use-cases/retail-group-transformation#procurement">See how the buyer and finance team reconcile a purchase</a>
+</div></section>
 <section class="wrap on-section on-grid"><div>${tag('Family ownership')}<h2>Who can sign the order?</h2></div><div><p class="on-lead">A buyer may have authority to agree a unit price while the owners still need to approve the total cash commitment.</p><p>In the original example, the price falls from AED 80 to AED 72, yet the invoice rises from AED 40,000 to AED 57,600. A useful approval rule covers both margin and the value of outstanding orders.</p><a class="on-txt" href="/family-business-turnaround">Family business turnaround in the GCC</a></div></section>
 <section class="on-night"><div class="wrap on-section on-grid"><div>${tag('A question for the weekly review')}<h2>How much stock is already on the way?</h2></div><div><p class="on-lead">Add open orders to stock on hand before asking a system to recommend another purchase.</p><p>For a distributor with several warehouses, an automated exception report can flag duplicate orders. A named buyer still needs to check seasonal demand, shipment dates and supplier minimums.</p><a class="on-txt" href="/use-cases/ai-working-capital-inventory-agent">Inventory checks with AI</a></div></div></section>`+reads([
 ['/business-performance','Business performance','Follow the operating questions behind sales, margin and cash.'],

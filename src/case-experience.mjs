@@ -65,7 +65,7 @@ const pageUpdates = new Map([
   }],
   ["/use-cases/retail-group-transformation", {
     title: "Retail Turnaround, COGS and Cash Flow in Oman | Haris Aslam",
-    description: "How can a retailer lower the cost of goods sold without tying up cash? Compare two markdowns, supplier terms and gross margin in a 90-day Oman retail example."
+    description: "A retail turnaround in Oman. See how procurement, finance and store teams reduce cost of goods sold, compare supplier terms and protect working capital."
   }]
 ]);
 
@@ -73,7 +73,7 @@ export function applyCasePageUpdate(page) {
   const update = pageUpdates.get(page.path);
   if (!update) return page;
   const content = cases.get(page.path);
-  return { ...page, ...update, h1: content.headline, intro: content.lede, dateModified: "2026-12-21" };
+  return { ...page, ...update, h1: content.headline, intro: content.lede, dateModified: content.name === "retail" ? "2026-12-22" : "2026-12-21" };
 }
 
 function scenarioResult(item, index) {
@@ -95,6 +95,14 @@ function decisionNote(content) {
     <p>Deeper clearance brings in OMR 70 more cash after selling costs. Yet selling 80 units at cost leaves no gross profit. The OMR 40 selling cost becomes a loss on those sales.</p>
     <p>If the next order costs OMR 9 per unit, selling the same 60 units at the same price adds OMR 60 to gross profit. But if the supplier requires 150 units instead of 100, the upfront payment rises from OMR 1,000 to OMR 1,350. Ask whether the supplier will split delivery and payment before accepting the discount.</p>
     <div class="ce-links"><a href="/markets/oman#calculator">Compare markdowns in OMR</a><a lang="ar" dir="rtl" href="/ar/markets/oman#calculator">حاسبة تصريف المخزون في عُمان</a><a href="/markets/uae#order-test">Compare supplier offers in AED</a></div></div>
+  </div></section>
+  <section class="ce-note" id="procurement" aria-labelledby="procurement-question"><div class="ce-container">
+    <h2 id="procurement-question">Who owns a retail procurement turnaround?</h2>
+    <div><p>I would give the buyer, the store manager and finance one purchase order to reconcile. In the example above, a saving of OMR 1 on each of 60 sales adds OMR 60 to gross profit. The new order also leaves OMR 810 in stock, compared with OMR 400 before. That OMR 410 increase explains why the cheaper offer needs OMR 350 more cash.</p>
+    <p><strong>Buying</strong> checks the landed unit cost, minimum order, rebate conditions and payment dates. Ask for two deliveries at the same unit price and record whether the second order can be cancelled.</p>
+    <p><strong>Store managers</strong> check stock by branch and expected sales before the next delivery. A transfer can cover a shortage without increasing the group’s stock.</p>
+    <p><strong>Finance</strong> approves the peak cash commitment. At month end, reconcile the savings on units sold to cost of goods sold (COGS), the cost of remaining stock to inventory and supplier settlements to cash. A promised rebate needs its own eligibility check.</p>
+    <div class="ce-links"><a href="/markets/oman#cost-of-goods">Split an Oman order</a><a href="/markets/uae#supplier-rebates">Follow a UAE supplier rebate</a><a href="/markets/qatar#cost-of-goods">Set a Qatar buying limit</a><a href="/use-cases/ai-procurement-supplier-negotiation-copilot">Review the supplier evidence</a></div></div>
   </div></section>`;
   return `<section class="ce-note" aria-labelledby="delivery-question"><div class="ce-container">
     <h2 id="delivery-question">Can this marketplace afford free delivery?</h2>
