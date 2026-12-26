@@ -1,3 +1,4 @@
+import { gccDecisionGuides } from "./gcc-decision-guides.mjs";
 import { currentRole, profileHeadline } from "./profile-facts.mjs";
 import { v3Ai, v3Home, v3Saudi, v3UseLibrary } from "./v3-pilot.mjs";
 import { pilotTrack } from "./pilot.mjs";
@@ -1056,7 +1057,7 @@ const shortInsights = [
 
 // The fuller, sourced economics guide now owns the GMV/revenue/contribution topic.
 // vercel.json preserves the retired short note's URL with a permanent redirect.
-const insights = [qatarCommerceInsight, agenticCommerceArticle, ...authorityArticles, ...deepInsights, ...shortInsights]
+const insights = [...gccDecisionGuides, qatarCommerceInsight, agenticCommerceArticle, ...authorityArticles, ...deepInsights, ...shortInsights]
   .filter(item => item.slug !== "marketplace-gmv-revenue-contribution");
 
 const articleCard = item => `<a class="insight-card" href="/insights/${item.slug}"><div><span class="card-label">${esc(item.category || "Insight")}</span><h3>${esc(item.title)}</h3><p>${esc(item.lead)}</p></div>${articleVisual(item, true)}<span class="card-link">Read insight <span aria-hidden="true">→</span></span></a>`;
@@ -1075,14 +1076,15 @@ const deepArticleContent = item => {
 
 const articlePage = item => {
   const isDeep = Array.isArray(item.sections) && item.sections.length > 0;
-  const articleCopy = isDeep ? deepArticleContent(item) : item.paragraphs.map(paragraph => `<p>${esc(paragraph)}</p>`).join("") +
-    (shortInsightSections[item.slug] || []).map(([heading, paragraph]) => `<section class="deep-insight-section"><h2>${esc(heading)}</h2><p>${esc(paragraph)}</p></section>`).join("");
+  const articleCopy = item.guideBody || (isDeep ? deepArticleContent(item) : item.paragraphs.map(paragraph => `<p>${esc(paragraph)}</p>`).join("") +
+    (shortInsightSections[item.slug] || []).map(([heading, paragraph]) => `<section class="deep-insight-section"><h2>${esc(heading)}</h2><p>${esc(paragraph)}</p></section>`).join(""));
   return {
     path: `/insights/${item.slug}`,
     type: "Article",
     kind: "article",
     datePublished: item.datePublished || "2026-09-16",
-    dateModified: shortInsightSections[item.slug] ? searchUpdateDate : undefined,
+    dateModified: item.dateModified || (shortInsightSections[item.slug] ? searchUpdateDate : undefined),
+    isDecisionGuide: Boolean(item.guideBody),
     title: item.seoTitle || `${item.title} | Haris Aslam`,
     description: item.metaDescription || item.lead,
     eyebrow: item.category ? `${item.category} · ${item.readMinutes || 8} min read` : "Insight",
@@ -1168,3 +1170,4 @@ const existingCasePages = [...useCases.map(useCasePage), ...aiProjects.filter(it
 const addedCasePages = expansionPages(existingCasePages.map(page => page.path));
 
 export const pages = [home, trackIndex, ...trackRecords.map(trackPage), useIndex, ...existingCasePages, ...addedCasePages, aiPage, insightsPage, ...insights.map(articlePage), about, privacy, contact];
+

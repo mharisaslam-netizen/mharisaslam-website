@@ -42,6 +42,31 @@ async function inspect(page) {
 
 async function runInteractions(page, viewport, engineName) {
   const issues = [];
+  const guideChecks = [
+    ["retail-cogs-cost-vs-product-mix-qatar", "3,400 QAR"],
+    ["qatar-grocery-substitution-or-refund", "QAR 60.00"],
+    ["oman-retail-branch-closure-test", "8,400 OMR"],
+    ["salalah-khareef-overflow-storage-cost", "OMR -360.000"],
+    ["enterprise-ai-build-or-buy-uae", "15,600"],
+    ["uae-retail-second-supplier-risk", "AED -1,800.00"],
+    ["saudi-retail-procurement-branch-replenishment", "424 SAR"],
+    ["jeddah-pop-up-permanent-store-test", "SAR -4,230.00"],
+    ["family-business-delegation-approval-limits", "102 min"],
+    ["gcc-payment-gateway-higher-fee-break-even", "SAR 1,100.00"]
+  ];
+  for (const [slug, defaultResult] of guideChecks) {
+    await page.goto(baseUrl + "/insights/" + slug, { waitUntil: "load", timeout: 30000 });
+    const calculator = page.locator("[data-calc25], [data-calc26]");
+    const result = calculator.locator(".value, output");
+    const initial = await result.innerText();
+    if (!initial.includes(defaultResult)) issues.push(slug + ": calculator default " + initial);
+    const alternative = calculator.locator('button[data-mode="alt"],button[data-values]').last();
+    await alternative.click();
+    if ((await result.innerText()) === initial) issues.push(slug + ": alternative did not change result");
+    await calculator.locator('button[data-mode="reset"],button[data-values]').first().click();
+    if ((await result.innerText()) !== initial) issues.push(slug + ": reset did not restore result");
+    if (await calculator.evaluate(el => el.scrollWidth > el.clientWidth + 2)) issues.push(slug + ": calculator overflows");
+  }
   const caseChecks = [
     ["telco-led-national-marketplace", "+7 QAR", "−1 QAR"],
     ["retail-group-transformation", "+90 OMR", "−40 OMR"]
@@ -339,3 +364,4 @@ const report = {
 await writeFile(new URL("../artifacts/cross-browser-report.json", import.meta.url), JSON.stringify(report, null, 2));
 console.log(JSON.stringify({ routeCount: report.routeCount, checks: report.checks, passes: report.passes, failures: report.failures.length }, null, 2));
 if (failures.length) process.exitCode = 1;
+
