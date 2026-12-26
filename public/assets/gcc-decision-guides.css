@@ -1,0 +1,46 @@
+/* The guides share the existing site shell. Only decision content is styled here. */
+.gcc-guide, .gcc-guide-links { color: #193744; line-height: 1.65; min-width: 0; overflow-wrap: anywhere; }
+.gcc-guide .guide-byline { font-size: .84rem; font-weight: 600; color: #47626b; margin: 0 0 1.5rem; }
+.gcc-guide h2 { font-size: clamp(1.35rem,3vw,1.8rem); margin: 1.6rem 0 .8rem; line-height: 1.22; }
+.gcc-guide h3 { font-size: 1.1rem; line-height: 1.4; margin: 1rem 0 .5rem; }
+.gcc-guide .over, .gcc-guide .cap { font-size: .76rem; color: #346359; font-weight: 700; margin: .5rem 0; text-transform: uppercase; letter-spacing: .045em; }
+.gcc-guide .panel.tool, .gcc-guide .calc { display: block; background: #edf5f2; border: 1px solid #bad4c9; border-radius: 14px; padding: clamp(14px,3vw,24px); margin: 1.4rem 0; color:#17383a; max-width:100%; }
+.gcc-guide .panel.tool h2, .gcc-guide .calc h3 { margin-top: 0; }
+.gcc-guide .grid, .gcc-guide .controls { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr)); gap: 12px; margin: 1rem 0; }
+.gcc-guide label { display:flex; flex-direction:column; justify-content:space-between; gap:.3rem; font-size:.86rem; font-weight:650; min-width:0; }
+.gcc-guide input { display:block; width:100%; min-width:0; max-width:100%; padding:10px; min-height:46px; font:inherit; font-size:16px; border:1px solid #849f94; border-radius:8px; background:#fff; color:#17383a; }
+.gcc-guide button { padding:10px 13px; min-height:44px; font:inherit; font-size:.88rem; font-weight:700; background:#155e54; color:#fff; margin:4px 6px 4px 0; border:0; border-radius:7px; cursor:pointer; max-width:100%; white-space:normal; }
+.gcc-guide input:focus-visible,.gcc-guide button:focus-visible,.gcc-guide a:focus-visible,.gcc-guide-links a:focus-visible { outline:3px solid #a35d0c; outline-offset:2px; }
+.gcc-guide .output,.gcc-guide output { display:block; margin:1rem 0 0; background:#113741; border-radius:8px; padding:14px; color:#fff; }
+.gcc-guide .output .cap { color:#bfdfd4; }
+.gcc-guide .value,.gcc-guide output { font-size:1.25rem; font-weight:750; font-variant-numeric:tabular-nums; }
+.gcc-guide .kpis { display:grid; gap:.3rem; margin:.6rem 0; }
+.gcc-guide .kpis div { display:flex; gap:.7rem; justify-content:space-between; border-bottom:1px solid #ffffff30; padding:.25rem 0; font-size:.85rem; }
+.gcc-guide .decision { font-size:.9rem; margin:.7rem 0 0; }
+.gcc-guide small { display:block; margin:.6rem 0; }
+.gcc-guide table { border-collapse:collapse; width:100%; font-size:.86rem; }
+.gcc-guide th,.gcc-guide td { padding:.65rem .5rem; text-align:left; vertical-align:top; border-bottom:1px solid #d2e3df; }
+.gcc-guide th { background:#e8efec; }
+.gcc-guide dl { margin:1rem 0; }
+.gcc-guide dt { font-weight:700; }
+.gcc-guide dd { margin:0 0 .9rem; }
+.gcc-guide .math,.gcc-guide .answer,.gcc-guide .twist,.gcc-guide .pilot { background:#edf5f2; padding:14px; border-inline-start:3px solid #16695d; margin:1rem 0; border-radius:5px; }
+.gcc-guide .steps { display:grid; gap:1rem; }
+.gcc-guide .steps > div { min-width:0; }
+.gcc-guide .src,.gcc-guide .links { font-size:.88rem; margin:1rem 0; }
+.gcc-guide .links { display:flex; flex-wrap:wrap; gap:.6rem 1rem; }
+.gcc-guide .pair { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr)); gap:1rem; }
+.gcc-guide a,.gcc-guide-links a { color:#075e55; text-decoration:underline; text-underline-offset:.15em; }
+.gcc-guide-links { width:min(calc(100% - 32px),1000px); margin:2rem auto; padding:clamp(18px,4vw,30px); border:1px solid #d5e5df; border-radius:12px; background:#f3f8f6; }
+.gcc-guide-links h2 { font-size:clamp(1.25rem,3vw,1.7rem); margin:0 0 .7rem; }
+.gcc-guide-links ul { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); gap:10px; list-style:none; margin:0; padding:0; }
+.gcc-guide-links a { display:block; padding:10px 12px; background:white; border:1px solid #d2e4dc; border-radius:8px; min-height:44px; font-weight:650; }
+@media(max-width:560px) {
+ .gcc-guide table,.gcc-guide tbody,.gcc-guide tr,.gcc-guide td { display:block; width:100%; }
+ .gcc-guide thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+ .gcc-guide tr { border:1px solid #d2e3df; border-radius:8px; margin-bottom:10px; padding:5px; }
+ .gcc-guide td { display:grid; grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr); gap:8px; }
+ .gcc-guide td:before { content:attr(data-label); font-weight:700; }
+ .gcc-guide td:last-child { border:0; }
+ .gcc-guide .kpis div { flex-wrap:wrap; }
+}

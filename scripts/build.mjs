@@ -1,3 +1,4 @@
+import { gccDecisionGuides, guideLinksFor, guideLinksHtml } from "../src/gcc-decision-guides.mjs";
 import { familyPage } from "../src/owner-notes.mjs";
 import { header, marketPages, withProfile, profileBody } from "../src/profile.mjs";
 import { cp, mkdir, rm, writeFile } from "node:fs/promises";
@@ -17,7 +18,8 @@ import { applyCasePageUpdate, hasCaseExperience, renderCaseExperience } from "..
 const basePages = [...marketPages, familyPage, businessPerformancePage, advisoryPage, executiveProfilePage, uaeMarketPage, saudiMarketPage, ...pages]
   .map(applySearchPublishing)
   .map(applyCasePageUpdate)
-  .map(withProfile);
+  .map(withProfile)
+  .map(page => guideLinksFor(page.path).length ? { ...page, dateModified: "2026-12-26" } : page);
 const priorityIndexPaths = new Set([
   "/",
   "/about",
@@ -50,7 +52,8 @@ const priorityIndexPaths = new Set([
   "/insights/payment-volume-versus-net-revenue",
   "/insights/marketplace-economics-gmv-revenue-contribution-gcc",
   "/use-cases/telco-led-national-marketplace",
-  "/insights/openai-dots-ecommerce-staff-assistant"
+  "/insights/openai-dots-ecommerce-staff-assistant",
+  ...gccDecisionGuides.map(guide => `/insights/${guide.slug}`)
 ]);
 const expertiseIndexPage = {
   path: "/expertise-index",
@@ -100,7 +103,7 @@ try { await cp(join(root, "public", "mharisaslam-indexnow-2026-7f3d9a4c2b8e6d1f.
 for (const page of allPages) {
   const file = page.path === "/" ? join(out, "index.html") : join(out, page.path.slice(1), "index.html");
   await mkdir(dirname(file), { recursive: true });
-  await writeFile(file, versionUiAssets(render(page)), "utf8");
+  await writeFile(file, versionUiAssets(addGuideLinks(render(page), page)), "utf8");
 }
 
 await writeFile(join(out, "404.html"), versionUiAssets(render404()), "utf8");
@@ -138,6 +141,14 @@ Allow: /
 await writeFile(join(out, "sitemap.xml"), sitemap(), "utf8");
 await writeFile(join(out, "sitemap-priority.xml"), prioritySitemap(), "utf8");
 await writeFile(join(out, "llms.txt"), llmsTxt(), "utf8");
+
+function addGuideLinks(html, page) {
+  const links = guideLinksHtml(page.path);
+  if (links || page.isDecisionGuide) html = html.replace("</head>", `<link rel="stylesheet" href="/assets/gcc-decision-guides.css?v=${assetVersion}"></head>`);
+  if (links) html = html.replace("</main>", links + "</main>");
+  if (page.isDecisionGuide) html = html.replace("</body>", `<script defer src="/assets/gcc-decision-guides.js?v=${assetVersion}"></script></body>`);
+  return html;
+}
 
 function render(page) {
   const url = `${site.origin}${page.path === "/" ? "/" : page.path}`;
@@ -330,6 +341,7 @@ function prioritySitemap() {
   return sitemapXml(priorityPages);
 }
 function modifiedDate(page) {
+  if (page.path === "/expertise-index" || page.path === "/insights") return "2026-12-26";
   if (page.dateModified && page.dateModified > "2026-12-21") return page.dateModified;
   if (marketExamples[page.path] || page.path === "/expertise-index") return "2026-12-21";
   if (["/about", "/track-record", "/business-performance", "/insights/etisalat-eand-strategy-reset-2026", "/use-cases/telco-led-national-marketplace", "/use-cases/retail-group-transformation"].includes(page.path)) return "2026-12-21";
@@ -346,3 +358,4 @@ function llmsTxt() {
 function pageLabel(page) { return page.path === "/" ? "Home" : page.title.split("|")[0].trim(); }
 function safeJson(value) { return JSON.stringify(value).replaceAll("<", "\\u003c"); }
 function escapeHtml(value) { return value.replaceAll("&","&amp;").replaceAll('"',"&quot;").replaceAll("<","&lt;").replaceAll(">","&gt;"); }
+
