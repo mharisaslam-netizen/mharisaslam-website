@@ -1,5 +1,5 @@
 // Short-lived, owner-only mailbox installation. No analytics or public form events.
-import {config, connect, home, mailbox, open, publicOrigin, seal, sendToOwner, start} from '../lib/enquiry-graph.js';
+import {config, connect, home, mailbox, packageGrant, publicOrigin, unpackGrant, sendToOwner, start} from '../lib/enquiry-graph.js';
 
 const base = {'Cache-Control':'private, no-store', 'X-Robots-Tag':'noindex, nofollow',
   'Referrer-Policy':'same-origin', 'X-Content-Type-Options':'nosniff',
@@ -12,13 +12,13 @@ function active(request) {
   return c && publicOrigin(request)===home && !process.env.ENQUIRY_GRAPH_ACCOUNT &&
     Number.isSafeInteger(c.setupUntil) && Date.now()<c.setupUntil ? c : null;
 }
-function page(title,body,status=200) {
+function page(title,body,status=200,cookie=clear) {
   return new Response(`<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Reader mail setup</title><style>body{font:17px/1.55 system-ui;color:#132a30;background:#f2f6f4;padding:6vw}
 main{background:white;margin:auto;max-width:33rem;padding:clamp(18px,6vw,48px);border-radius:18px}
 h1{font-size:1.7rem;line-height:1.2}button{background:#00665d;color:white;padding:.9rem 1.2rem;border:0;border-radius:24px;font:inherit;cursor:pointer}</style>
-<main><h1>${title}</h1>${body}</main></html>`,{status,headers:{...base,'Content-Type':'text/html; charset=utf-8','Set-Cookie':clear}});
+<main><h1>${title}</h1>${body}</main></html>`,{status,headers:{...base,'Content-Type':'text/html; charset=utf-8','Set-Cookie':cookie}});
 }
 
 export function GET(request) {
@@ -28,7 +28,6 @@ export function GET(request) {
       const stage=process.env.VERCEL_ENV!=='production'?'environment':
         publicOrigin(request)!==home?'hostname':!process.env.ENQUIRY_GRAPH_CONFIG?'missing-config':
         !process.env.LINKEDIN_SESSION_SECRET?'missing-session':
-        process.env.LINKEDIN_SESSION_SECRET.length<24?'short-session':
         !config()?'invalid-config':'window-closed';
       console.warn('Reader setup unavailable',stage);
     }
@@ -53,23 +52,25 @@ export async function POST(request) {
       return new Response(null,{status:303,headers:{...base,Location:location,
         'Set-Cookie':stateCookie+'='+cookie+'; Path=/; Secure; HttpOnly; SameSite=None; Max-Age=600'}});
     }
+    const binding=(request.headers.get('cookie')||'').split(/;\s*/).find(x=>x.startsWith(stateCookie+'='));
+    if (!binding) return absent();
+    const session=binding.slice(stateCookie.length+1);
     if (origin===home && form.get('action')==='install') {
-      const {grant}=await open(c,'install',form.get('package'));
+      const grant=await unpackGrant(form.get('package'),session);
       return new Response(grant,{headers:{...base,'Content-Type':'application/octet-stream',
-        'Content-Disposition':'attachment; filename="reader-mail.config"'}});
+        'Set-Cookie':clear,'Content-Disposition':'attachment; filename="reader-mail.config"'}});
     }
     if (origin && origin!=='null' && origin!=='https://login.microsoftonline.com') return absent();
-    const state=(request.headers.get('cookie')||'').split(/;\s*/).find(x=>x.startsWith(stateCookie+'='));
-    if (!state) return absent();
     if (form.has('error')) return page('Microsoft did not approve the connection','<p>No test was sent.</p>',400);
-    const {grant,access}=await connect(c,state.slice(stateCookie.length+1),form.get('state'),form.get('code'));
-    const pack=await seal(c,'install',{grant,expires:Date.now()+900000});
+    const {grant,access}=await connect(c,session,form.get('state'),form.get('code'));
+    const {pack,cookie}=await packageGrant(grant);
     // Only a fresh, single-use, verified owner authorization code reaches here.
     const accepted=await sendToOwner(access,'[TEST ONLY] mharisaslam.com reader mail check',
       'Microsoft Graph delivery check for the two reader forms. This is a setup test, not a customer enquiry. No visitor email or conversion event was generated.').catch(()=>false);
     return page(accepted?'Microsoft accepted the test':'Test delivery unconfirmed',
       `<p>Check the owner inbox once. Do not repeat the test. The encrypted configuration can be saved for 15 minutes. It works only on this production site.</p>
-      <form method="post"><input type="hidden" name="package" value="${pack}"><button name="action" value="install">Save encrypted configuration</button></form>`);
+      <form method="post"><input type="hidden" name="package" value="${pack}"><button name="action" value="install">Save encrypted configuration</button></form>`,200,
+      stateCookie+'='+cookie+'; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=900');
   } catch(e) {
     const stage=/^(?:AADSTS\d{4,10}|state|owner|expired|site-identity|offline-access|send-scope|token-exchange)$/.test(e.message)?e.message:'verification';
     return page('Connection incomplete','<p>Setup stopped at '+stage+'. No installation was applied.</p>',400);
