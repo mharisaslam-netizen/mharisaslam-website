@@ -33,14 +33,14 @@ test('SMTP accepts the fixed recipient before any positive receipt',async t=>{
     };
   };
   Object.assign(process.env,{VERCEL_ENV:'production',ENQUIRY_SMTP_CLIENT_ID:randomUUID(),
-    ENQUIRY_PIXEL_ID:'fixture_only',ENQUIRY_SMTP_REFRESH_TOKEN:''});
+    ENQUIRY_RECEIPT_PIXEL_ID:'fixture_only',ENQUIRY_SMTP_REFRESH_TOKEN:''});
   const settings=async(url=endpoint)=> (await GET(new Request(url))).json();
   assert.deepEqual(await settings(),{ready:false});
   assert.equal((await POST(request())).status,503);
   process.env.ENQUIRY_SMTP_REFRESH_TOKEN='synthetic_test';
   assert.deepEqual(await settings('https://preview.invalid/api/enquiry'),{ready:false});
   assert.equal(grants.length,0);
-  assert.deepEqual(await settings(),{ready:true,pixel:'fixture_only'});
+  assert.deepEqual(await settings(),{ready:true,receiptPixel:'fixture_only'});
   assert.equal(configs[0].host,'smtp.office365.com');
   assert.equal(configs[0].port,587);
   assert(configs[0].requireTLS && configs[0].tls.rejectUnauthorized);
@@ -71,4 +71,15 @@ test('SMTP accepts the fixed recipient before any positive receipt',async t=>{
   assert.deepEqual(await settings(),{ready:false});
   assert.equal((await POST(request({id:randomUUID()}))).status,429);
   assert.equal(deliveries.length,4);
+});
+
+test('Receipt page has no input fields, contact details or injected URL values',async()=>{
+  const doc=await GET(new Request(endpoint+'?receipt=1&input=visitor%40example.org'));
+  assert.match(doc.headers.get('Content-Type'),/text\/html/);
+  assert.match(doc.headers.get('X-Robots-Tag'),/noindex/);
+  assert.match(doc.headers.get('Cache-Control'),/no-store/);
+  assert.equal(doc.headers.get('Referrer-Policy'),'no-referrer');
+  const html=await doc.text();
+  assert.doesNotMatch(html,/<form|<input|<textarea|visitor|@|<iframe|<script[^>]+https:/i);
+  assert.match(html,/reader-receipt.js/);
 });

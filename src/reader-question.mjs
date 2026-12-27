@@ -34,7 +34,7 @@ export function addReaderQuestion(html, path, version) {
       </div>
       <label>Your question<textarea id="reader-question" rows="4" dir="auto" required minlength="10" maxlength="1600" placeholder="${example}"></textarea></label>
       <label class="reader-trap" aria-hidden="true">Leave this empty<input tabindex="-1" id="reader-fax" autocomplete="off"></label>
-      <label hidden class="reader-opt"><input type="checkbox" id="reader-consent" autocomplete="off"><span>Allow OpenAI to measure this submission for ChatGPT ads using browser and ad identifiers. Optional. Your name, email and question stay out of the ad report.</span></label>
+      <label hidden class="reader-opt"><input type="checkbox" id="reader-consent" autocomplete="off"><span>Optional. Allow OpenAI to use cookies and ad click identifiers on the confirmation screen to measure this submission for ChatGPT ads. Your name, email and question are excluded. Leave this unchecked to send without ad measurement.</span></label>
       <button type="submit">Send question</button>
     </form>
     <p role="status" tabindex="-1" aria-live="polite" class="reader-status">You can email Haris directly or <a href="/contact">choose another contact method</a>.</p>
@@ -42,5 +42,5 @@ export function addReaderQuestion(html, path, version) {
 </section>`;
   return html.replace(before, () => section + before)
     .replace("</head>", `<link rel="stylesheet" href="/assets/reader-question.css?v=${version}"></head>`)
-    .replace("</body>", `<script defer src="/assets/reader-question.js?v=${version}"></script></body>`);
+    .replace("</body>", `<script defer src="/assets/reader-question.js?v=${version}-receipt"></script></body>`);
 }
