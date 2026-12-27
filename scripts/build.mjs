@@ -19,7 +19,12 @@ const basePages = [...marketPages, familyPage, businessPerformancePage, advisory
   .map(applySearchPublishing)
   .map(applyCasePageUpdate)
   .map(withProfile)
-  .map(page => guideLinksFor(page.path).length ? { ...page, dateModified: "2026-12-26" } : page);
+  .map(page => {
+    const linked = guideLinksFor(page.path);
+    if (!linked.length) return page;
+    const dateModified = [page.dateModified, ...linked.map(g => g.datePublished)].filter(Boolean).sort().at(-1);
+    return { ...page, dateModified };
+  });
 const priorityIndexPaths = new Set([
   "/",
   "/about",
@@ -341,7 +346,7 @@ function prioritySitemap() {
   return sitemapXml(priorityPages);
 }
 function modifiedDate(page) {
-  if (page.path === "/expertise-index" || page.path === "/insights") return "2026-12-26";
+  if (["/expertise-index", "/insights"].includes(page.path)) return "2026-12-27";
   if (page.dateModified && page.dateModified > "2026-12-21") return page.dateModified;
   if (marketExamples[page.path] || page.path === "/expertise-index") return "2026-12-21";
   if (["/about", "/track-record", "/business-performance", "/insights/etisalat-eand-strategy-reset-2026", "/use-cases/telco-led-national-marketplace", "/use-cases/retail-group-transformation"].includes(page.path)) return "2026-12-21";

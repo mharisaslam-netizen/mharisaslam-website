@@ -1,4 +1,7 @@
+import { december27Guides } from "./gcc-guides-2026-12-27.mjs";
+
 export const gccDecisionGuides = [
+  ...december27Guides,
   {
     "slug": "retail-cogs-cost-vs-product-mix-qatar",
     "title": "Why did the cost of goods sold rise after both suppliers cut prices?",
@@ -222,11 +225,10 @@ export const gccDecisionGuides = [
 ];
 
 const esc = value => String(value).replaceAll("&","&amp;").replaceAll('"',"&quot;").replaceAll("<","&lt;").replaceAll(">","&gt;");
-const featuredQatar = gccDecisionGuides.filter(item => item.guideMarket === "Qatar");
+const featuredQatar = gccDecisionGuides.filter(item => item.guideMarket === "Qatar" && !item.inbound);
 const qatarExtra = new Set(["/","/ar/markets/qatar","/business-performance","/use-cases/telco-led-national-marketplace","/insights/qatar-ecommerce-licence-2026-merchant-economics","/use-cases/ai-last-mile-exception-manager"]);
 export function guideLinksFor(path) {
-  if (path === "/ar/markets/qatar") return featuredQatar;
-  const items = gccDecisionGuides.filter(g => g.hub === path || g.sourcePath === path);
+  const items = gccDecisionGuides.filter(g => g.hub === path || g.sourcePath === path || g.inbound?.[path]);
   if (qatarExtra.has(path)) items.push(...featuredQatar);
   return [...new Map(items.map(item => [item.slug, item])).values()];
 }
@@ -235,5 +237,5 @@ export function guideLinksHtml(path) {
   if (!items.length) return "";
   const ar = path === "/ar/markets/qatar";
   const label = ar ? "أمثلة تشغيلية إضافية باللغة الإنجليزية" : path === "/" || path === "/markets/qatar" ? "Qatar operating decisions" : "Practical decision guides";
-  return `<section class="gcc-guide-links" aria-label="${label}"><h2>${label}</h2><ul>${items.map(g => `<li><a href="/insights/${g.slug}"${ar?' lang="en" dir="ltr"':''}>${esc(g.anchor)}</a></li>`).join("")}</ul></section>`;
+  return `<section class="gcc-guide-links" aria-label="${label}"><h2>${label}</h2><ul>${items.map(g => `<li><a href="/insights/${g.slug}"${ar && !g.inbound?.[path]?' lang="en" dir="ltr"':''}>${esc(g.inbound?.[path] || g.anchor)}</a></li>`).join("")}</ul></section>`;
 }

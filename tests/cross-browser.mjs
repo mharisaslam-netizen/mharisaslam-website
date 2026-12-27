@@ -43,6 +43,11 @@ async function inspect(page) {
 async function runInteractions(page, viewport, engineName) {
   const issues = [];
   const guideChecks = [
+    ["qatar-minimum-order-conversion-test", "QAR 1,060.00"],
+    ["qatar-retail-checkout-queue-staffing", "QAR 40.00"],
+    ["oman-supplier-early-payment-discount-cash-floor", "OMR 143.342"],
+    ["uae-ai-customer-service-arabic-english-release-test", "Arabic 87.0%"],
+    ["saudi-retail-pos-cutover-reconciliation-test", "SAR 6,000.00"],
     ["retail-cogs-cost-vs-product-mix-qatar", "3,400 QAR"],
     ["qatar-grocery-substitution-or-refund", "QAR 60.00"],
     ["oman-retail-branch-closure-test", "8,400 OMR"],
@@ -56,7 +61,7 @@ async function runInteractions(page, viewport, engineName) {
   ];
   for (const [slug, defaultResult] of guideChecks) {
     await page.goto(baseUrl + "/insights/" + slug, { waitUntil: "load", timeout: 30000 });
-    const calculator = page.locator("[data-calc25], [data-calc26]");
+    const calculator = page.locator("[data-calc25], [data-calc26], [data-calc27]");
     const result = calculator.locator(".value, output");
     const initial = await result.innerText();
     if (!initial.includes(defaultResult)) issues.push(slug + ": calculator default " + initial);

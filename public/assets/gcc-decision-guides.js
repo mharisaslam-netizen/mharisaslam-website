@@ -60,3 +60,34 @@
   render();
  }
 })();
+
+// Decision tests published on 27 December. Keep the worked result readable without JS.
+(() => {
+ const f=(n,d=2)=>Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});const num=x=>Number.isFinite(x);
+ function calc(id,v){const tie=(a,b)=>Math.abs(a-b)<1e-8;switch(id){
+   case 'qatar-minimum-order':{if(v.old>v.n||v.nc>v.n)return 'Counts cannot exceed eligible checkouts.';const a=v.old*v.oldm,b=v.nc*v.newm,delta=b-a;let threshold=v.newm>0?Math.max(0,Math.floor((a+1e-8)/v.newm)+1):null;
+    return `Current QAR ${f(a)} · Candidate QAR ${f(b)} · Change QAR ${f(delta)} (${f(delta/v.n)} per eligible checkout). ${threshold===null?'No ordinary positive-margin threshold.':threshold>v.n?'Required count exceeds eligible checkouts.':`First count that strictly beats current: ${threshold} (${f(100*threshold/v.n,1)}%).`} ${delta>1e-8?'Candidate wins economically.':delta< -1e-8?'Candidate loses economically.':'Economically tied.'} Check service and repeat-purchase guardrails.`}
+   case 'qatar-checkout-queues':{if(v.recovered>v.ab)return 'Retained purchases cannot exceed abandonment candidates.';const delta=v.recovered*v.margin-v.staff;const need=v.margin>0?Math.floor((v.staff+1e-8)/v.margin)+1:null;
+    return `Net QAR ${f(delta)} per block. ${need===null?'No positive-margin break-even.':`First count that strictly wins: ${need}${need>v.ab?' (above candidate pool)':''}.`} ${delta>1e-8?'Positive estimated contribution.':delta< -1e-8?'Below cost.':'Tied.'} Verify actual incremental purchases.`}
+   case 'oman-supplier-credit':{const dis=v.invoice*v.discount/100,pay=v.invoice-dis,fin=pay*v.rate/100*v.days/365,net=dis-fin,low=v.cash-pay,frac=v.rate/100*v.days/365;
+    return `Discount OMR ${f(dis,3)} · Payment OMR ${f(pay,3)} · Cost OMR ${f(fin,3)} · Net OMR ${f(net,3)}. Projected low OMR ${f(low,3)}. Discount tie ${f(100*frac/(1+frac),3)}%. ${low+1e-8<v.floor?'STOP: cash floor breached.':net<=1e-8?'No positive saving.':'Economic and cash gates pass under these assumptions.'}`}
+   case 'uae-bilingual-ai':{if(v.ec>v.en||v.ac>v.ar||v.critical>v.en+v.ar)return 'Correct resolutions and critical-failure count must fit the suites.';const e=v.ec/v.en*100,a=v.ac/v.ar*100,c=(v.ec+v.ac)/(v.en+v.ar)*100;const ok=e+1e-8>=v.gate&&a+1e-8>=v.gate&&v.critical===0;
+    return `English ${f(e,1)}% · Arabic ${f(a,1)}% · Combined ${f(c,1)}%. Minimum correct: English ${Math.ceil(v.en*v.gate/100-1e-9)}, Arabic ${Math.ceil(v.ar*v.gate/100-1e-9)}. Critical failures: ${v.critical}. ${ok?'Numerical gates pass; coverage and human approval still required.':'STOP: at least one gate fails.'}`}
+   case 'saudi-pos-cutover':{const saved=v.loss*(v.p1-v.p2)/100,net=saved-v.cost;
+    return `Avoidable expected loss SAR ${f(saved)} · Net SAR ${f(net)}. ${v.loss>0?`Probability reduction to tie: ${f(v.cost/v.loss*100,3)} percentage points.`:'No positive loss pool.'} ${v.mismatch>0?'STOP: unresolved critical mismatches.':net>1e-8?'Rehearsal has positive expected value under the inputs.':net< -1e-8?'Rehearsal does not pay on these assumptions; hard controls still apply.':'Economic tie; hard controls still apply.'}`}default:return 'Unknown calculator.'}}
+
+ function show(form){let v={};for(const x of form.querySelectorAll('input')){if(x.value.trim()===''||!x.checkValidity()||!num(Number(x.value))){form.querySelector('.result').textContent='Enter valid figures within the stated bounds.';return}v[x.name]=Number(x.value)}form.querySelector('.result').textContent=calc(form.dataset.id,v)}
+
+ for (const box of document.querySelectorAll('.gcc-guide [data-calc27]')) {
+   const inputs = [...box.querySelectorAll('input')];
+   const alternative = box.dataset.alt.split(',');
+   box.addEventListener('input', () => show(box));
+   for (const button of box.querySelectorAll('button[data-mode]')) {
+     button.addEventListener('click', () => {
+       inputs.forEach((input,i) => input.value = button.dataset.mode === 'alt' ? alternative[i] : input.defaultValue);
+       show(box);
+     });
+   }
+   show(box);
+ }
+})();
