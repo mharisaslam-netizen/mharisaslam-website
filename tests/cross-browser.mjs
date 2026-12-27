@@ -82,7 +82,8 @@ async function runInteractions(page, viewport, engineName) {
     if (!route.includes('family') && sdk) issues.push(route+' SDK without opt-in');
     await page.unroute('**/api/enquiry',mock);
     await page.unroute('https://bzrcdn.openai.com/sdk/oaiq.min.js');
-    await page.goto(baseUrl+route+'#ask-haris');
+    // A hash-only navigation can retain the last form's submitted state.
+    await page.reload({waitUntil:'domcontentloaded'});
     await page.getByRole('button',{name:'Open email draft'}).waitFor({timeout:5000});
     if (await opt.isVisible() || await page.locator('#reader-email').isVisible()) issues.push(route+' draft-only fields');
     await page.locator('#reader-question').fill('سؤال'.repeat(100));
@@ -418,5 +419,5 @@ const report = {
 };
 await writeFile(new URL("../artifacts/cross-browser-report.json", import.meta.url), JSON.stringify(report, null, 2));
 console.log(JSON.stringify({ routeCount: report.routeCount, checks: report.checks, passes: report.passes, failures: report.failures.length }, null, 2));
-if (failures.length) process.exitCode = 1;
+if (failures.length) { console.error(JSON.stringify(failures.slice(0,10))); process.exitCode = 1; }
 
