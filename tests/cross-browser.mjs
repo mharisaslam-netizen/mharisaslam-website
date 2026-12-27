@@ -42,6 +42,56 @@ async function inspect(page) {
 
 async function runInteractions(page, viewport, engineName) {
   const issues = [];
+  for (const route of ['/family-business-turnaround','/insights/gcc-omnichannel-retail-operating-model']) {
+    let submits = 0;
+    let sdk = 0;
+    const mock = async r => {
+      const req=r.request();
+      if(req.method()==='GET') return r.fulfill({json:{ready:true,pixel:'test_only'}});
+      const body=req.postDataJSON();
+      submits++;
+      await r.fulfill({json:{accepted:submits>1, fresh:true, id:body.id}});
+    };
+    await page.route('**/api/enquiry',mock);
+    await page.route('https://bzrcdn.openai.com/sdk/oaiq.min.js',r=>{
+      sdk++;
+      return r.fulfill({contentType:'application/javascript',body:''});
+    });
+    await page.goto(baseUrl+route+'#ask-haris');
+    const form=page.locator('#reader-form');
+    await form.waitFor({state:'visible',timeout:5000});
+    if (await form.evaluate(el=>el.scrollWidth>el.clientWidth+2)) issues.push(route+' form overflow');
+    const opt=page.locator('#reader-consent');
+    if(await opt.isChecked()) issues.push(route+' nonoptional tracking');
+    if(route.includes('family')) await opt.check();
+    await page.locator('#reader-name').fill('Synthetic reader');
+    await page.locator('#reader-email').fill('reader@example.org');
+    await page.locator('#reader-question').fill('A synthetic question for the isolated test');
+    await form.locator('button').click();
+    await page.locator('.reader-status[data-error]').waitFor({timeout:4000});
+    const signals=()=>page.evaluate(()=>({
+      ga: (window.dataLayer||[]).filter(r=>r[1]==='generate_lead'),
+      pixel: Array.from(window.oaiq?.q||[]).filter(r=>r[1]==='lead_created')
+    }));
+    const failed=await signals();
+    if (failed.ga.length || failed.pixel.length || sdk) issues.push(route+' counted failed submit');
+    await form.locator('button').click();
+    await page.getByText('Thank you. Your question has been sent to Haris.', {exact:true}).waitFor({timeout:4000});
+    const ok=await signals();
+    if (submits!==2 || ok.ga.length!==1 || ok.pixel.length!==(route.includes('family')?1:0) || /reader@example.org|Synthetic reader|synthetic question/.test(JSON.stringify(ok))) issues.push(route+' event gate');
+    if (!route.includes('family') && sdk) issues.push(route+' SDK without opt-in');
+    await page.unroute('**/api/enquiry',mock);
+    await page.unroute('https://bzrcdn.openai.com/sdk/oaiq.min.js');
+    // A hash-only navigation can retain the last form's submitted state.
+    await page.reload({waitUntil:'domcontentloaded'});
+    await page.getByRole('button',{name:'Open email draft'}).waitFor({timeout:5000});
+    if (await opt.isVisible() || await page.locator('#reader-email').isVisible()) issues.push(route+' draft-only fields');
+    await page.locator('#reader-question').fill('سؤال'.repeat(100));
+    await form.locator('button').click();
+    await page.getByText(/too long for some email apps/).waitFor({timeout:3000});
+    const draftSignals=await signals();
+    if (draftSignals.ga.length || draftSignals.pixel.length || submits!==2) issues.push(route+' counted draft');
+  }
   const guideChecks = [
     ["qatar-minimum-order-conversion-test", "QAR 1,060.00"],
     ["qatar-retail-checkout-queue-staffing", "QAR 40.00"],
@@ -310,6 +360,7 @@ await Promise.all(Object.entries(engines).map(async ([engineName, engine]) => {
       // Keep automated page loads and link checks out of the site's analytics.
       await context.route(/^https?:\/\/([^.]+\.)*(googletagmanager|google-analytics)\.com\//, route =>
         route.fulfill({status:200, contentType:"application/javascript", body:""}));
+      await context.route("**/api/enquiry", r => r.fulfill({json:{ready:false}}));
       const page = await context.newPage();
       let currentRoute = "";
       let pageErrors = [];
@@ -368,5 +419,5 @@ const report = {
 };
 await writeFile(new URL("../artifacts/cross-browser-report.json", import.meta.url), JSON.stringify(report, null, 2));
 console.log(JSON.stringify({ routeCount: report.routeCount, checks: report.checks, passes: report.passes, failures: report.failures.length }, null, 2));
-if (failures.length) process.exitCode = 1;
+if (failures.length) { console.error(JSON.stringify(failures.slice(0,10))); process.exitCode = 1; }
 

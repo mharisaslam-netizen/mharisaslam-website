@@ -1,3 +1,4 @@
+import { addReaderQuestion } from "../src/reader-question.mjs";
 import { gccDecisionGuides, guideLinksFor, guideLinksHtml } from "../src/gcc-decision-guides.mjs";
 import { familyPage } from "../src/owner-notes.mjs";
 import { header, marketPages, withProfile, profileBody } from "../src/profile.mjs";
@@ -108,7 +109,7 @@ try { await cp(join(root, "public", "mharisaslam-indexnow-2026-7f3d9a4c2b8e6d1f.
 for (const page of allPages) {
   const file = page.path === "/" ? join(out, "index.html") : join(out, page.path.slice(1), "index.html");
   await mkdir(dirname(file), { recursive: true });
-  await writeFile(file, versionUiAssets(addGuideLinks(render(page), page)), "utf8");
+  await writeFile(file, versionUiAssets(addReaderQuestion(addGuideLinks(render(page), page), page.path, assetVersion)), "utf8");
 }
 
 await writeFile(join(out, "404.html"), versionUiAssets(render404()), "utf8");
