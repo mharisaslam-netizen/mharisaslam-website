@@ -10,7 +10,7 @@
   const tags = new URLSearchParams(location.search);
   const paid = tags.get('utm_source') === 'chatgpt' && tags.get('utm_medium') === 'paid'
     && tags.get('utm_campaign') === 'oman_business_decisions';
-  let sending = false, done = false, id = crypto.randomUUID(), pixel = null;
+  let draft = false, sending = false, done = false, id = crypto.randomUUID(), pixel = null;
 
   function measure() {
     // Deliberately do not submit names, emails, questions, or assessment data to analytics.
@@ -41,6 +41,21 @@
     event.preventDefault();
     if (done || sending || form.hidden) return;
     const body = {topic, id, paid, fax: by('fax').value};
+    if (draft) {
+      const text = by('question').value.trim();
+      if (!text || body.fax) return;
+      const subject = topic === 'family' ? 'Family business question' : 'Retail operations question';
+      const url = 'mailto:haris@mharisaslam.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(text);
+      if (url.length > 1900) {
+        status.textContent = 'Your question is too long for some email apps. Copy it and use the email address above.';
+        by('question').select();
+        return;
+      }
+      status.textContent = 'Please press Send in your email app. If it did not open, copy your question and email Haris directly.';
+      try { window.gtag?.('event','contact_email_click',{contact_method:'email',page_path:location.pathname,link_context:'reader_draft'}); } catch {}
+      window.location.href = url;
+      return;
+    }
     for (const key of ['name','email','question']) {
       const field = by(key);
       body[key] = field.value.trim();
@@ -79,10 +94,18 @@
   });
 
   // Keep direct email available without JavaScript, during outages and on previews.
-  fetch('/api/enquiry', {cache:'no-store', credentials:'omit', referrerPolicy:'origin'})
+  function offerDraft() {
+    draft = true;
+    by('name').closest('.reader-pair').hidden = true;
+    by('name').disabled = by('email').disabled = true;
+    button.textContent = 'Open email draft';
+    status.textContent = 'Your email app opens with your question. Review it and press Send there.';
+    form.hidden = false;
+  }
+  fetch('/api/enquiry', {cache:'no-store', credentials:'omit', referrerPolicy:'origin',signal:AbortSignal.timeout(10000)})
     .then(response => response.ok ? response.json() : null)
     .then(config => {
-      if (config?.ready !== true) return;
+      if (config?.ready !== true) return offerDraft();
       if (typeof config.pixel === 'string' && config.pixel.length && navigator.globalPrivacyControl !== true) {
         pixel = config.pixel;
         consent.checked = false;
@@ -90,5 +113,5 @@
       }
       form.hidden = false;
       status.textContent = '';
-    }).catch(() => {});
+    }).catch(offerDraft);
 })();

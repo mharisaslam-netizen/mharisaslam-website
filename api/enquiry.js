@@ -1,22 +1,65 @@
-import { createHmac } from 'node:crypto';
+import {createHmac, randomBytes} from 'node:crypto';
+import nodemailer from 'nodemailer';
 
 const origins = new Set(['https://www.mharisaslam.com', 'https://mharisaslam.com']);
-const deployment = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{20,180}\/exec$/;
+const mailbox = 'haris@mharisaslam.com';
 const headers = {'Cache-Control':'private, no-store', 'X-Robots-Tag':'noindex, nofollow'};
 const reply = (data, status=200) => Response.json(data, {status, headers});
 const fail = code => reply({accepted:false}, code);
-const recent = new Map();
+const recent = new Map(), messages = new Map();
+const salt = randomBytes(32);
+let readiness;
 
 function enabled(request) {
-  return process.env.VERCEL_ENV === 'production'
-    && origins.has(new URL(request.url).origin)
-    && deployment.test(process.env.ENQUIRY_RELAY_URL || '')
-    && /^[a-f0-9]{64}$/.test(process.env.ENQUIRY_RELAY_TOKEN || '');
+  return process.env.VERCEL_ENV === 'production' && origins.has(new URL(request.url).origin)
+    && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(process.env.ENQUIRY_SMTP_CLIENT_ID || '')
+    && Boolean(process.env.ENQUIRY_SMTP_REFRESH_TOKEN);
 }
 
-export function GET(request) {
+async function transport() {
+  // This delegated grant is for SMTP submission only. No inbox access.
+  const result = await fetch('https://login.microsoftonline.com/mharisaslam.com/oauth2/v2.0/token', {
+    method:'POST', redirect:'error', cache:'no-store', signal:AbortSignal.timeout(4500),
+    body:new URLSearchParams({
+      grant_type:'refresh_token',client_id:process.env.ENQUIRY_SMTP_CLIENT_ID,
+      refresh_token:process.env.ENQUIRY_SMTP_REFRESH_TOKEN,
+      scope:'https://outlook.office.com/SMTP.Send offline_access'
+    })
+  });
+  if (!result.ok) throw new Error('SMTP authorization unavailable');
+  const {access_token:accessToken} = await result.json();
+  if (typeof accessToken !== 'string' || !accessToken) throw new Error('Invalid SMTP grant');
+  return nodemailer.createTransport({
+    host:'smtp.office365.com', port:587, secure:false, requireTLS:true,
+    tls:{minVersion:'TLSv1.2',rejectUnauthorized:true},
+    connectionTimeout:4000, greetingTimeout:4000, socketTimeout:7500,
+    auth:{type:'OAuth2', user:mailbox, accessToken},
+    disableFileAccess:true, disableUrlAccess:true, logger:false, debug:false
+  });
+}
+
+export async function GET(request) {
+  if (!enabled(request)) return reply({ready:false});
+  // Verify authentication without sending mail. Share the check within this warm instance.
+  if (!readiness || readiness.until <= Date.now()) {
+    readiness = {until: Date.now()+180000, result:transport().then(t=>t.verify()).catch(()=>false)};
+  }
+  if (!await readiness.result) return reply({ready:false});
   const pixel = process.env.ENQUIRY_PIXEL_ID || '';
-  return reply(enabled(request) ? {ready:true, pixel:/^[a-zA-Z0-9_-]{5,100}$/.test(pixel) ? pixel : null} : {ready:false});
+  return reply({ready:true, pixel:/^[a-zA-Z0-9_-]{5,100}$/.test(pixel) ? pixel : null});
+}
+
+async function deliver({name,email,question,id,topic,paid}) {
+  const sender = await transport();
+  const subject = topic === 'family' ? 'Family business question' : 'Retail operations question';
+  const confirmed = await sender.sendMail({
+    from:mailbox, to:mailbox, envelope:{from:mailbox,to:[mailbox]}, replyTo:email,
+    messageId:'<'+id+'@mharisaslam.com>', subject:subject+' ['+id.slice(0,8)+']',
+    text:[subject, 'Name: '+name.trim(), 'Reply address: '+email,
+      'Oman campaign tag present (unverified): '+(paid?'yes':'no'), 'Reference: '+id, '', question.trim()].join('\n')
+  });
+  return confirmed.accepted?.length===1 && confirmed.accepted[0].toLowerCase()===mailbox
+    && /^250(?: |$)/.test(confirmed.response || '');
 }
 
 function valid(data) {
@@ -43,31 +86,29 @@ export async function POST(request) {
     data = JSON.parse(raw);
   } catch {return fail(400);}
   if (!valid(data)) return fail(400);
-  // Local burst limit with a second durable limit at the single-recipient relay.
+  // Process-local limits only. Retain opaque keys and success flags, never form contents.
   const now = Date.now();
-  const token = process.env.ENQUIRY_RELAY_TOKEN;
-  const client = createHmac('sha256',token).update(h.get('x-vercel-forwarded-for') || h.get('x-real-ip') || 'unknown').digest('hex');
-  for (const [key,value] of recent) if (value.until <= now) recent.delete(key);
+  const client = createHmac('sha256',salt).update(h.get('x-vercel-forwarded-for') || h.get('x-real-ip') || 'unknown').digest('hex');
+  for (const map of [recent,messages]) {
+    for (const [key,value] of map) if (value.until<=now) map.delete(key);
+  }
+  const {id} = data;
+  const fingerprint = createHmac('sha256',salt).update(JSON.stringify([data.name,data.email,data.question,data.topic,data.paid])).digest('hex');
+  const previous = messages.get(id);
+  if (previous) {
+    if (previous.fingerprint!==fingerprint) return fail(409);
+    return await previous.result ? reply({accepted:true, id, fresh:false}) : fail(502);
+  }
   const bucket = recent.get(client) || {count:0,until:now+600000};
-  if (bucket.count >= 5 || recent.size >= 3000) return fail(429);
+  if (bucket.count>=5 || recent.size>=3000 || messages.size>=3000) return fail(429);
   bucket.count++;
   recent.set(client,bucket);
-  const {id, topic, paid, name, email, question} = data;
-  try {
-    const signal = AbortSignal.timeout(18000);
-    let result = await fetch(process.env.ENQUIRY_RELAY_URL,{
-      method:'POST', headers:{'Content-Type':'application/json'}, redirect:'manual', signal,
-      body:JSON.stringify({id,topic,paid,name:name.trim(),email,question:question.trim(),token})
-    });
-    // Apps Script returns a one-use response URL. Never forward the POST or its token.
-    if ([302,303].includes(result.status)) {
-      const target = new URL(result.headers.get('location'));
-      if (target.origin !== 'https://script.googleusercontent.com' || target.username || target.password) return fail(502);
-      result = await fetch(target, {method:'GET',redirect:'error',signal});
-    }
-    if (!result.ok) return fail(502);
-    const receipt = await result.json();
-    if (receipt.accepted !== true || receipt.id !== id || typeof receipt.fresh !== 'boolean') return fail(502);
-    return reply({accepted:true, id, fresh:receipt.fresh});
-  } catch {return fail(502);}
+  const result = deliver(data).catch(()=>false);
+  messages.set(id,{result, fingerprint, until:now+3600000});
+  if (!await result) {
+    messages.delete(id);
+    readiness = undefined;
+    return fail(502);
+  }
+  return reply({accepted:true, id, fresh:true});
 }

@@ -82,6 +82,14 @@ async function runInteractions(page, viewport, engineName) {
     if (!route.includes('family') && sdk) issues.push(route+' SDK without opt-in');
     await page.unroute('**/api/enquiry',mock);
     await page.unroute('https://bzrcdn.openai.com/sdk/oaiq.min.js');
+    await page.goto(baseUrl+route+'#ask-haris');
+    await page.getByRole('button',{name:'Open email draft'}).waitFor({timeout:5000});
+    if (await opt.isVisible() || await page.locator('#reader-email').isVisible()) issues.push(route+' draft-only fields');
+    await page.locator('#reader-question').fill('سؤال'.repeat(100));
+    await form.locator('button').click();
+    await page.getByText(/too long for some email apps/).waitFor({timeout:3000});
+    const draftSignals=await signals();
+    if (draftSignals.ga.length || draftSignals.pixel.length || submits!==2) issues.push(route+' counted draft');
   }
   const guideChecks = [
     ["qatar-minimum-order-conversion-test", "QAR 1,060.00"],
