@@ -12,14 +12,18 @@
     && tags.get('utm_campaign') === 'oman_business_decisions';
   let draft = false, sending = false, done = false, id = crypto.randomUUID(), pixel = null;
 
-  function measure(optedIn) {
-    try { window.gtag?.('event', 'generate_lead', {form_id: 'reader_question', topic}); } catch {}
-    if (!pixel || !optedIn || navigator.globalPrivacyControl === true) return;
-    // No advertising SDK on either form. Only an accepted event can start a receipt.
+  function showConfirmation(fresh, optedIn) {
+    if (fresh) {
+      try { window.gtag?.('event', 'generate_lead', {form_id: 'reader_question', topic}); } catch {}
+    }
+    // The confirmation is independent of measurement. Never store the reader's fields.
     try {
-      const ref = tags.get('oppref') || '';
-      const oppref = /^[A-Za-z0-9_=-]{8,2048}$/.test(ref) ? ref : '';
-      sessionStorage.setItem('reader-receipt',JSON.stringify({id,topic,pixel,oppref,time:Date.now()}));
+      const receipt = {topic, time:Date.now()};
+      if (fresh && optedIn && pixel && navigator.globalPrivacyControl !== true) {
+        const ref = tags.get('oppref') || '';
+        receipt.measurement = {id,pixel,oppref:/^[A-Za-z0-9_=-]{8,2048}$/.test(ref) ? ref : ''};
+      }
+      sessionStorage.setItem('reader-receipt',JSON.stringify(receipt));
       location.replace('/api/enquiry?receipt=1');
     } catch { /* The inline confirmation remains visible. */ }
   }
@@ -70,11 +74,11 @@
       if (!receipt || receipt.accepted !== true || receipt.id !== id) throw new Error('Unconfirmed');
       done = true;
       form.hidden = true;
-      status.textContent = 'Thank you. Your question has been sent to Haris.';
+      status.textContent = 'Thank you for your question. Your message has been sent to Haris.';
       // Retries of an accepted message never count twice.
       const optedIn = consent.checked;
       form.reset();
-      if (receipt.fresh === true) measure(optedIn);
+      showConfirmation(receipt.fresh === true, optedIn);
     } catch {
       status.dataset.error = 'true';
       status.textContent = 'We could not confirm delivery. Your question is still here. Try again or use the email link.';

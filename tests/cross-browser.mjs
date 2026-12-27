@@ -92,20 +92,20 @@ async function runInteractions(page, viewport, engineName) {
     if (failed.ga.length || failed.pixel.length || sdk) issues.push(route+' counted failed submit');
     await form.locator('button').click();
     const consented=route.includes('family');
-    if(consented) {
-      await page.getByText('Thank you for your question.',{exact:true}).waitFor({timeout:6000});
-      await page.waitForLoadState('load');
-      if(await page.locator('input,form,textarea').count() || !page.url().includes('oppref=mock_ref_1') || page.url().includes('unrelated')) issues.push(route+' data isolation');
-    } else {
-      await page.getByText('Thank you. Your question has been sent to Haris.', {exact:true}).waitFor({timeout:4000});
-    }
+    await page.getByRole('heading',{name:'Thank you for your question.',exact:true}).waitFor({timeout:6000});
+    await page.waitForLoadState('load');
+    if(await page.locator('input,form,textarea').count() || page.url().includes('oppref=mock_ref_1')!==consented || page.url().includes('unrelated')) issues.push(route+' data isolation');
+    if(!await page.locator('#sent-mark').isVisible() || await page.locator('#return-link').getAttribute('href')!==route ||
+       await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1 || sessionStorage.getItem('reader-receipt')!==null)) issues.push(route+' thank you page');
     const ok=await signals();
     const ga=await page.evaluate(()=>sessionStorage.getItem('test_ga'));
     if(submits!==2 || !ga || ok.pixel.length!==(consented?1:0) || /reader@example.org|Synthetic reader|synthetic question/.test(JSON.stringify({ok,ga}))) issues.push(route+' event gate');
-    if(consented) {
-      await page.reload();
-      if(sdk!==1 || (await signals()).pixel.length) issues.push(route+' repeated receipt');
-    } else if(sdk) issues.push(route+' SDK without opt-in');
+    await page.reload();
+    if(sdk!==(consented?1:0) || (await signals()).pixel.length || page.url().includes('oppref') ||
+      !await page.locator('#sent-mark').isVisible()) issues.push(route+' repeated receipt');
+    await page.goto('about:blank');
+    await page.goto(baseUrl+'/api/enquiry?receipt=1');
+    if(await page.locator('#sent-mark').isVisible() || sdk!==(consented?1:0)) issues.push(route+' direct receipt');
     await page.unroute(receiptRoute,receiptPage);
     await page.unroute('**/api/enquiry',mock);
     await page.unroute('https://bzrcdn.openai.com/sdk/oaiq.min.js');

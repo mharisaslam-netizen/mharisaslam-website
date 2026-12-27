@@ -46,18 +46,34 @@ function receiptPage() {
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <title>Reader questions | Haris Aslam</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f1f6f3;color:#102f36;font:1rem/1.55 system-ui,sans-serif}
-main{margin:clamp(28px,12vh,140px) auto;padding:clamp(22px,5vw,58px);background:white;border:1px solid #d6e5dc;border-radius:24px;width:min(92%,640px)}
-p:first-child{color:#006457;font-size:.8rem;letter-spacing:.1em;font-weight:700;text-transform:uppercase}
-h1{font-size:clamp(1.7rem,6vw,2.6rem);line-height:1.13;letter-spacing:-.03em}
-a{display:inline-block;background:#005d51;color:white;border-radius:32px;padding:.85rem 1.3rem;margin-top:1rem;font-weight:650;text-decoration:none}
-a:focus-visible{outline:3px solid #ae6331;outline-offset:4px}
-</style></head><body><main><p>Haris Aslam</p><h1>Reader questions</h1>
-<p id="receipt-note">This page has no new submission to confirm.</p>
-<a id="return-link" href="/">Return to homepage</a></main>
-<script src="/assets/reader-receipt.js?v=1"></script></body></html>`;
+@font-face{font-family:DM;src:url('/assets/profile-dm.woff2') format('woff2');font-weight:100 1000;font-display:swap}
+*{box-sizing:border-box} [hidden]{display:none!important}
+body{margin:0;font:400 1rem/1.55 DM,Arial,sans-serif;color:#132a30;background:#f2f6f4;min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:clamp(14px,5vw,56px)}
+main{width:min(100%,650px);border:1px solid #d8e1df;border-radius:26px;background:white;box-shadow:0 18px 64px #0d3d3610;overflow:hidden;min-width:0}
+header{display:flex;align-items:center;justify-content:space-between;padding:22px clamp(20px,5vw,52px);background:#132a30}
+a{color:#00665d;text-decoration:none;font-weight:650;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px}
+a:focus-visible{outline:3px solid #cc7835;outline-offset:4px}
+.signature{color:#fff;letter-spacing:-.045em;font-weight:740;font-size:1.25rem}
+.signature svg{width:38px;color:#8ee0c4}
+section{padding:clamp(28px,6vw,56px) clamp(20px,5vw,52px)}
+#sent-mark{display:grid;place-items:center;width:58px;height:58px;background:#dcf6ec;color:#00665d;border-radius:50%;margin-bottom:24px}
+h1{margin:0;font-weight:680;font-size:clamp(2rem,5.4vw,3.25rem);letter-spacing:-.05em;line-height:1.06;text-wrap:balance}
+p{margin:20px 0 0;max-width:41ch;color:#465f65;font-size:clamp(1rem,2.3vw,1.12rem)}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;border-top:1px solid #dbe6e3;padding-top:24px;margin-top:32px}
+#return-link{background:#00665d;color:white;border-radius:40px;padding:14px 22px;line-height:1.3;text-align:center}
+#return-link svg{flex:none}#return-link:hover{background:#0e3e3a}#home-link:hover{text-decoration:underline}
+@media(max-width:520px){nav a{width:100%}header{padding-block:14px}nav{gap:6px;margin-top:24px}#return-link{padding-inline:15px}}
+</style></head><body><main>
+<header><a href="/" class="signature" translate="no" aria-label="Haris Aslam home"><svg viewBox="0 0 48 36" fill="none" stroke="currentColor" stroke-width="4" aria-hidden="true"><path d="M3 3v30M3 18h15M18 3v30l13-30 14 30M25 23h15"/></svg>Haris Aslam</a></header>
+<section><div id="sent-mark" hidden aria-hidden="true"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m6 16 7 7L26 9"/></svg></div>
+<h1>Reader questions</h1>
+<p id="receipt-note">There’s no recent submission to confirm in this tab.</p>
+<nav aria-label="Continue reading">
+<a id="return-link" href="/"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span>Return to homepage</span></a>
+<a id="home-link" hidden href="/">Home</a></nav></section></main>
+<script src="/assets/reader-receipt.js?v=2"></script></body></html>`;
   return new Response(html,{headers:{...headers,'Content-Type':'text/html; charset=utf-8',
-    'Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; script-src 'self' https://bzrcdn.openai.com; connect-src https://bzr.openai.com https://bzrcdn.openai.com; img-src https://bzr.openai.com; style-src 'unsafe-inline'"}});
+    'Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; script-src 'self' https://bzrcdn.openai.com; connect-src https://bzr.openai.com https://bzrcdn.openai.com; img-src https://bzr.openai.com; font-src 'self'; style-src 'unsafe-inline'"}});
 }
 
 export async function GET(request) {
@@ -77,6 +93,7 @@ async function deliver({name,email,question,id,topic,paid}) {
   const subject = topic === 'family' ? 'Family business question' : 'Retail operations question';
   const confirmed = await sender.sendMail({
     from:mailbox, to:mailbox, envelope:{from:mailbox,to:[mailbox]}, replyTo:email,
+    headers:{'Auto-Submitted':'auto-generated','X-Auto-Response-Suppress':'All'},
     messageId:'<'+id+'@mharisaslam.com>', subject:subject+' ['+id.slice(0,8)+']',
     text:[subject, 'Name: '+name.trim(), 'Reply address: '+email,
       'Oman campaign tag present (unverified): '+(paid?'yes':'no'), 'Reference: '+id, '', question.trim()].join('\n')
