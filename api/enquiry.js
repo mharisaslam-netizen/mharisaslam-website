@@ -1,41 +1,15 @@
 import {createHmac, randomBytes} from 'node:crypto';
-import nodemailer from 'nodemailer';
+import {config, ready, reset, sendToOwner} from '../lib/enquiry-graph.js';
 
 const origins = new Set(['https://www.mharisaslam.com', 'https://mharisaslam.com']);
-const mailbox = 'haris@mharisaslam.com';
 const headers = {'Cache-Control':'private, no-store', 'X-Robots-Tag':'noindex, nofollow'};
 const reply = (data, status=200) => Response.json(data, {status, headers});
 const fail = code => reply({accepted:false}, code);
 const recent = new Map(), messages = new Map();
 const salt = randomBytes(32);
-let readiness;
 
 function enabled(request) {
-  return process.env.VERCEL_ENV === 'production' && origins.has(new URL(request.url).origin)
-    && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(process.env.ENQUIRY_SMTP_CLIENT_ID || '')
-    && Boolean(process.env.ENQUIRY_SMTP_REFRESH_TOKEN);
-}
-
-async function transport() {
-  // This delegated grant is for SMTP submission only. No inbox access.
-  const result = await fetch('https://login.microsoftonline.com/mharisaslam.com/oauth2/v2.0/token', {
-    method:'POST', redirect:'error', cache:'no-store', signal:AbortSignal.timeout(4500),
-    body:new URLSearchParams({
-      grant_type:'refresh_token',client_id:process.env.ENQUIRY_SMTP_CLIENT_ID,
-      refresh_token:process.env.ENQUIRY_SMTP_REFRESH_TOKEN,
-      scope:'https://outlook.office.com/SMTP.Send offline_access'
-    })
-  });
-  if (!result.ok) throw new Error('SMTP authorization unavailable');
-  const {access_token:accessToken} = await result.json();
-  if (typeof accessToken !== 'string' || !accessToken) throw new Error('Invalid SMTP grant');
-  return nodemailer.createTransport({
-    host:'smtp.office365.com', port:587, secure:false, requireTLS:true,
-    tls:{minVersion:'TLSv1.2',rejectUnauthorized:true},
-    connectionTimeout:4000, greetingTimeout:4000, socketTimeout:7500,
-    auth:{type:'OAuth2', user:mailbox, accessToken},
-    disableFileAccess:true, disableUrlAccess:true, logger:false, debug:false
-  });
+  return origins.has(new URL(request.url).origin) && Boolean(config() && process.env.ENQUIRY_GRAPH_ACCOUNT);
 }
 
 // The optional ad script runs on an empty-of-inputs receipt document only.
@@ -79,27 +53,17 @@ nav{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;border-top:1px 
 export async function GET(request) {
   if (new URL(request.url).searchParams.get('receipt')==='1') return receiptPage();
   if (!enabled(request)) return reply({ready:false});
-  // Verify authentication without sending mail. Share the check within this warm instance.
-  if (!readiness || readiness.until <= Date.now()) {
-    readiness = {until: Date.now()+180000, result:transport().then(t=>t.verify()).catch(()=>false)};
-  }
-  if (!await readiness.result) return reply({ready:false});
+  try { await ready(); } catch { return reply({ready:false}); }
   const pixel = process.env.ENQUIRY_RECEIPT_PIXEL_ID || '';
   return reply({ready:true, receiptPixel:/^[a-zA-Z0-9_-]{5,100}$/.test(pixel) ? pixel : null});
 }
 
 async function deliver({name,email,question,id,topic,paid}) {
-  const sender = await transport();
   const subject = topic === 'family' ? 'Family business question' : 'Retail operations question';
-  const confirmed = await sender.sendMail({
-    from:mailbox, to:mailbox, envelope:{from:mailbox,to:[mailbox]}, replyTo:email,
-    headers:{'Auto-Submitted':'auto-generated','X-Auto-Response-Suppress':'All'},
-    messageId:'<'+id+'@mharisaslam.com>', subject:subject+' ['+id.slice(0,8)+']',
-    text:[subject, 'Name: '+name.trim(), 'Reply address: '+email,
-      'Oman campaign tag present (unverified): '+(paid?'yes':'no'), 'Reference: '+id, '', question.trim()].join('\n')
-  });
-  return confirmed.accepted?.length===1 && confirmed.accepted[0].toLowerCase()===mailbox
-    && /^250(?: |$)/.test(confirmed.response || '');
+  // The visitor's email is text only. No additional recipients or automatic replies.
+  return sendToOwner(await ready(),subject+' ['+id.slice(0,8)+']',
+    [subject, 'Name: '+name.trim(), 'Reply address: '+email,
+      'Oman campaign tag present (unverified): '+(paid?'yes':'no'), 'Reference: '+id, '', question.trim()].join('\n'));
 }
 
 function valid(data) {
@@ -147,7 +111,7 @@ export async function POST(request) {
   messages.set(id,{result, fingerprint, until:now+3600000});
   if (!await result) {
     messages.delete(id);
-    readiness = undefined;
+    reset();
     return fail(502);
   }
   return reply({accepted:true, id, fresh:true});

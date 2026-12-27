@@ -7,6 +7,7 @@
     "check": "node scripts/check.mjs && node --check api/news.js && node --check api/linkedin/publisher.js && node --check api/linkedin/publish.js && node --check api/linkedin/article-studio.js && node --check lib/linkedin-articles.js && node scripts/check-linkedin-runtime.mjs && node --check api/linkedin/global-growths/connect.js && node --check api/linkedin/global-growths/status.js && node --check api/linkedin/global-growths/publisher.js && node --check api/linkedin/global-growths/publish.js && node --check lib/global-growths-linkedin-session.js && node scripts/check-business-performance.mjs && node scripts/check-contribution.mjs"
   },
   "dependencies": {
-    "nodemailer": "11.4.1"
+    "@vercel/oidc": "6.0.8",
+    "jose": "6.3.1"
   }
 }
