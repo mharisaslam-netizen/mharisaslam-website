@@ -4,7 +4,7 @@ import {randomUUID} from 'node:crypto';
 import {createHash,randomBytes} from 'node:crypto';
 import {generateKeyPair,exportJWK,SignJWT} from 'jose';
 import {GET as setup,POST as submit} from '../api/enquiry-setup.js';
-import {open, reset} from '../lib/enquiry-graph.js';
+import {open, publicOrigin, reset} from '../lib/enquiry-graph.js';
 import {GET, POST} from '../api/enquiry.js';
 
 const origin='https://www.mharisaslam.com', endpoint=origin+'/api/enquiry';
@@ -12,6 +12,15 @@ const mailbox='haris@mharisaslam.com';
 const data={name:'Reader',email:'reader@example.org',question:'Which two controls matter?',topic:'family',paid:true,fax:'',id:randomUUID()};
 const request=(overrides={},headers={})=>new Request(endpoint,{method:'POST',
   headers:{origin,'content-type':'application/json',...headers},body:JSON.stringify({...data,...overrides})});
+
+test('Production domain and same-origin checks survive an internal Vercel HTTP hop',()=>{
+  const via=headers=>publicOrigin(new Request('http://localhost/api/enquiry',{headers}));
+  assert.equal(via({host:'www.mharisaslam.com','x-forwarded-proto':'https'}),origin);
+  assert.equal(via({host:'mharisaslam.com','x-forwarded-proto':'https'}),'https://mharisaslam.com');
+  assert.equal(via({host:'preview.invalid','x-forwarded-host':'www.mharisaslam.com','x-forwarded-proto':'https'}),null);
+  assert.equal(via({host:'www.mharisaslam.com.attacker.invalid','x-forwarded-proto':'https'}),null);
+  assert.equal(via({host:'www.mharisaslam.com','x-forwarded-proto':'http'}),null);
+});
 
 test('Graph binds the verified owner and accepts only one fixed recipient',async t=>{
   const deliveries=[], grants=[];
