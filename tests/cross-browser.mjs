@@ -45,9 +45,16 @@ async function runInteractions(page, viewport, engineName) {
   for (const route of ['/family-business-turnaround','/insights/gcc-omnichannel-retail-operating-model']) {
     let submits = 0;
     let sdk = 0;
+    const {GET} = await import('../api/enquiry.js');
+    const receiptRoute = '**/api/enquiry?receipt=1*';
+    const receiptPage=async r=>{
+      const doc=await GET(new Request(r.request().url()));
+      await r.fulfill({status:doc.status,headers:Object.fromEntries(doc.headers),body:await doc.text()});
+    };
+    await page.route(receiptRoute,receiptPage);
     const mock = async r => {
       const req=r.request();
-      if(req.method()==='GET') return r.fulfill({json:{ready:true,pixel:'test_only'}});
+      if(req.method()==='GET') return r.fulfill({json:{ready:true,receiptPixel:'test_only'}});
       const body=req.postDataJSON();
       submits++;
       await r.fulfill({json:{accepted:submits>1, fresh:true, id:body.id}});
@@ -57,7 +64,15 @@ async function runInteractions(page, viewport, engineName) {
       sdk++;
       return r.fulfill({contentType:'application/javascript',body:''});
     });
-    await page.goto(baseUrl+route+'#ask-haris');
+    await page.goto(baseUrl+route+'?oppref=mock_ref_1&debug=unrelated#ask-haris');
+    await page.evaluate(()=>{
+      const gtag=window.gtag;
+      window.gtag=(...args)=>{
+        if(args[1]==='generate_lead') sessionStorage.setItem('test_ga',JSON.stringify(args));
+        gtag?.(...args);
+      };
+      sessionStorage.removeItem('test_ga');
+    });
     const form=page.locator('#reader-form');
     await form.waitFor({state:'visible',timeout:5000});
     if (await form.evaluate(el=>el.scrollWidth>el.clientWidth+2)) issues.push(route+' form overflow');
@@ -76,14 +91,25 @@ async function runInteractions(page, viewport, engineName) {
     const failed=await signals();
     if (failed.ga.length || failed.pixel.length || sdk) issues.push(route+' counted failed submit');
     await form.locator('button').click();
-    await page.getByText('Thank you. Your question has been sent to Haris.', {exact:true}).waitFor({timeout:4000});
+    const consented=route.includes('family');
+    if(consented) {
+      await page.getByText('Thank you for your question.',{exact:true}).waitFor({timeout:6000});
+      await page.waitForLoadState('load');
+      if(await page.locator('input,form,textarea').count() || !page.url().includes('oppref=mock_ref_1') || page.url().includes('unrelated')) issues.push(route+' data isolation');
+    } else {
+      await page.getByText('Thank you. Your question has been sent to Haris.', {exact:true}).waitFor({timeout:4000});
+    }
     const ok=await signals();
-    if (submits!==2 || ok.ga.length!==1 || ok.pixel.length!==(route.includes('family')?1:0) || /reader@example.org|Synthetic reader|synthetic question/.test(JSON.stringify(ok))) issues.push(route+' event gate');
-    if (!route.includes('family') && sdk) issues.push(route+' SDK without opt-in');
+    const ga=await page.evaluate(()=>sessionStorage.getItem('test_ga'));
+    if(submits!==2 || !ga || ok.pixel.length!==(consented?1:0) || /reader@example.org|Synthetic reader|synthetic question/.test(JSON.stringify({ok,ga}))) issues.push(route+' event gate');
+    if(consented) {
+      await page.reload();
+      if(sdk!==1 || (await signals()).pixel.length) issues.push(route+' repeated receipt');
+    } else if(sdk) issues.push(route+' SDK without opt-in');
+    await page.unroute(receiptRoute,receiptPage);
     await page.unroute('**/api/enquiry',mock);
     await page.unroute('https://bzrcdn.openai.com/sdk/oaiq.min.js');
-    // A hash-only navigation can retain the last form's submitted state.
-    await page.reload({waitUntil:'domcontentloaded'});
+    await page.goto(baseUrl+route+'?draft=1#ask-haris');
     await page.getByRole('button',{name:'Open email draft'}).waitFor({timeout:5000});
     if (await opt.isVisible() || await page.locator('#reader-email').isVisible()) issues.push(route+' draft-only fields');
     await page.locator('#reader-question').fill('سؤال'.repeat(100));

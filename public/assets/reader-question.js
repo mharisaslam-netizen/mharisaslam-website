@@ -12,25 +12,16 @@
     && tags.get('utm_campaign') === 'oman_business_decisions';
   let draft = false, sending = false, done = false, id = crypto.randomUUID(), pixel = null;
 
-  function measure() {
-    // Deliberately do not submit names, emails, questions, or assessment data to analytics.
+  function measure(optedIn) {
     try { window.gtag?.('event', 'generate_lead', {form_id: 'reader_question', topic}); } catch {}
-    if (!pixel || !consent.checked) return;
+    if (!pixel || !optedIn || navigator.globalPrivacyControl === true) return;
+    // No advertising SDK on either form. Only an accepted event can start a receipt.
     try {
-      if (!window.oaiq) {
-        const q = function () { q.q.push(arguments); };
-        q.q = [];
-        window.oaiq = q;
-        const sdk = document.createElement('script');
-        sdk.async = true;
-        sdk.src = 'https://bzrcdn.openai.com/sdk/oaiq.min.js';
-        document.head.append(sdk);
-      }
-      window.oaiq('consent', false);
-      window.oaiq('init', {pixelId: pixel});
-      window.oaiq('consent', true);
-      window.oaiq('measure', 'lead_created', {type: 'customer_action'}, {event_id: id});
-    } catch { /* Delivery is independent of measurement. */ }
+      const ref = tags.get('oppref') || '';
+      const oppref = /^[A-Za-z0-9_=-]{8,2048}$/.test(ref) ? ref : '';
+      sessionStorage.setItem('reader-receipt',JSON.stringify({id,topic,pixel,oppref,time:Date.now()}));
+      location.replace('/api/enquiry?receipt=1');
+    } catch { /* The inline confirmation remains visible. */ }
   }
 
   form.addEventListener('input', e => {
@@ -81,8 +72,9 @@
       form.hidden = true;
       status.textContent = 'Thank you. Your question has been sent to Haris.';
       // Retries of an accepted message never count twice.
-      if (receipt.fresh === true) measure();
+      const optedIn = consent.checked;
       form.reset();
+      if (receipt.fresh === true) measure(optedIn);
     } catch {
       status.dataset.error = 'true';
       status.textContent = 'We could not confirm delivery. Your question is still here. Try again or use the email link.';
@@ -106,8 +98,8 @@
     .then(response => response.ok ? response.json() : null)
     .then(config => {
       if (config?.ready !== true) return offerDraft();
-      if (typeof config.pixel === 'string' && config.pixel.length && navigator.globalPrivacyControl !== true) {
-        pixel = config.pixel;
+      if (typeof config.receiptPixel === 'string' && config.receiptPixel.length && navigator.globalPrivacyControl !== true) {
+        pixel = config.receiptPixel;
         consent.checked = false;
         consent.closest('label').hidden = false;
       }

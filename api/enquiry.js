@@ -38,15 +38,38 @@ async function transport() {
   });
 }
 
+// The optional ad script runs on an empty-of-inputs receipt document only.
+// Visiting this URL directly or reloading it supplies no submission evidence.
+function receiptPage() {
+  const html = `<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>Reader questions | Haris Aslam</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f6f3;color:#102f36;font:1rem/1.55 system-ui,sans-serif}
+main{margin:clamp(28px,12vh,140px) auto;padding:clamp(22px,5vw,58px);background:white;border:1px solid #d6e5dc;border-radius:24px;width:min(92%,640px)}
+p:first-child{color:#006457;font-size:.8rem;letter-spacing:.1em;font-weight:700;text-transform:uppercase}
+h1{font-size:clamp(1.7rem,6vw,2.6rem);line-height:1.13;letter-spacing:-.03em}
+a{display:inline-block;background:#005d51;color:white;border-radius:32px;padding:.85rem 1.3rem;margin-top:1rem;font-weight:650;text-decoration:none}
+a:focus-visible{outline:3px solid #ae6331;outline-offset:4px}
+</style></head><body><main><p>Haris Aslam</p><h1>Reader questions</h1>
+<p id="receipt-note">This page has no new submission to confirm.</p>
+<a id="return-link" href="/">Return to homepage</a></main>
+<script src="/assets/reader-receipt.js?v=1"></script></body></html>`;
+  return new Response(html,{headers:{...headers,'Content-Type':'text/html; charset=utf-8',
+    'Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; script-src 'self' https://bzrcdn.openai.com; connect-src https://bzr.openai.com https://bzrcdn.openai.com; img-src https://bzr.openai.com; style-src 'unsafe-inline'"}});
+}
+
 export async function GET(request) {
+  if (new URL(request.url).searchParams.get('receipt')==='1') return receiptPage();
   if (!enabled(request)) return reply({ready:false});
   // Verify authentication without sending mail. Share the check within this warm instance.
   if (!readiness || readiness.until <= Date.now()) {
     readiness = {until: Date.now()+180000, result:transport().then(t=>t.verify()).catch(()=>false)};
   }
   if (!await readiness.result) return reply({ready:false});
-  const pixel = process.env.ENQUIRY_PIXEL_ID || '';
-  return reply({ready:true, pixel:/^[a-zA-Z0-9_-]{5,100}$/.test(pixel) ? pixel : null});
+  const pixel = process.env.ENQUIRY_RECEIPT_PIXEL_ID || '';
+  return reply({ready:true, receiptPixel:/^[a-zA-Z0-9_-]{5,100}$/.test(pixel) ? pixel : null});
 }
 
 async function deliver({name,email,question,id,topic,paid}) {
