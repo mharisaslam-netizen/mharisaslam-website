@@ -51,7 +51,7 @@ test('SMTP accepts the fixed recipient before any positive receipt',async t=>{
   assert.equal((await POST(request({},{origin:'https://elsewhere.invalid'}))).status,403);
   assert.equal((await POST(request({},{'content-type':'text/plain'}))).status,415);
   assert.equal(deliveries.length,0);
-  const responses=await Promise.all([POST(request({to:'someone@example.org',assessment:'private'})),POST(request())]);
+  const responses=await Promise.all([POST(request({to:'someone@example.org',cc:data.email,bcc:data.email,assessment:'private'})),POST(request())]);
   const receipts=await Promise.all(responses.map(r=>r.json()));
   assert.deepEqual(receipts[0],{id:data.id,fresh:true,accepted:true});
   assert.deepEqual(receipts[1],{id:data.id,fresh:false,accepted:true});
@@ -60,6 +60,10 @@ test('SMTP accepts the fixed recipient before any positive receipt',async t=>{
   assert.deepEqual(deliveries[0].envelope,{from:mailbox,to:[mailbox]});
   assert.equal(deliveries[0].to,mailbox);
   assert.equal(deliveries[0].replyTo,data.email);
+  assert.equal(deliveries[0].cc,undefined);
+  assert.equal(deliveries[0].bcc,undefined);
+  assert.equal(deliveries[0].headers['Auto-Submitted'],'auto-generated');
+  assert.equal(deliveries[0].headers['X-Auto-Response-Suppress'],'All');
   assert(!deliveries[0].text.includes('private'));
   for(failure of ['timeout','refused','incomplete']) {
     const response=await POST(request({id:randomUUID()}));
@@ -80,6 +84,8 @@ test('Receipt page has no input fields, contact details or injected URL values',
   assert.match(doc.headers.get('Cache-Control'),/no-store/);
   assert.equal(doc.headers.get('Referrer-Policy'),'no-referrer');
   const html=await doc.text();
-  assert.doesNotMatch(html,/<form|<input|<textarea|visitor|@|<iframe|<script[^>]+https:/i);
+  assert.doesNotMatch(html,/<form|<input|<textarea|visitor|[\w.+-]+@[\w.-]+\.[a-z]+|<iframe|<script[^>]+https:/i);
+  assert.doesNotMatch(html,/Thank you for your question/);
+  assert.match(html,/id="sent-mark" hidden/);
   assert.match(html,/reader-receipt.js/);
 });

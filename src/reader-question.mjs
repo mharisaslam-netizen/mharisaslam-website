@@ -23,7 +23,7 @@ export function addReaderQuestion(html, path, version) {
     <span class="reader-label">Reader questions</span>
     <h2 id="reader-title">Ask Haris a question</h2>
     <p>${note}</p>
-    <p class="reader-fine">Please leave out confidential information. Your details go to Haris so he can respond by email.</p>
+    <p class="reader-fine">Your question goes directly to Haris. Please leave out confidential information.</p>
     <a class="reader-direct" href="mailto:haris@mharisaslam.com?subject=${topic === 'retail' ? 'Retail%20operations' : 'Family%20business'}%20question">haris@mharisaslam.com</a>
   </div>
   <div class="reader-panel">
@@ -42,5 +42,5 @@ export function addReaderQuestion(html, path, version) {
 </section>`;
   return html.replace(before, () => section + before)
     .replace("</head>", `<link rel="stylesheet" href="/assets/reader-question.css?v=${version}"></head>`)
-    .replace("</body>", `<script defer src="/assets/reader-question.js?v=${version}-receipt"></script></body>`);
+    .replace("</body>", `<script defer src="/assets/reader-question.js?v=${version}-thanks"></script></body>`);
 }
