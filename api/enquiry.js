@@ -1,7 +1,6 @@
 import {createHmac, randomBytes} from 'node:crypto';
-import {config, ready, reset, sendToOwner} from '../lib/enquiry-graph.js';
+import {config, publicOrigin, ready, reset, sendToOwner} from '../lib/enquiry-graph.js';
 
-const origins = new Set(['https://www.mharisaslam.com', 'https://mharisaslam.com']);
 const headers = {'Cache-Control':'private, no-store', 'X-Robots-Tag':'noindex, nofollow'};
 const reply = (data, status=200) => Response.json(data, {status, headers});
 const fail = code => reply({accepted:false}, code);
@@ -9,7 +8,7 @@ const recent = new Map(), messages = new Map();
 const salt = randomBytes(32);
 
 function enabled(request) {
-  return origins.has(new URL(request.url).origin) && Boolean(config() && process.env.ENQUIRY_GRAPH_ACCOUNT);
+  return publicOrigin(request) && Boolean(config() && process.env.ENQUIRY_GRAPH_ACCOUNT);
 }
 
 // The optional ad script runs on an empty-of-inputs receipt document only.
@@ -80,7 +79,7 @@ function valid(data) {
 export async function POST(request) {
   if (!enabled(request)) return fail(503);
   const h = request.headers;
-  if (h.get('origin') !== new URL(request.url).origin || (h.has('sec-fetch-site') && h.get('sec-fetch-site') !== 'same-origin')) return fail(403);
+  if (h.get('origin') !== publicOrigin(request) || (h.has('sec-fetch-site') && h.get('sec-fetch-site') !== 'same-origin')) return fail(403);
   if (!/^application\/json(?:;|$)/i.test(h.get('content-type') || '')) return fail(415);
   if (Number(h.get('content-length')) > 12000) return fail(413);
   let data;

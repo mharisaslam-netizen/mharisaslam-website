@@ -1,15 +1,15 @@
 // Short-lived, owner-only mailbox installation. No analytics or public form events.
-import {config, connect, home, mailbox, open, seal, sendToOwner, start} from '../lib/enquiry-graph.js';
+import {config, connect, home, mailbox, open, publicOrigin, seal, sendToOwner, start} from '../lib/enquiry-graph.js';
 
 const base = {'Cache-Control':'private, no-store', 'X-Robots-Tag':'noindex, nofollow',
-  'Referrer-Policy':'no-referrer', 'X-Content-Type-Options':'nosniff',
+  'Referrer-Policy':'same-origin', 'X-Content-Type-Options':'nosniff',
   'Content-Security-Policy':"default-src 'none'; frame-ancestors 'none'; base-uri 'none'; style-src 'unsafe-inline'"};
 const stateCookie='__Host-enquiry-setup';
 const clear=stateCookie+'=; Path=/; Secure; HttpOnly; SameSite=None; Max-Age=0';
 const absent=()=>new Response(null,{status:404,headers:base});
 function active(request) {
   const c=config();
-  return c && new URL(request.url).origin===home && !process.env.ENQUIRY_GRAPH_ACCOUNT &&
+  return c && publicOrigin(request)===home && !process.env.ENQUIRY_GRAPH_ACCOUNT &&
     Number.isSafeInteger(c.setupUntil) && Date.now()<c.setupUntil ? c : null;
 }
 function page(title,body,status=200) {
@@ -22,7 +22,18 @@ h1{font-size:1.7rem;line-height:1.2}button{background:#00665d;color:white;paddin
 }
 
 export function GET(request) {
-  if (!active(request)) return absent();
+  if (!active(request)) {
+    // Non-sensitive reason only. Never record a request, form data or any credential.
+    if (!process.env.ENQUIRY_GRAPH_ACCOUNT && process.env.VERCEL_ENV!=='preview') {
+      const stage=process.env.VERCEL_ENV!=='production'?'environment':
+        publicOrigin(request)!==home?'hostname':!process.env.ENQUIRY_GRAPH_CONFIG?'missing-config':
+        !process.env.LINKEDIN_SESSION_SECRET?'missing-session':
+        process.env.LINKEDIN_SESSION_SECRET.length<24?'short-session':
+        !config()?'invalid-config':'window-closed';
+      console.warn('Reader setup unavailable',stage);
+    }
+    return absent();
+  }
   return page('Connect reader questions',`<p>Only ${mailbox} can connect. Microsoft will request sign-in and send access. After approval, the site will send one labelled test to this same mailbox. Visitors receive no email.</p>
 <form method="post"><button name="action" value="start">Connect Microsoft and test</button></form>`);
 }
