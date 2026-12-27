@@ -327,10 +327,20 @@ async function runInteractions(page, viewport, engineName) {
   if (await pilot.getAttribute("dir") !== "rtl") issues.push("Arabic calculator direction");
   await checkFit(pilot);
   if (capture) await pilot.screenshot({path:"artifacts/pilot-ar-" + viewport.name + ".png"});
+  // RTL text reflows on tablet while fonts load. Settle layout before each real click.
+  const pressPilot = async (selector, expected) => {
+    const control = page.locator(selector);
+    await control.evaluate(async node => {
+      await document.fonts.ready;
+      node.scrollIntoView({block:'center',behavior:'instant'});
+    });
+    await follow(control);
+    await page.waitForFunction(expected, undefined, {timeout:4000});
+  };
   await page.locator("#sp-success").fill("٧٠٠");
-  await follow(page.locator("#sp-match"));
+  await pressPilot('#sp-match', () => document.querySelector('#sp-success').value === '720');
   if (await page.locator("#sp-success").inputValue() !== "720") issues.push("pilot threshold");
-  await follow(page.locator("#sp-lang"));
+  await pressPilot('#sp-lang', () => document.querySelector('#service-test').dir === 'ltr');
   if (await page.locator("#sp-change").innerText() !== "Same cost") issues.push("pilot language lost result");
   await page.locator("#sp-success").fill("1001");
   if (!await page.locator("#sp-error").isVisible() || await page.locator("#sp-match").isEnabled()) issues.push("invalid pilot");
@@ -387,16 +397,20 @@ await Promise.all(Object.entries(engines).map(async ([engineName, engine]) => {
       await context.route(/^https?:\/\/([^.]+\.)*(googletagmanager|google-analytics)\.com\//, route =>
         route.fulfill({status:200, contentType:"application/javascript", body:""}));
       await context.route("**/api/enquiry", r => r.fulfill({json:{ready:false}}));
-      const page = await context.newPage();
       let currentRoute = "";
       let pageErrors = [];
       let consoleErrors = [];
       let responseErrors = [];
-      page.on("pageerror", error => pageErrors.push(String(error)));
-      page.on("console", message => { if (message.type() === "error") consoleErrors.push(message.text()); });
-      page.on("response", response => {
-        if (response.url().startsWith(baseUrl) && response.status() >= 400) responseErrors.push(`${response.status()} ${response.url()}`);
-      });
+      const freshPage = async () => {
+        const tab = await context.newPage();
+        tab.on("pageerror", error => pageErrors.push(String(error)));
+        tab.on("console", message => { if (message.type() === "error") consoleErrors.push(message.text()); });
+        tab.on("response", response => {
+          if (response.url().startsWith(baseUrl) && response.status() >= 400) responseErrors.push(`${response.status()} ${response.url()}`);
+        });
+        return tab;
+      };
+      let page = await freshPage();
 
       for (const route of routes) {
         currentRoute = route;
@@ -405,7 +419,16 @@ await Promise.all(Object.entries(engines).map(async ([engineName, engine]) => {
         responseErrors = [];
         const issues = [];
         try {
-          const response = await page.goto(`${baseUrl}${route}`, { waitUntil: "domcontentloaded", timeout: 30000 });
+          const navigate = () => page.goto(`${baseUrl}${route}`, { waitUntil: "domcontentloaded", timeout: 30000 });
+          const response = await navigate().catch(async error => {
+            // Recover once only from an internal WebKit navigation abort. Preserve
+            // page errors, network failures and every assertion for this URL.
+            if (engineName !== 'webkit' || !String(error).includes('WebKit encountered an internal error')) throw error;
+            console.warn('Retrying internal WebKit navigation error in fresh tab',viewport.name,route);
+            await page.close();
+            page = await freshPage();
+            return navigate();
+          });
           if (!response || response.status() >= 400) issues.push(`navigation status ${response?.status() ?? "none"}`);
           const state = await inspect(page);
           if (!state.title) issues.push("missing document title");
@@ -425,6 +448,8 @@ await Promise.all(Object.entries(engines).map(async ([engineName, engine]) => {
         } else passes.push({ engine: engineName, viewport: viewport.name, route });
       }
 
+      await page.close();
+      page = await freshPage();
       await runInteractions(page, viewport, engineName).catch(error => failures.push({ engine: engineName, viewport: viewport.name, route: "interaction-regressions", issues: [String(error)] }));
       await context.close();
     }
