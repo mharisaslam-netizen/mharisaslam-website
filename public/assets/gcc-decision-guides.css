@@ -44,3 +44,11 @@
  .gcc-guide td:last-child { border:0; }
  .gcc-guide .kpis div { flex-wrap:wrap; }
 }
+
+.gcc-guide .work { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr)); gap:12px; margin-block:1.4rem; }
+.gcc-guide .work .metric { display:block; background:#f3f7f6; border-left:3px solid #257462; padding:1rem; border-radius:6px; font-variant-numeric:tabular-nums; }
+.gcc-guide .work .metric strong { display:block; color:#1e5149; margin-bottom:.4rem; }
+.gcc-guide [data-calc27] h2 { margin-top:0; }
+.gcc-guide [data-calc27] output { margin:.8rem 0; font-size:1rem; line-height:1.55; font-weight:600; }
+.gcc-guide [data-calc27] input { box-sizing:border-box; }
+.gcc-guide [data-calc27] button[data-mode="reset"] { background:white; color:#155e54; border:1px solid currentColor; }
