@@ -1,6 +1,8 @@
+import { december28Guides } from "./gcc-guides-2026-12-28.mjs";
 import { december27Guides } from "./gcc-guides-2026-12-27.mjs";
 
 export const gccDecisionGuides = [
+  ...december28Guides,
   ...december27Guides,
   {
     "slug": "retail-cogs-cost-vs-product-mix-qatar",
