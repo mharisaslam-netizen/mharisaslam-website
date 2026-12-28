@@ -91,3 +91,54 @@
    show(box);
  }
 })();
+
+// Five local decision calculators prepared on 28 December 2026.
+
+(function(){
+const number=(n,d=2)=>Number(n).toLocaleString('en-US',{maximumFractionDigits:d});
+const money=(c,n)=>c+' '+number(n);
+const roundTol=1e-7;
+function cross(num,den,unit){
+ if(Math.abs(den)<roundTol)return Math.abs(num)<roundTol?'Equal at every volume in this model.':'No volume crossover; compare the fixed values.';
+ let z=num/den;
+ if(z<0)return 'No non-negative crossover in this model.';
+ return 'Crossover: '+number(z,2)+' '+unit+'.';
+}
+function solve(model,x){
+ let A,B,D,t,detail;
+ if(model==='rebate'){
+ let [base,n,c,p,r,h]=x;
+ if(n<=base)throw Error('Offer units must exceed base units.');
+ let extra=n-base, rebate=n*c*p/100, purchase=extra*c; D=rebate-purchase+extra*r-h;
+ return [money('QAR',D)+' incremental benefit', 'Rebate '+money('QAR',rebate)+' · extra upfront stock '+money('QAR',purchase)+' · net recovery needed '+money('QAR',(purchase+h-rebate)/extra)+'/extra unit. A nonpositive threshold means no positive recovery is needed under these assumptions.'];
+ } else if(model==='lease'){
+ let [f,b,p,s,h]=x; A=f+h;B=b+p*s/100+h;D=A-B;
+ return ['Fixed '+money('QAR',A)+' · turnover '+money('QAR',B), (D>=0?'Turnover ':'Fixed ')+money('QAR',Math.abs(D))+' lower. '+cross(f-b,p/100,'QAR eligible sales/year')];
+ } else if(model==='consign'){
+ let [n,s,p,b,c,r,h,k]=x;
+ if(s>n)throw Error('Units sold cannot exceed the offered lot.');
+ A=s*p+(n-s)*r-n*b-h;B=s*(p-c)-k;D=A-B;
+ let denom=c-r, numerator=n*(b-r)+h-k;
+ let z=Math.abs(denom)<roundTol?null:numerator/denom;
+ detail=(z===null||z<0||z>n)?'No feasible crossover inside this lot (compare both totals).': 'Crossover: '+number(z,2)+' sold units ('+number(100*z/n,1)+'%). '+(denom>0?'Buy improves relative to consignment above this point.':'Consignment improves relative to buying above this point.');
+ return ['Buy '+money('OMR',A)+' · consignment '+money('OMR',B),(D>=0?'Buy ':'Consignment ')+money('OMR',Math.abs(D))+' higher. Upfront buy '+money('OMR',n*b)+'. '+detail];
+ } else if(model==='return'){
+ let [quick,win,loss,c,p]=x; A=quick; B=(p/100)*win+(1-p/100)*loss-c;D=B-A;
+ let den=win-loss,z=Math.abs(den)<roundTol?null:(quick+c-loss)/den;
+ detail=z===null?'Resale probability makes no difference to expected recovery.':z<0||z>1?'No crossover within 0–100% probability.':'Success threshold: '+number(z*100,2)+'%. '+(den>0?'Restoration improves above threshold.':'Restoration improves below threshold.');
+ return ['Restoration '+money('AED',B)+' · immediate '+money('AED',A),(D>=0?'Restoration ':'Immediate ')+money('AED',Math.abs(D))+' higher. '+detail];
+ } else if(model==='software'){
+ let [n,s,f,u,b,p,q]=x; A=f+3*n*s;B=u+3*(b+p*q);D=A-B;
+ return ['Per store '+money('SAR',A)+' · usage '+money('SAR',B),(D>=0?'Usage ':'Store pricing ')+money('SAR',Math.abs(D))+' lower. '+cross(A-u-3*b,3*p,'billable sales/year')];
+ } throw Error('Unknown model');
+}
+document.querySelectorAll('.gcc-guide [data-calc28]').forEach(el=>{
+ const inputs=[...el.querySelectorAll('input')], output=el.querySelector('.result');
+ function update(){
+ try{
+  const vals=inputs.map(n=>{if(n.value===''||!n.checkValidity()||!Number.isFinite(n.valueAsNumber))throw Error('Enter values within the permitted range.');return n.valueAsNumber;});
+  const res=solve(el.dataset.model,vals); output.classList.remove('err');output.textContent=res[0];let s=document.createElement('small');s.textContent=res[1];output.append(s);
+ }catch(err){output.textContent=err.message;output.classList.add('err');}}
+ inputs.forEach(i=>i.addEventListener('input',update));el.querySelector('button').addEventListener('click',()=>{inputs.forEach(i=>i.value=i.defaultValue);update();});update();
+});
+})();

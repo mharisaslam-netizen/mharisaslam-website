@@ -52,3 +52,8 @@
 .gcc-guide [data-calc27] output { margin:.8rem 0; font-size:1rem; line-height:1.55; font-weight:600; }
 .gcc-guide [data-calc27] input { box-sizing:border-box; }
 .gcc-guide [data-calc27] button[data-mode="reset"] { background:white; color:#155e54; border:1px solid currentColor; }
+
+.gcc-guide [data-calc28] output { font-size:1rem; line-height:1.55; font-weight:600; }
+.gcc-guide [data-calc28] output.err { background:#7a291e; }
+.gcc-guide [data-calc28] input { box-sizing:border-box; }
+.gcc-guide .sources { margin-top:2rem; padding-top:1rem; border-top:1px solid #d2e3df; font-size:.9rem; }

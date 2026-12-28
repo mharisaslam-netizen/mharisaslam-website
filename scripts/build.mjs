@@ -347,7 +347,7 @@ function prioritySitemap() {
   return sitemapXml(priorityPages);
 }
 function modifiedDate(page) {
-  if (["/expertise-index", "/insights"].includes(page.path)) return "2026-12-27";
+  if (["/expertise-index", "/insights"].includes(page.path)) return gccDecisionGuides.map(guide => guide.dateModified || guide.datePublished).filter(Boolean).sort().at(-1);
   if (page.dateModified && page.dateModified > "2026-12-21") return page.dateModified;
   if (marketExamples[page.path] || page.path === "/expertise-index") return "2026-12-21";
   if (["/about", "/track-record", "/business-performance", "/insights/etisalat-eand-strategy-reset-2026", "/use-cases/telco-led-national-marketplace", "/use-cases/retail-group-transformation"].includes(page.path)) return "2026-12-21";
