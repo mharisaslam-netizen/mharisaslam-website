@@ -1,7 +1,9 @@
+import { december29Guides } from "./gcc-guides-2026-12-29.mjs";
 import { december28Guides } from "./gcc-guides-2026-12-28.mjs";
 import { december27Guides } from "./gcc-guides-2026-12-27.mjs";
 
 export const gccDecisionGuides = [
+  ...december29Guides,
   ...december28Guides,
   ...december27Guides,
   {

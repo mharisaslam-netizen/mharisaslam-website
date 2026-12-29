@@ -142,3 +142,47 @@ document.querySelectorAll('.gcc-guide [data-calc28]').forEach(el=>{
  inputs.forEach(i=>i.addEventListener('input',update));el.querySelector('button').addEventListener('click',()=>{inputs.forEach(i=>i.value=i.defaultValue);update();});update();
 });
 })();
+
+// 29 December decision guides: no inputs leave the browser.
+(() => {
+ const fmt=(n,d=2)=>Number(n).toLocaleString('en-GB',{minimumFractionDigits:d,maximumFractionDigits:d});
+ const first=(fixed,unit)=>unit>0?Math.floor(fixed/unit+1e-9)+1:null;
+ const strict=(n,label)=>n===null?'No positive threshold at these unit values.':label+' '+fmt(n,0)+'.';
+ function solve(key,x){
+  let [a,b,c,d,e,f]=x;
+  if(key==='pickup-hold'){
+   if(b>a)throw Error('Additional collections cannot exceed eligible late orders.');
+   let need=first(a*d,c),net=b*c-a*d;
+   return 'QAR '+fmt(net)+' net change. '+strict(need,'First positive result:')+(need!==null&&need>a?' Above the eligible pool.':'')+' Check staging and customer commitments.';
+  }
+  if(key==='cold-tote'){
+   let reusable=c/d+e+f,delta=(b-reusable)*a,den=b-e-f,need=den>0?first(c,den):null;
+   return 'Reusable QAR '+fmt(reusable)+'/trip; disposable QAR '+fmt(b)+'/trip; QAR '+fmt(delta)+' net saving. '+strict(need,'First positive completed uses:')+' Food safety is a separate mandatory gate.';
+  }
+  if(key==='route-consolidation'){
+   let direct=a*b,consolidated=c+a*d,net=direct-consolidated,need=first(c,b-d);
+   return 'Direct OMR '+fmt(direct,3)+'; consolidated OMR '+fmt(consolidated,3)+'; OMR '+fmt(net,3)+' net saving. '+strict(need,'First positive parcel count:')+' Check delivery promise.';
+  }
+  if(key==='stock-buffer'){
+   let cost=c*d+e,net=a*b-cost,need=first(cost,b);
+   return 'AED '+fmt(net)+' net change. '+strict(need,'First positive saved-order count:')+' Check availability in both channels.';
+  }
+  if(key==='cycle-count'){
+   let cost=a*b*c,benefit=d*e,net=benefit-cost,need=first(cost,e);
+   return 'SAR '+fmt(cost)+' extra count cost; SAR '+fmt(benefit)+' avoided loss; SAR '+fmt(net)+' net change. '+strict(need,'First positive avoided-event count:')+' Verify actual prevented loss.';
+  }
+  throw Error('Unknown model.');
+ }
+ for(const box of document.querySelectorAll('[data-calc29]')){
+  const inputs=[...box.querySelectorAll('input')],out=box.querySelector('output');
+  function update(){
+   try{
+    const vals=inputs.map(x=>{if(!x.checkValidity()||!Number.isFinite(x.valueAsNumber))throw Error('Enter valid figures within the stated bounds.');return x.valueAsNumber;});
+    out.textContent=solve(box.dataset.calc29,vals);
+   }catch(e){out.textContent=e.message;}
+  }
+  box.addEventListener('input',update);
+  for(const button of box.querySelectorAll('button[data-mode]'))button.addEventListener('click',()=>{let alt=box.dataset.alt.split(',');inputs.forEach((x,i)=>x.value=button.dataset.mode==='stress'?alt[i]:x.defaultValue);update();});
+  update();
+ }
+})();
