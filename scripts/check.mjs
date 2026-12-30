@@ -66,7 +66,8 @@ const positioningRoutes = new Set([
 const forbiddenCaseNames = /\bSAB\b|Bank Dhofar|Floward|\bBDO\b|KalSoft|Al Raid|Vodafone|VOPAY|Salman Corporation|Miraq|\bKSM\b/i;
 const currentEmployerNames = /MARQA|Vodafone|major telecom operator in Qatar|currently consulting on/i;
 const profileRoutes = new Set(["/", "/markets/oman", "/markets/qatar", "/contact"]);
-const fullNavigation = [...navigation, ["Business Performance","/business-performance"], ["GCC Growth","/gcc-growth-transformation"], ["Expertise","/gcc-executive-profile"]];
+const fullNavigation = [...navigation.filter(([name]) => name !== "AI & Transformation"), ["Telco & Commerce","/telco-digital-transformation-digital-commerce"], ["Expertise","/gcc-executive-profile"]];
+const isPreview = process.env.VERCEL_ENV === "preview" || process.env.POSITIONING_PREVIEW === "1";
 const redirects = JSON.parse(await readFile(join(root,"../vercel.json"),"utf8")).redirects;
 const priorityMap = await readFile(join(root,"sitemap-priority.xml"),"utf8");
 const discovery = await readFile(join(root,"llms.txt"),"utf8");
@@ -116,7 +117,7 @@ for (const file of htmlFiles) {
     const desktop = capture(html, /<nav class="desktop-nav"[^>]*>(.*?)<\/nav>/s);
     const mobile = capture(html, /<nav class="mobile-panel"[^>]*>(.*?)<\/nav>/s);
     for (const [label, nav] of [["desktop", desktop], ["mobile", mobile]]) {
-      for (const [name, href] of fullNavigation) {
+      for (const [name, href] of (label === "mobile" ? [...fullNavigation,["Business Performance","/business-performance"],["GCC Growth","/gcc-growth-transformation"],["AI & Transformation","/ai-transformation"]] : fullNavigation)) {
         const destination = href === "/contact" && profileRoutes.has(route) && route.startsWith("/markets/") ? "/contact?market=" + route.split("/").pop() : href;
         if (!nav.includes(`href="${destination}"`)) errors.push(`${route}: ${label} navigation missing ${name}`);
       }
@@ -174,15 +175,15 @@ for (const removedNewsMarker of ["Live market feed", "home-live-news", "data-liv
   if (home.includes(removedNewsMarker)) errors.push(`home still contains removed live-market-feed marker ${removedNewsMarker}`);
 }
 for (const socialMarker of [
-  'property="og:image" content="https://www.mharisaslam.com/assets/og-card-v2.png"',
-  'name="twitter:image" content="https://www.mharisaslam.com/assets/og-card-v2.png"',
-  "Muhammad Haris Aslam on retail turnaround, e-commerce and marketplaces in Oman and Qatar."
+  'property="og:image" content="https://www.mharisaslam.com/assets/og-telco-commerce.png"',
+  'name="twitter:image" content="https://www.mharisaslam.com/assets/og-telco-commerce.png"',
+  "Haris Aslam connects telco transformation with hands-on digital commerce, marketplace, P&amp;L and applied AI experience"
 ]) if (!home.includes(socialMarker)) errors.push(`home missing social-sharing marker ${socialMarker}`);
 try {
-  const socialImage = await stat(join(root, "assets", "og-card-v2.png"));
+  const socialImage = await stat(join(root, "assets", "og-telco-commerce.png"));
   if (!socialImage.isFile() || socialImage.size < 10_000) errors.push("home social-sharing image is missing or unexpectedly small");
 } catch { errors.push("home social-sharing image is missing"); }
-for (const marker of ["<h1>Haris Aslam</h1>", "Executive profile", "Market perspectives", "Selected writing", "Career history", "Track Record", "GCC Growth", "Use Cases", "Business Performance", "AI &amp; Transformation", "Browse all 79 cases", "Applied AI", 'href="/markets/oman"', 'href="/markets/qatar"', 'href="/contact"', 'src="/assets/haris-aslam.webp"', 'class="light-btn" href="/business-performance"', '"@type":"ProfilePage"']) {
+for (const marker of ["Telco Digital Transformation", "Muhammad Haris Aslam", "Qatar first.", "Ideas anchored in operating decisions", "The operating record", "Track Record", "GCC Growth", "Use Cases", "Business Performance", "AI &amp; Transformation", "Browse all 79 cases", "Applied AI", 'href="/markets/oman"', 'href="/markets/qatar"', 'href="/contact"', 'src="/assets/haris-aslam.webp"', 'class="light-btn" href="/track-record"', '"@type":"ProfilePage"']) {
   if (!home.includes(marker)) errors.push(`home missing profile element ${marker}`);
 }
 if (home.includes("Seventeen years") || home.includes("19+ years")) errors.push("home: do not headline unconfirmed tenure");
@@ -199,7 +200,7 @@ for (const href of [
 ]) if (!expertisePage.includes(`href="${href}"`)) errors.push(`/gcc-executive-profile: missing contextual evidence link ${href}`);
 
 const trackIndex = await pageHtml("/track-record");
-for (const sentence of ["The work behind the perspective.", "Four operating contexts, connected by the same discipline: customer demand, contribution, delivery and cash."]) {
+for (const sentence of ["The work behind the perspective.", "Founder, CEO and country operations experience, now applied to telco commerce transformation."]) {
   if (!trackIndex.includes(sentence)) errors.push(`/track-record: missing required copy ${sentence}`);
 }
 for (const marker of ["p-track-hero", "p-record-stories", "p-record-story", "p-capital-band"]) {
@@ -488,15 +489,27 @@ Allow: /
 User-agent: Applebot-Extended
 Allow: /
 `;
-if (robots !== expectedRobots) errors.push("robots: generated content does not exactly match the approved directives");
+if (robots !== (isPreview ? "User-agent: *\nDisallow: /\n" : expectedRobots)) errors.push("robots: generated content does not exactly match the approved directives");
 if (!llms.startsWith(`# ${site.name}`)) errors.push("llms.txt missing");
 for (const route of routes) {
-  if (route !== "/404" && !sitemap.includes(`${site.origin}${route === "/" ? "/" : route}`)) errors.push(`sitemap missing ${route}`);
+  if (!["/404","/preview-review"].includes(route) && !sitemap.includes(`${site.origin}${route === "/" ? "/" : route}`)) errors.push(`sitemap missing ${route}`);
 }
 for (const redirect of vercel.redirects || []) {
   if (!redirect.permanent) errors.push(`redirect not permanent: ${redirect.source}`);
   if (!routes.has(redirect.destination)) errors.push(`redirect destination missing: ${redirect.source} -> ${redirect.destination}`);
 }
+
+// Positioning must preserve clear current-work status and preview isolation.
+for (const route of ["/telco-digital-transformation-digital-commerce","/track-record/telco-commerce-transformation"]) {
+  const html = await pageHtml(route);
+  if (!html.includes("in progress") && !html.includes("In progress")) errors.push(route + ": current-work status missing");
+  if (!html.includes("pos-hero") || !html.includes("/assets/positioning.css")) errors.push(route + ": positioning layout missing");
+}
+for (const file of htmlFiles.filter(f=>!f.endsWith("404.html"))) {
+  const html = await readFile(file,"utf8");
+  if (isPreview && !html.includes('content="noindex,nofollow,noarchive"')) errors.push(routeFor(file) + ": preview indexing block missing");
+}
+if (!isPreview && routes.has("/preview-review")) errors.push("review-only page leaked into production build");
 
 if (errors.length) {
   console.error(errors.join("\n"));

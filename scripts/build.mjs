@@ -1,3 +1,4 @@
+import { positioningPages, applyPositioning } from '../src/positioning.mjs';
 import { addReaderQuestion } from "../src/reader-question.mjs";
 import { gccDecisionGuides, guideLinksFor, guideLinksHtml } from "../src/gcc-decision-guides.mjs";
 import { familyPage } from "../src/owner-notes.mjs";
@@ -16,10 +17,11 @@ import { priorityContentFor } from "../src/priority-case-content.mjs";
 import { applySearchPublishing } from "../src/search-publishing.mjs";
 import { applyCasePageUpdate, hasCaseExperience, renderCaseExperience } from "../src/case-experience.mjs";
 
-const basePages = [...marketPages, familyPage, businessPerformancePage, advisoryPage, executiveProfilePage, uaeMarketPage, saudiMarketPage, ...pages]
+const basePages = [...marketPages, familyPage, businessPerformancePage, advisoryPage, executiveProfilePage, uaeMarketPage, saudiMarketPage, ...pages, ...positioningPages]
   .map(applySearchPublishing)
   .map(applyCasePageUpdate)
   .map(withProfile)
+  .map(applyPositioning)
   .map(page => {
     const linked = guideLinksFor(page.path);
     if (!linked.length) return page;
@@ -76,6 +78,7 @@ const allPages = [...basePages, expertiseIndexPage];
 const commercialBridgePaths = new Set(["/", "/about", "/track-record", "/use-cases", "/ai-transformation", "/insights", "/insights/saudi-market-entry-retail-commerce-economics", "/markets/uae"]);
 
 const root = fileURLToPath(new URL("..", import.meta.url));
+const isPreview = process.env.VERCEL_ENV === "preview" || process.env.POSITIONING_PREVIEW === "1";
 const assetVersion = (process.env.VERCEL_GIT_COMMIT_SHA || process.env.GITHUB_SHA || "local").slice(0, 12);
 const versionUiAssets = html => html
   .replaceAll('/assets/owner-notes.js"', `/assets/owner-notes.js?v=${assetVersion}"`)
@@ -109,7 +112,27 @@ try { await cp(join(root, "public", "mharisaslam-indexnow-2026-7f3d9a4c2b8e6d1f.
 for (const page of allPages) {
   const file = page.path === "/" ? join(out, "index.html") : join(out, page.path.slice(1), "index.html");
   await mkdir(dirname(file), { recursive: true });
-  await writeFile(file, versionUiAssets(addReaderQuestion(addGuideLinks(render(page), page), page.path, assetVersion)), "utf8");
+  await writeFile(file, versionUiAssets(previewMarkup(addReaderQuestion(addGuideLinks(render(page), page), page.path, assetVersion))), "utf8");
+}
+
+if (isPreview) {
+  const review = {path:"/preview-review",type:"WebPage",kind:"preview-review",title:"Website Positioning Preview | Haris Aslam",description:"Review the proposed telco transformation and digital commerce positioning, updated pages and Qatar-first editorial direction before publication.",h1:"Review the proposed website",v3:true,v3Body:`<header class="pos-hero"><div class="pos-shell"><p class="pos-label">Private review</p><h1>Review the proposed website</h1><p class="pos-lead">A separate preview of the new positioning. Production content, publishing schedules and indexing settings have not been changed by this redesign.</p></div></header><section class="pos-section"><div class="pos-shell"><h2>Explore every part of the change</h2><div class="pos-cards">${[
+    ["/","Homepage","The telco and commerce combination, professional credentials, operating work and Qatar focus."],
+    ["/telco-digital-transformation-digital-commerce","New: Telco & Digital Commerce","The intersection, commercial scope, applied AI and evidence boundaries."],
+    ["/track-record/telco-commerce-transformation","New: Current telco work","An anonymized account of current responsibilities, marked in progress."],
+    ["/gcc-executive-profile","Expertise","Four areas: telco, commerce, performance and applied AI."],
+    ["/track-record","Track Record","Current work alongside the four existing named career stories."],
+    ["/about","About","The progression from founder and operator to telco commerce transformation."],
+    ["/use-cases","Use Cases","Relevant featured work, case status guidance and the complete searchable library."],
+    ["/contact","Contact","Professional correspondence, topic selection and existing contact channels."],
+    ["/insights/marketplace-economics-gmv-revenue-contribution-gcc","Article & author profile","Existing analysis with the updated professional author description."]
+  ].map(([href,title,text])=>`<article><h3>${title}</h3><p>${text}</p><a class="pos-link" href="${href}">Open page →</a></article>`).join('')}</div></div></section><section class="pos-section pos-wash"><div class="pos-shell"><h2>Proposed editorial direction</h2><p>Qatar is the first geographic priority, followed by Oman, then the UAE and Saudi Arabia. This is a proposed brief for review; it has not changed the live publishing automation.</p><div class="pos-cards">${[
+    ["Telco commerce in Qatar","Customer propositions, marketplace readiness, seller operations and the economics of a completed order."],
+    ["Payments and loyalty","How bank and telco capabilities connect to customer value, merchant funding, reconciliation and cash."],
+    ["Applied AI and performance","Agentic commerce, customer operations and decisions connecting growth to margin, service quality and cash."]
+  ].map(([h,p])=>`<article><h3>${h}</h3><p>${p}</p></article>`).join('')}</div><p>For the existing five-page daily cadence, each new page should add a distinct operating question, substantive analysis and links to relevant evidence. Existing pages should be improved when a new topic would duplicate them.</p><h2>Ready for later review</h2><p>Page titles, descriptions, social previews, author profiles and the shared Person schema have been aligned with the proposed positioning. This preview is blocked from indexing. No search-engine submission has been made.</p></div></section>`};
+  await mkdir(join(out,"preview-review"),{recursive:true});
+  await writeFile(join(out,"preview-review","index.html"),versionUiAssets(previewMarkup(render(review))),"utf8");
 }
 
 await writeFile(join(out, "404.html"), versionUiAssets(render404()), "utf8");
@@ -144,9 +167,16 @@ Allow: /
 User-agent: Applebot-Extended
 Allow: /
 `, "utf8");
+if (isPreview) await writeFile(join(out, "robots.txt"), "User-agent: *\nDisallow: /\n", "utf8");
 await writeFile(join(out, "sitemap.xml"), sitemap(), "utf8");
 await writeFile(join(out, "sitemap-priority.xml"), prioritySitemap(), "utf8");
 await writeFile(join(out, "llms.txt"), llmsTxt(), "utf8");
+
+function previewMarkup(html) {
+  if (!isPreview) return html;
+  return html.replace('content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1"', 'content="noindex,nofollow,noarchive"')
+    .replace('<main id="main">', '<main id="main"><div class="pos-preview-bar">Design preview · Changes are not published on mharisaslam.com · <a href="/preview-review">Review all changes</a></div>');
+}
 
 function addGuideLinks(html, page) {
   const links = guideLinksHtml(page.path);
@@ -165,7 +195,7 @@ function render(page) {
   const caseExperience = usesCaseExperience
     ? renderCaseExperience(page, `${priorityContent}${page.v3 ? page.v3Body : page.body}${relatedReading(page.path)}`)
     : "";
-  const socialImage = page.ogImage || `${site.origin}/assets/og-card.png`;
+  const socialImage = page.ogImage || `${site.origin}/assets/og-telco-commerce.png`;
   const socialImageAlt = page.ogImageAlt || "Muhammad Haris Aslam, operator, builder and transformation leader";
   const head = `<!doctype html>
 ${page.lang === 'ar' ? '<html lang="ar" dir="rtl">' : '<html lang="en">'}
@@ -213,7 +243,7 @@ ${page.lang === 'ar' ? '<html lang="ar" dir="rtl">' : '<html lang="en">'}
   ${usesCaseExperience ? '<link rel="stylesheet" href="/assets/case-experience.css">' : ""}
 `}
   ${page.owner ? '<link rel="stylesheet" href="/assets/owner-notes.css">' : ''}
-  <link rel="stylesheet" href="/assets/profile-navigation.css"><link rel="icon" href="/assets/favicon.png" type="image/png">
+  <link rel="stylesheet" href="/assets/positioning.css?v=${assetVersion}"><link rel="stylesheet" href="/assets/profile-navigation.css"><link rel="icon" href="/assets/favicon.png" type="image/png">
   <script type="application/ld+json">${safeJson(schema)}</script>
 </head>`;
   if (page.profile) return `${head}
@@ -248,6 +278,7 @@ function relatedReading(path) {
   return `<section class="section" aria-labelledby="related-reading"><div class="section-heading"><h2 id="related-reading">Related reading</h2></div><div class="report-prose"><ul>${items.map(([href, label]) => `<li><a href="${escapeHtml(href)}">${escapeHtml(label)}</a></li>`).join("")}</ul></div></section>`;
 }
 function commercialBridge(path) {
+  if (["/about", "/track-record"].includes(path)) return "";
   if (!commercialBridgePaths.has(path)) return "";
   return `<section class="section gcc-growth-bridge" aria-labelledby="gcc-growth-bridge"><div class="section-heading"><p class="eyebrow">GCC growth & transformation</p><h2 id="gcc-growth-bridge">How growth, transformation and operating models connect.</h2></div><div class="report-prose"><p>Across Saudi Arabia, the UAE and the wider GCC, the operating lens connects growth, turnaround, digital commerce, AI, marketplaces, fintech, enterprise technology and market entry to commercial economics, ownership and execution.</p><p><strong>Priority operating models:</strong> <a href="/markets/saudi-arabia">Saudi growth & market entry</a> · <a href="/markets/uae">UAE growth and transformation</a> · <a href="/use-cases/payments-embedded-finance-growth">payments and embedded finance</a> · <a href="/use-cases/retail-group-transformation">retail transformation</a> · <a href="/use-cases/enterprise-ai-transformation-practice">enterprise AI transformation</a>.</p><p>For the capability map and named operating record, see the <a href="/gcc-executive-profile">GCC operating profile</a> and <a href="/track-record">track record</a>.</p></div><div class="hero-actions"><a class="button" href="/gcc-growth-transformation">Explore GCC growth & transformation</a><a class="button button-secondary" href="/track-record">Review operating evidence</a></div></section>`;
 }
@@ -256,10 +287,10 @@ function advisoryConversion(page) {
   return `<section class="section" aria-labelledby="advisory-contact"><div class="section-heading"><p class="eyebrow">Operating perspective</p><h2 id="advisory-contact">From commercial question to operating model.</h2></div><div class="report-prose"><p>The strongest operating questions connect commercial economics, ownership, technology and execution. The public cases show how the value pool, evidence, decision rights and implementation gates can be made explicit.</p></div><div class="hero-actions"><a class="button" href="/use-cases">Explore use cases</a><a class="button button-secondary" href="/track-record">Review operating evidence</a></div></section>`;
 }
 function footer() {
-  return `<footer class="site-footer"><div class="footer-inner"><div class="footer-top"><div class="footer-title">Muhammad Haris Aslam<br>GCC operator and business builder.</div><nav class="footer-links" aria-label="Explore"><p>Explore</p><a href="/gcc-growth-transformation">GCC Growth</a><a href="/markets/oman">Oman</a><a href="/markets/qatar">Qatar</a><a href="/markets/saudi-arabia">Saudi Growth</a><a href="/markets/uae">UAE Growth</a><a href="/gcc-executive-profile">Expertise</a><a href="/business-performance">Business Performance</a><a href="/family-business-turnaround">Family Business</a><a href="/track-record">Track Record</a><a href="/use-cases">Use Cases</a><a href="/ai-transformation">AI & Transformation</a><a href="/insights">Insights</a><a href="/expertise-index">Expertise Index</a></nav><nav class="footer-links" aria-label="Priority expertise"><p>Priority expertise</p><a href="/use-cases/retail-group-transformation">Retail transformation</a><a href="/use-cases/saudi-market-entry-distribution">Saudi market entry</a><a href="/use-cases/enterprise-ai-transformation-practice">Enterprise AI</a><a href="/use-cases/warehouse-working-capital-3pl">Working capital & logistics</a><a href="/use-cases/enterprise-software-marketplace">Enterprise marketplace</a><a href="/use-cases/leading-saudi-bank-commerce-ecosystem">Saudi banking ecosystem</a><a href="/use-cases/vocational-training-and-employer-platform">AI & workforce skills</a><a href="/use-cases/telco-commerce-loyalty-and-payments-ecosystem">Telco commerce & payments</a></nav><nav class="footer-links" aria-label="Connect"><p>Connect</p><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy</a><a href="tel:${site.phone}">Call ${site.phoneDisplay}</a><a href="${site.whatsapp}" rel="noopener">WhatsApp</a><a href="${site.linkedin}" rel="me noopener">LinkedIn</a><a href="mailto:${site.email}">${site.email}</a></nav></div><div class="footer-meta"><span>© ${new Date().getUTCFullYear()} ${site.name}</span><span>GCC operating experience</span></div></div></footer>`;
+  return `<footer class="site-footer"><div class="footer-inner"><div class="footer-top"><div class="footer-title">Muhammad Haris Aslam<br>Telco transformation &amp; digital commerce.</div><nav class="footer-links" aria-label="Explore"><p>Explore</p><a href="/gcc-growth-transformation">GCC Growth</a><a href="/markets/oman">Oman</a><a href="/markets/qatar">Qatar</a><a href="/markets/saudi-arabia">Saudi Growth</a><a href="/markets/uae">UAE Growth</a><a href="/gcc-executive-profile">Expertise</a><a href="/business-performance">Business Performance</a><a href="/family-business-turnaround">Family Business</a><a href="/track-record">Track Record</a><a href="/use-cases">Use Cases</a><a href="/ai-transformation">AI & Transformation</a><a href="/insights">Insights</a><a href="/expertise-index">Expertise Index</a></nav><nav class="footer-links" aria-label="Priority expertise"><p>Priority expertise</p><a href="/telco-digital-transformation-digital-commerce">Telco &amp; Digital Commerce</a><a href="/use-cases/retail-group-transformation">Retail transformation</a><a href="/use-cases/saudi-market-entry-distribution">Saudi market entry</a><a href="/use-cases/enterprise-ai-transformation-practice">Enterprise AI</a><a href="/use-cases/warehouse-working-capital-3pl">Working capital & logistics</a><a href="/use-cases/enterprise-software-marketplace">Enterprise marketplace</a><a href="/use-cases/leading-saudi-bank-commerce-ecosystem">Saudi banking ecosystem</a><a href="/use-cases/vocational-training-and-employer-platform">AI & workforce skills</a><a href="/use-cases/telco-commerce-loyalty-and-payments-ecosystem">Telco commerce & payments</a></nav><nav class="footer-links" aria-label="Connect"><p>Connect</p><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy</a><a href="tel:${site.phone}">Call ${site.phoneDisplay}</a><a href="${site.whatsapp}" rel="noopener">WhatsApp</a><a href="${site.linkedin}" rel="me noopener">LinkedIn</a><a href="mailto:${site.email}">${site.email}</a></nav></div><div class="footer-meta"><span>© ${new Date().getUTCFullYear()} ${site.name}</span><span>GCC operating experience</span></div></div></footer>`;
 }
 function render404() {
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page not found | ${site.shortName}</title><meta name="robots" content="noindex,follow"><link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/profile-navigation.css"><link rel="icon" href="/assets/favicon.png" type="image/png"></head><body>${header("")}<main id="main" class="not-found"><p class="error-code">404 · PAGE NOT FOUND</p><h1>Page not found</h1><p>Try the homepage, GCC growth perspective, track record or use cases.</p><p><a class="button" href="/">Return home</a></p></main>${footer()}</body></html>`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page not found | ${site.shortName}</title><meta name="robots" content="noindex,follow"><link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/positioning.css?v=${assetVersion}"><link rel="stylesheet" href="/assets/profile-navigation.css"><link rel="icon" href="/assets/favicon.png" type="image/png"></head><body>${header("")}<main id="main" class="not-found"><p class="error-code">404 · PAGE NOT FOUND</p><h1>Page not found</h1><p>Try the homepage, GCC growth perspective, track record or use cases.</p><p><a class="button" href="/">Return home</a></p></main>${footer()}</body></html>`;
 }
 function breadcrumbItems(path) {
   if (path === "/business-performance") return [["Home", "/"], ["Business Performance", path]];
@@ -280,7 +311,7 @@ function breadcrumbs(items) {
   return `<nav class="breadcrumbs" aria-label="Breadcrumb"><ol>${items.map(([name, href], i) => `<li>${i === items.length-1 ? `<span aria-current="page">${name}</span>` : `<a href="${href}">${name}</a>`}</li>`).join("")}</ol></nav>`;
 }
 function schemaGraph(page, url, crumbs) {
-  const person = { "@type":"Person", "@id":`${site.origin}/#person`, name:site.name, url:`${site.origin}/about`, image:`${site.origin}/assets/haris-aslam.webp`, telephone:site.phone, sameAs:[site.linkedin], jobTitle:"GCC operator and business builder", description:"Operator, business builder and transformation leader across commerce, retail, marketplaces, enterprise technology and applied AI.", knowsAbout:["Retail transformation","Marketplace operating models","Digital commerce","GCC growth","Family-business transformation","Venture building","Applied AI","Payments and logistics"] };
+  const person = { "@type":"Person", "@id":`${site.origin}/#person`, name:site.name, url:`${site.origin}/about`, image:`${site.origin}/assets/haris-aslam.webp`, telephone:site.phone, sameAs:[site.linkedin], jobTitle:"Telco transformation and digital commerce leader", description:"Founder, former CEO and country operator connecting telco digital transformation with commerce, marketplaces, business performance and applied AI.", knowsAbout:["Telco digital transformation","Agentic commerce","Retail transformation","Marketplace operating models","Digital commerce","GCC growth","Family-business transformation","Venture building","Applied AI","Payments and logistics"] };
   const website = { "@type":"WebSite", "@id":`${site.origin}/#website`, url:`${site.origin}/`, name:site.name, publisher:{"@id":person["@id"]}, inLanguage:"en" };
   const webpage = { "@type":page.type === "Article" ? "WebPage" : page.type, "@id":`${url}#webpage`, url, name:page.title, description:page.description, isPartOf:{"@id":website["@id"]}, about:{"@id":person["@id"]}, inLanguage:page.lang || "en", breadcrumb:{"@id":`${url}#breadcrumb`} };
   if (page.type === "ProfilePage") webpage.mainEntity = {"@id":person["@id"]};
