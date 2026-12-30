@@ -1,3 +1,4 @@
+import { compactFooter } from './footer.mjs';
 import { positioningHome } from './positioning.mjs';
 // Public archive pages use only published roles, articles and hypothetical examples.
 import { ownerBody } from './owner-notes.mjs';
@@ -102,14 +103,7 @@ export function header(path) {
     <div class="ha-shortcuts">${siteLink(path,siteLinks[3])}${siteLink(path,siteLinks[4])}</div>
     <details class="mobile-nav"><summary aria-label="Open navigation"><span>Menu</span><i></i></summary><nav class="mobile-panel" aria-label="Primary">${mobile}</nav></details></div></header>`;
 }
-const footerGroup = (name,links)=>`<nav aria-label="${name}"><strong>${name}</strong>${links.map(link=>siteLink('',link)).join('')}</nav>`;
-const footer = `<footer class="ha-foot"><div class="wrap"><div class="ha-sitemap">
-  <div>${logo}<p>Business building, growth and transformation. Based in Doha, with GCC operating experience.</p></div>
-  ${footerGroup('Explore',[siteLinks[2],['/family-business-turnaround','Family Business'],siteLinks[5],siteLinks[6],siteLinks[7],siteLinks[3],['/telco-digital-transformation-digital-commerce','Telco &amp; Commerce'],['/expertise-index','Expertise Index']])}
-  ${footerGroup('Markets',[siteLinks[1],...countries])}
-  ${footerGroup('Further reading',resources)}
-  ${footerGroup('Profile',[siteLinks[8],siteLinks[4],siteLinks[9],['/privacy','Privacy']])}
-  </div><div class="end"><span>© Muhammad Haris Aslam</span><span>Views are my own.</span></div></div></footer>`;
+const footer = compactFooter(site);
 const portrait = '<img src="/assets/haris-aslam.webp" alt="Muhammad Haris Aslam" width="717" height="960" fetchpriority="high">';
 const view = (key,primary=false)=>`<img src="/assets/profile-${key}.webp" alt="" width="1672" height="941" ${primary?'fetchpriority="high"':'loading="lazy"'}>`;
 const label = text=>`<p class="label">${text}</p>`;
