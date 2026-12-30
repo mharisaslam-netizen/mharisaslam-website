@@ -186,3 +186,55 @@ document.querySelectorAll('.gcc-guide [data-calc28]').forEach(el=>{
   update();
  }
 })();
+
+// 30 December decision guides. All inputs remain in the browser.
+(() => {
+ const fmt=(n,d=2)=>Number(n).toLocaleString('en-GB',{minimumFractionDigits:d,maximumFractionDigits:d});
+ const first=(fixed,unit)=>unit>0?Math.max(0,Math.floor(fixed/unit+1e-9)+1):null;
+ const lower=(n,label)=>n===null?'No positive volume threshold at these unit values.':label+' '+fmt(n,0)+'.';
+ function solve(key,x){
+  if(key==='promotion-increment'){
+   let [n,p,c,q,s,f]=x;
+   if(q>p)throw Error('Campaign price cannot exceed regular price for a discount test.');
+   let normal=n*(p-c),campaign=s*(q-c)-f,net=campaign-normal;
+   return 'Normal QAR '+fmt(normal)+'; campaign QAR '+fmt(campaign)+'; incremental QAR '+fmt(net)+'. '+lower(first(normal+f,q-c),'First positive campaign volume:')+' Check cannibalisation and returns.';
+  }
+  if(key==='invoice-mismatch'){
+   let [n,r,v,c,f]=x;if(r>n)throw Error('Corrections cannot exceed reviewed exceptions.');
+   let cost=n*c+f,net=r*v-cost,need=first(cost,v);
+   return 'QAR '+fmt(net)+' net benefit. '+lower(need,'First positive correction count:')+(need!==null&&need>n?' Above the reviewed pool.':'')+' Mandatory controls remain in place.';
+  }
+  if(key==='moq'){
+   let [q,s,c,p,r,h]=x;if(s>q)throw Error('Demand cannot exceed the offered lot in this model.');
+   let big=q*c+h-(q-s)*r,small=s*p,net=small-big;
+   let den=p-r,num=q*(c-r)+h,need=first(num,den);
+   let detail=need!==null&&need<=q?'First positive demand: '+fmt(need,0)+' units.':'No feasible increasing-demand threshold; compare the totals.';
+   if(den<=0)detail='Increasing demand does not improve the large lot relative to exact-demand buying; compare the totals.';
+   return 'Large lot OMR '+fmt(big,3)+'; exact demand OMR '+fmt(small,3)+'; OMR '+fmt(net,3)+' net saving. '+detail+' Upfront large-lot cost OMR '+fmt(q*c,3)+'.';
+  }
+  if(key==='catalogue-qa'){
+   let [n,m,w,a,nr,mr,f,e,k]=x;
+   if(nr>n||e>n)throw Error('Reviewed and erroneous counts cannot exceed total records.');
+   let manual=n*m*w/60,cost=n*a+nr*mr*w/60+f,net=manual-cost-e*k,cap=manual-cost;
+   let detail=cap<=0?'No positive saving before residual error cost.':k===0?'No economic error threshold at zero correction cost; quality gates still apply.':'Maximum residual errors for positive saving: '+fmt(Math.min(n,Math.max(0,Math.ceil(cap/k-1e-9)-1)),0)+'.';
+   return 'Manual AED '+fmt(manual)+'; AI workflow AED '+fmt(cost+e*k)+'; AED '+fmt(net)+' net saving. '+detail+' Critical fields require verification.';
+  }
+  if(key==='refund-recon'){
+   let [h,w,f,n,v]=x;let cost=h*w+f,net=n*v-cost;
+   return 'SAR '+fmt(net)+' net benefit. '+lower(first(cost,v),'First positive avoided-event count:')+' Legitimate refunds and required controls remain unaffected.';
+  }
+  throw Error('Unknown model.');
+ }
+ for(const box of document.querySelectorAll('[data-calc30]')){
+  const inputs=[...box.querySelectorAll('input')],out=box.querySelector('output');
+  function update(){
+   try{
+    const vals=inputs.map(x=>{if(!x.checkValidity()||!Number.isFinite(x.valueAsNumber))throw Error('Enter valid figures within the stated bounds.');return x.valueAsNumber;});
+    out.textContent=solve(box.dataset.calc30,vals);
+   }catch(e){out.textContent=e.message;}
+  }
+  box.addEventListener('input',update);
+  for(const button of box.querySelectorAll('button[data-mode]'))button.addEventListener('click',()=>{let alt=box.dataset.alt.split(',');inputs.forEach((x,i)=>x.value=button.dataset.mode==='stress'?alt[i]:x.defaultValue);update();});
+  update();
+ }
+})();
