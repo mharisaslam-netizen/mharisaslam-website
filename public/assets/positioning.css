@@ -4,3 +4,8 @@
 @media(max-width:360px){.pos-home .hero-in{grid-template-columns:minmax(0,1fr) 82px;gap:13px}.pos-home .photo{width:82px;height:125px}.pos-home h1{font-size:26px}.pos-home .choices{gap:6px 16px}}
 
 .v3-positioning,.v3-current-track,.v3-preview-review{background:#fff}.pos-home .pos-label{letter-spacing:.13em}
+/* The personal leadership identity leads; sectors support the profile. */
+.pos-home h1{font-size:clamp(48px,5.7vw,79px);line-height:1.02;max-width:650px}.pos-home .pos-label{font-size:12px}.pos-home .pos-value{font:550 clamp(19px,1.9vw,26px)/1.35 HAReview,Arial,sans-serif;max-width:610px;color:#d6e9e1;margin:22px 0 0;letter-spacing:-.02em}.pos-home .lede{font-size:18px;line-height:1.55;max-width:535px;margin-top:18px}.pos-home .pos-credentials{margin-top:16px}.pos-intersection{background:#e9f1ed;border-block:1px solid #d4e1da}.pos-intersection .pos-label{font-size:12px}
+@media(max-width:900px){.pos-home h1{font-size:59px}.pos-home .pos-value{font-size:22px}.pos-home .lede{font-size:17px;max-width:410px}}
+@media(max-width:720px){.pos-home .pos-label{grid-row:1;max-width:210px;font-size:10px;line-height:1.5}.pos-home h1{font-size:clamp(35px,9vw,50px);grid-row:2;line-height:1.06}.pos-home h1 br{display:block}.pos-home .pos-value{grid-column:1/-1;font-size:23px;margin:10px 0 0;line-height:1.3;max-width:100%}.pos-home .lede{font-size:17px;margin:0;max-width:none}.pos-home .pos-credentials{margin:0;font-size:12px}.pos-home .photo{grid-row:1/3;height:155px}.pos-home .hero-in{gap:16px}.pos-home .choices{margin-top:4px}}
+@media(max-width:360px){.pos-home h1{font-size:32px}.pos-home .pos-label{font-size:9px}.pos-home .pos-value{font-size:21px}.pos-home .photo{height:135px}}

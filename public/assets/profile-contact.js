@@ -4,7 +4,7 @@
   const email = document.querySelector('.mail-row a').textContent;
   const params = new URLSearchParams(location.search);
   const market = params.get('topic') || params.get('market');
-  if (['oman','qatar','uae','uae-ai','telco','commerce','ai','performance'].includes(market)) select.value = market;
+  if (['oman','qatar','uae','uae-ai','telco','commerce','ai','performance','growth'].includes(market)) select.value = market;
   const update = () => {
     const subject = select.options[select.selectedIndex].textContent;
     draft.href = 'mailto:' + email + '?subject=' + encodeURIComponent(subject);

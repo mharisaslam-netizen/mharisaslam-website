@@ -66,11 +66,11 @@ for (const [market,m] of Object.entries(arabicMarkets)) {
   marketPages.push({ ...refresh, dateModified:'2026-12-22', path:'/ar/markets/'+market, lang:'ar', market, kind:'market', type:'CollectionPage', title:m.title, description:m.description, h1:m.h1 });
 }
 export function withProfile(p) {
-  if (p.path === '/') return { ...refresh, path:'/', type:'ProfilePage', kind:'home', h1:'Telco Digital Transformation & Digital Commerce', title:'Haris Aslam | Telco Transformation & Digital Commerce',
-    description:'Haris Aslam connects telco transformation with hands-on digital commerce, marketplace, P&L and applied AI experience in Qatar, Oman and the GCC.',
-    ogImage:site.origin+'/assets/og-telco-commerce.png', ogImageAlt:'Muhammad Haris Aslam, Telco Digital Transformation & Digital Commerce' };
+  if (p.path === '/') return { ...refresh, path:'/', type:'ProfilePage', kind:'home', h1:'Muhammad Haris Aslam', title:'Haris Aslam | Business Builder & Transformation Leader',
+    description:'Haris Aslam is a business builder and transformation leader with founder, CEO and country operations experience across commerce, retail and enterprise technology.',
+    ogImage:site.origin+'/assets/og-telco-commerce.png', ogImageAlt:'Muhammad Haris Aslam, Business Builder & Transformation Leader' };
   if (p.path === '/contact') return { ...refresh, path:'/contact', type:'ContactPage', kind:'contact', h1:'Contact', title:'Contact | Muhammad Haris Aslam',
-    description:'Contact Muhammad Haris Aslam for professional correspondence on telco transformation, digital commerce, business performance and applied AI.' };
+    description:'Contact Muhammad Haris Aslam for professional correspondence on business building, growth, commercial performance and digital transformation.' };
   return p;
 }
 const graphic=(d,cls='')=>`<svg class="${cls}" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
@@ -96,16 +96,16 @@ const resources = [
 ];
 const siteLink = (path,[url,name]) => `<a href="${url}"${path===url||url!=='/'&&path.startsWith(url+'/')||url==='/use-cases'&&['/ai-commerce','/career-runway'].includes(path)?' aria-current="page"':''}>${name}</a>`;
 export function header(path) {
-  const desktop = [siteLinks[0],['/telco-digital-transformation-digital-commerce','Telco &amp; Commerce'],siteLinks[3],siteLinks[4],siteLinks[5],siteLinks[7],siteLinks[8],siteLinks[9]].map(link=>siteLink(path,link)).join('');
-  const mobile = [siteLinks[0],['/telco-digital-transformation-digital-commerce','Telco &amp; Commerce'],siteLinks[2],['/family-business-turnaround','Family Business'],siteLinks[5],siteLinks[1],siteLinks[3],siteLinks[4],...siteLinks.slice(6,9),...countries,siteLinks[9]].map(link=>siteLink(path,link)).join('');
+  const desktop = [siteLinks[0],siteLinks[3],siteLinks[4],siteLinks[2],siteLinks[5],siteLinks[7],siteLinks[8],siteLinks[9]].map(link=>siteLink(path,link)).join('');
+  const mobile = [siteLinks[0],siteLinks[3],siteLinks[4],siteLinks[2],['/family-business-turnaround','Family Business'],siteLinks[5],siteLinks[1],['/telco-digital-transformation-digital-commerce','Telco &amp; Commerce'],...siteLinks.slice(6,9),...countries,siteLinks[9]].map(link=>siteLink(path,link)).join('');
   return `<header id="ha-head" class="site-header"><div class="ha-inner">${logo}<nav class="desktop-nav" aria-label="Primary">${desktop}</nav>
-    <div class="ha-shortcuts">${siteLink(path,['/telco-digital-transformation-digital-commerce','Telco &amp; Commerce'])}${siteLink(path,siteLinks[4])}</div>
+    <div class="ha-shortcuts">${siteLink(path,siteLinks[3])}${siteLink(path,siteLinks[4])}</div>
     <details class="mobile-nav"><summary aria-label="Open navigation"><span>Menu</span><i></i></summary><nav class="mobile-panel" aria-label="Primary">${mobile}</nav></details></div></header>`;
 }
 const footerGroup = (name,links)=>`<nav aria-label="${name}"><strong>${name}</strong>${links.map(link=>siteLink('',link)).join('')}</nav>`;
 const footer = `<footer class="ha-foot"><div class="wrap"><div class="ha-sitemap">
-  <div>${logo}<p>Telco digital transformation, digital commerce and business performance. Based in Doha, with GCC operating experience.</p></div>
-  ${footerGroup('Explore',[['/telco-digital-transformation-digital-commerce','Telco &amp; Commerce'],siteLinks[2],['/family-business-turnaround','Family Business'],siteLinks[5],siteLinks[6],siteLinks[7],siteLinks[3],['/expertise-index','Expertise Index']])}
+  <div>${logo}<p>Business building, growth and transformation. Based in Doha, with GCC operating experience.</p></div>
+  ${footerGroup('Explore',[siteLinks[2],['/family-business-turnaround','Family Business'],siteLinks[5],siteLinks[6],siteLinks[7],siteLinks[3],['/telco-digital-transformation-digital-commerce','Telco &amp; Commerce'],['/expertise-index','Expertise Index']])}
   ${footerGroup('Markets',[siteLinks[1],...countries])}
   ${footerGroup('Further reading',resources)}
   ${footerGroup('Profile',[siteLinks[8],siteLinks[4],siteLinks[9],['/privacy','Privacy']])}
@@ -141,9 +141,9 @@ function market(key) {
   <div class="wrap next"><a href="/contact?market=${key}">Correspondence about ${m.label} </a><a href="/markets/${other}">Explore ${markets[other].label} </a></div>`;
 }
 function contact() {
-  return `<div class="wrap contact"><div class="contact-bio"><div class="avatar">${portrait}</div>${label('Muhammad Haris Aslam')}<h1>Contact</h1><p>For professional correspondence about telco transformation, digital commerce, business performance or applied AI, email Haris directly or connect through LinkedIn.</p><p class="privacy">Please leave out sensitive information and internal documents.</p></div>
+  return `<div class="wrap contact"><div class="contact-bio"><div class="avatar">${portrait}</div>${label('Muhammad Haris Aslam')}<h1>Contact</h1><p>For professional correspondence about business building, growth, commercial performance or digital transformation, email Haris directly or connect through LinkedIn.</p><p class="privacy">Please leave out sensitive information and internal documents.</p></div>
     <div class="contact-grid"><div class="mail-box"><div class="mail-line">${mail} Email</div><div class="mail-row"><a href="mailto:${site.email}">${site.email}</a><button type="button" id="copy-email" aria-label="Copy email address" title="Copy email address" hidden>${copy}</button></div><span class="copy-state" role="status"></span>
-    <div id="draft-controls" hidden><label for="topic">Email subject</label><select id="topic"><option value="">Professional correspondence</option><option value="telco">Telco transformation and digital commerce</option><option value="commerce">Commerce and marketplaces</option><option value="ai">Applied AI and agentic commerce</option><option value="performance">Business performance and turnaround</option><option value="oman">Oman · Retail and working capital</option><option value="qatar">Qatar · E-commerce and marketplaces</option><option value="uae">UAE · Purchasing and working capital</option><option value="uae-ai">UAE · AI in customer service</option><option value="writing">Comment on an article</option><option value="correction">Correction or source note</option></select>
+    <div id="draft-controls" hidden><label for="topic">Email subject</label><select id="topic"><option value="">Professional correspondence</option><option value="growth">Business building and growth</option><option value="performance">Business performance and turnaround</option><option value="commerce">Commerce and marketplaces</option><option value="ai">Applied AI and enterprise transformation</option><option value="telco">Telco transformation and digital commerce</option><option value="oman">Oman · Retail and working capital</option><option value="qatar">Qatar · E-commerce and marketplaces</option><option value="uae">UAE · Purchasing and working capital</option><option value="uae-ai">UAE · AI in customer service</option><option value="writing">Comment on an article</option><option value="correction">Correction or source note</option></select>
     <a id="draft" class="light-btn" href="mailto:${site.email}">Open email draft </a></div></div>
     <div class="channels">
       <a href="${site.linkedin}">${graphic('<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 11v5m0-9v.4m4 8.6v-5m0 2c0-3 5-3 5 0v3"/>')}<span>LinkedIn</span>Haris Aslam </a>

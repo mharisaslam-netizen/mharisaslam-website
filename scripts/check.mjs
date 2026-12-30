@@ -66,7 +66,7 @@ const positioningRoutes = new Set([
 const forbiddenCaseNames = /\bSAB\b|Bank Dhofar|Floward|\bBDO\b|KalSoft|Al Raid|Vodafone|VOPAY|Salman Corporation|Miraq|\bKSM\b/i;
 const currentEmployerNames = /MARQA|Vodafone|major telecom operator in Qatar|currently consulting on/i;
 const profileRoutes = new Set(["/", "/markets/oman", "/markets/qatar", "/contact"]);
-const fullNavigation = [...navigation.filter(([name]) => name !== "AI & Transformation"), ["Telco & Commerce","/telco-digital-transformation-digital-commerce"], ["Expertise","/gcc-executive-profile"]];
+const fullNavigation = [...navigation.filter(([name]) => name !== "AI & Transformation"), ["Business Performance","/business-performance"], ["Expertise","/gcc-executive-profile"]];
 const isPreview = process.env.VERCEL_ENV === "preview" || process.env.POSITIONING_PREVIEW === "1";
 const redirects = JSON.parse(await readFile(join(root,"../vercel.json"),"utf8")).redirects;
 const priorityMap = await readFile(join(root,"sitemap-priority.xml"),"utf8");
@@ -177,13 +177,13 @@ for (const removedNewsMarker of ["Live market feed", "home-live-news", "data-liv
 for (const socialMarker of [
   'property="og:image" content="https://www.mharisaslam.com/assets/og-telco-commerce.png"',
   'name="twitter:image" content="https://www.mharisaslam.com/assets/og-telco-commerce.png"',
-  "Haris Aslam connects telco transformation with hands-on digital commerce, marketplace, P&amp;L and applied AI experience"
+  "Haris Aslam is a business builder and transformation leader"
 ]) if (!home.includes(socialMarker)) errors.push(`home missing social-sharing marker ${socialMarker}`);
 try {
   const socialImage = await stat(join(root, "assets", "og-telco-commerce.png"));
   if (!socialImage.isFile() || socialImage.size < 10_000) errors.push("home social-sharing image is missing or unexpectedly small");
 } catch { errors.push("home social-sharing image is missing"); }
-for (const marker of ["Telco Digital Transformation", "Muhammad Haris Aslam", "Qatar first.", "Ideas anchored in operating decisions", "The operating record", "Track Record", "GCC Growth", "Use Cases", "Business Performance", "AI &amp; Transformation", "Browse all 79 cases", "Applied AI", 'href="/markets/oman"', 'href="/markets/qatar"', 'href="/contact"', 'src="/assets/haris-aslam.webp"', 'class="light-btn" href="/track-record"', '"@type":"ProfilePage"']) {
+for (const marker of ["Business Builder &amp; Transformation Leader", "<h1>Muhammad<br><span>Haris Aslam</span></h1>", "Qatar first.", "Ideas anchored in operating decisions", "The operating record", "Track Record", "GCC Growth", "Use Cases", "Business Performance", "AI &amp; Transformation", "Browse all 79 cases", "Applied AI", 'href="/markets/oman"', 'href="/markets/qatar"', 'href="/contact"', 'src="/assets/haris-aslam.webp"', 'class="light-btn" href="/track-record"', '"@type":"ProfilePage"']) {
   if (!home.includes(marker)) errors.push(`home missing profile element ${marker}`);
 }
 if (home.includes("Seventeen years") || home.includes("19+ years")) errors.push("home: do not headline unconfirmed tenure");
@@ -200,7 +200,7 @@ for (const href of [
 ]) if (!expertisePage.includes(`href="${href}"`)) errors.push(`/gcc-executive-profile: missing contextual evidence link ${href}`);
 
 const trackIndex = await pageHtml("/track-record");
-for (const sentence of ["The work behind the perspective.", "Founder, CEO and country operations experience, now applied to telco commerce transformation."]) {
+for (const sentence of ["The work behind the perspective.", "Founder, CEO and country leadership across business building, growth, performance and transformation."]) {
   if (!trackIndex.includes(sentence)) errors.push(`/track-record: missing required copy ${sentence}`);
 }
 for (const marker of ["p-track-hero", "p-record-stories", "p-record-story", "p-capital-band"]) {
