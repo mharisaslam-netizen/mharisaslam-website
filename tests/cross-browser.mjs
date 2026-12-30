@@ -380,6 +380,26 @@ async function runInteractions(page, viewport, engineName) {
     }
   }
 
+  // 30 December guide calculation and responsive interaction regression.
+  for (const [slug, base, stress, i, boundaryInput, boundary] of [
+    ["qatar-retail-promotion-incremental-margin","incremental QAR 500.00","-1,250.00",4,"300","incremental QAR 0.00"],
+    ["qatar-supplier-invoice-price-mismatch-review","QAR 55.00","-400.00",1,"24","QAR 20.00"],
+    ["oman-wholesale-minimum-order-quantity-test","OMR 55.000 net saving","-120.000",1,"155","OMR 2.500 net saving"],
+    ["uae-ai-product-catalogue-extraction-review-cost","AED 690.00 net saving","-300.00",7,"24","AED -30.00 net saving"],
+    ["saudi-retail-daily-refund-reconciliation-test","SAR 70.00","-250.00",3,"6","SAR -10.00"]
+  ]) {
+    await page.goto(baseUrl+"/insights/"+slug);
+    const box=page.locator("[data-calc30]"), out=box.locator("output"), inputs=box.locator("input");
+    const check=async (expected,mode)=>{if(!(await out.innerText()).includes(expected)) issues.push(slug+" "+mode+": "+await out.innerText());};
+    await check(base,"default");
+    await box.locator("button[data-mode=stress]").click(); await check(stress,"stress");
+    await box.locator("button[data-mode=reset]").click(); await check(base,"reset");
+    await inputs.nth(i).fill(boundaryInput); await check(boundary,"boundary");
+    await inputs.nth(0).fill(""); await check("Enter valid figures","invalid");
+    await box.locator("button[data-mode=reset]").click(); await check(base,"final reset");
+    if(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth+2)) issues.push(slug+" calculator overflow");
+  }
+
   if (issues.length) failures.push({ engine: engineName, viewport: viewport.name, route: "interaction-regressions", issues });
 }
 
