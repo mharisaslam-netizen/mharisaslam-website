@@ -238,3 +238,41 @@ document.querySelectorAll('.gcc-guide [data-calc28]').forEach(el=>{
   update();
  }
 })();
+
+// 31 December guides. Incremental comparisons; figures remain in the browser.
+(() => {
+ const fmt=(n,d=2)=>Number(n).toLocaleString('en-GB',{minimumFractionDigits:d,maximumFractionDigits:d});
+ const first=(cost,unit)=>unit>0?Math.floor(cost/unit+1e-9)+1:null;
+ const threshold=(n,unit)=>n===null?'No positive threshold at these inputs.':'First positive '+unit+': '+fmt(n,0)+'.';
+ function solve(key,x){
+  if(key==='shelf-space'){
+   const [n,m,l,v,f]=x,cost=l*v+f;
+   return 'QAR '+fmt(n*m-cost)+' net contribution. '+threshold(first(cost,m),'additional units');
+  }
+  if(key==='shortage-expedite'){
+   const [n,m,f,h]=x,cost=f+h;
+   return 'QAR '+fmt(n*m-cost)+' net contribution. '+threshold(first(cost,m),'saved sales');
+  }
+  if(key==='receivable-discount'){
+   const [face,discount,days,rate,admin]=x,cut=face*discount/100,cash=face-cut,perDay=cash*rate/100/365,cost=cut+admin,need=first(cost,perDay);
+   return 'Early cash OMR '+fmt(cash)+'; timing value OMR '+fmt(days*perDay)+'; OMR '+fmt(days*perDay-cost)+' net benefit. '+threshold(need,'days earlier')+(need!==null&&need>365?' Above the model horizon.':'')+' Check actual recoverability and financing.';
+  }
+  if(key==='field-triage'){
+   const [n,avoid,v,c,f]=x;if(avoid>n)throw Error('Avoided visits cannot exceed eligible cases.');
+   const cost=n*c+f,need=first(cost,v);
+   return 'AED '+fmt(avoid*v-cost)+' net benefit. '+threshold(need,'avoided visits')+(need!==null&&need>n?' Above the eligible pool.':'')+' Safety and oversight remain mandatory.';
+  }
+  if(key==='trading-hours'){
+   const [n,shift,m,w,f]=x;if(shift>n)throw Error('Shifted transactions cannot exceed transactions in the added hours.');
+   return 'SAR '+fmt((n-shift)*m-w-f)+' net benefit. '+threshold(first(w+f,m),'incremental baskets');
+  }
+  throw Error('Unknown model.');
+ }
+ for(const box of document.querySelectorAll('[data-calc31]')){
+  const inputs=[...box.querySelectorAll('input')],out=box.querySelector('output');
+  const update=()=>{try{const vals=inputs.map(x=>{if(!x.checkValidity()||!Number.isFinite(x.valueAsNumber))throw Error('Enter valid figures within the stated bounds.');return x.valueAsNumber;});out.textContent=solve(box.dataset.calc31,vals);}catch(e){out.textContent=e.message;}};
+  box.addEventListener('input',update);
+  for(const button of box.querySelectorAll('button[data-mode]'))button.addEventListener('click',()=>{const alt=box.dataset.alt.split(',');inputs.forEach((x,i)=>x.value=button.dataset.mode==='stress'?alt[i]:x.defaultValue);update();});
+  update();
+ }
+})();
