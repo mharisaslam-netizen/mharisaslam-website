@@ -29,7 +29,7 @@ export function positioningHome(count) {
  <div class="pos-wash">${section('Ideas anchored in operating decisions',cards([
  ['Commerce economics','What does a marketplace earn?','Follow retained revenue through payments, service, returns and cost to serve.','/insights/marketplace-economics-gmv-revenue-contribution-gcc','Read insight'],
  ['Applied AI','Where should an agent hand back control?','Define what software may do and when a person needs to approve the next step.','/insights/ai-agents-payment-exceptions-human-authority','Read insight'],
- ['Business performance','When sales grow faster than cash','Read stock, supplier commitments and operating cash alongside the income statement.','/insights/margin-to-cash-retail-turnaround','Read insight']
+ ['Business performance','Why did retail COGS increase?','Separate unit costs from product mix with a QAR example and calculator.','/insights/retail-cogs-cost-vs-product-mix-qatar','Use the COGS calculator']
  ])+`<div class="pos-more">${action('/insights','All insights')}${action('/use-cases',`Browse all ${count} cases`)}</div>`,'writing')}</div>
  ${section('Continue the conversation',`<div class="pos-split"><p class="pos-large">Professional correspondence on business building, growth, performance and transformation.</p><div class="pos-market-links">${action('/contact','Contact Haris')}${action('/about','About Muhammad Haris Aslam')}</div></div>`)}`;
 }

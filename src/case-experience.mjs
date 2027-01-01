@@ -118,11 +118,12 @@ export function renderCaseExperience(page, supportingHtml, contact = "/contact")
   const steps = content.steps.map(([period, title, description]) => `<li><p class="ce-period">${escape(period.replaceAll("–", " to "))}</p><h3>${escape(title)}</h3><p>${escape(description)}</p></li>`).join("");
   return `<div class="case-experience ce-${content.name}">
     <section class="ce-hero" aria-labelledby="case-heading"><div class="ce-container ce-hero-grid">
-      <div class="ce-intro"><p class="ce-kicker">${escape(content.label)}</p><h1 id="case-heading">${escape(content.headline)}</h1><p class="ce-lede">${escape(content.lede)}</p>
+      <div class="ce-intro"><p class="ce-kicker">${escape(content.label)}</p><h1 id="case-heading">${escape(page.h1 || content.headline)}</h1><p class="ce-lede">${escape(page.intro || content.lede)}</p>
       <div class="ce-actions"><a class="ce-button ce-button-primary" href="#case-plan">${escape(content.primary)} <span aria-hidden="true">↓</span></a><a class="ce-button ce-button-secondary" href="#case-contact">${escape(content.callAction)}</a></div></div>
       ${scenarioPanel(content)}
     </div></section>
     <nav class="ce-nav" aria-label="Page sections"><div class="ce-container"><a href="#case-model">Worked example</a><a href="#case-plan">90-day plan</a><a href="#case-details">Full method</a><a href="#case-contact">Correspondence</a></div></nav>
+    ${page.recoverySummary || ""}
     ${decisionNote(content)}
     <section class="ce-plan" id="case-plan" aria-labelledby="case-plan-heading"><div class="ce-container"><h2 id="case-plan-heading">${escape(content.methodHeading)}</h2><ol class="ce-steps">${steps}</ol></div></section>
     <section class="ce-reference" id="case-details" aria-label="Detailed method"><div class="ce-container"><details class="ce-disclosure"><summary><span><strong>${escape(content.libraryTitle)}</strong><small>${escape(content.libraryCopy)}</small></span><span class="ce-disclosure-icon" aria-hidden="true">+</span></summary><div class="ce-detail-body">${supportingHtml}</div></details></div></section>
