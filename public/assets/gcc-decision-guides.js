@@ -186,3 +186,135 @@ document.querySelectorAll('.gcc-guide [data-calc28]').forEach(el=>{
   update();
  }
 })();
+
+// 30 December decision guides. All inputs remain in the browser.
+(() => {
+ const fmt=(n,d=2)=>Number(n).toLocaleString('en-GB',{minimumFractionDigits:d,maximumFractionDigits:d});
+ const first=(fixed,unit)=>unit>0?Math.max(0,Math.floor(fixed/unit+1e-9)+1):null;
+ const lower=(n,label)=>n===null?'No positive volume threshold at these unit values.':label+' '+fmt(n,0)+'.';
+ function solve(key,x){
+  if(key==='promotion-increment'){
+   let [n,p,c,q,s,f]=x;
+   if(q>p)throw Error('Campaign price cannot exceed regular price for a discount test.');
+   let normal=n*(p-c),campaign=s*(q-c)-f,net=campaign-normal;
+   return 'Normal QAR '+fmt(normal)+'; campaign QAR '+fmt(campaign)+'; incremental QAR '+fmt(net)+'. '+lower(first(normal+f,q-c),'First positive campaign volume:')+' Check cannibalisation and returns.';
+  }
+  if(key==='invoice-mismatch'){
+   let [n,r,v,c,f]=x;if(r>n)throw Error('Corrections cannot exceed reviewed exceptions.');
+   let cost=n*c+f,net=r*v-cost,need=first(cost,v);
+   return 'QAR '+fmt(net)+' net benefit. '+lower(need,'First positive correction count:')+(need!==null&&need>n?' Above the reviewed pool.':'')+' Mandatory controls remain in place.';
+  }
+  if(key==='moq'){
+   let [q,s,c,p,r,h]=x;if(s>q)throw Error('Demand cannot exceed the offered lot in this model.');
+   let big=q*c+h-(q-s)*r,small=s*p,net=small-big;
+   let den=p-r,num=q*(c-r)+h,need=first(num,den);
+   let detail=need!==null&&need<=q?'First positive demand: '+fmt(need,0)+' units.':'No feasible increasing-demand threshold; compare the totals.';
+   if(den<=0)detail='Increasing demand does not improve the large lot relative to exact-demand buying; compare the totals.';
+   return 'Large lot OMR '+fmt(big,3)+'; exact demand OMR '+fmt(small,3)+'; OMR '+fmt(net,3)+' net saving. '+detail+' Upfront large-lot cost OMR '+fmt(q*c,3)+'.';
+  }
+  if(key==='catalogue-qa'){
+   let [n,m,w,a,nr,mr,f,e,k]=x;
+   if(nr>n||e>n)throw Error('Reviewed and erroneous counts cannot exceed total records.');
+   let manual=n*m*w/60,cost=n*a+nr*mr*w/60+f,net=manual-cost-e*k,cap=manual-cost;
+   let detail=cap<=0?'No positive saving before residual error cost.':k===0?'No economic error threshold at zero correction cost; quality gates still apply.':'Maximum residual errors for positive saving: '+fmt(Math.min(n,Math.max(0,Math.ceil(cap/k-1e-9)-1)),0)+'.';
+   return 'Manual AED '+fmt(manual)+'; AI workflow AED '+fmt(cost+e*k)+'; AED '+fmt(net)+' net saving. '+detail+' Critical fields require verification.';
+  }
+  if(key==='refund-recon'){
+   let [h,w,f,n,v]=x;let cost=h*w+f,net=n*v-cost;
+   return 'SAR '+fmt(net)+' net benefit. '+lower(first(cost,v),'First positive avoided-event count:')+' Legitimate refunds and required controls remain unaffected.';
+  }
+  throw Error('Unknown model.');
+ }
+ for(const box of document.querySelectorAll('[data-calc30]')){
+  const inputs=[...box.querySelectorAll('input')],out=box.querySelector('output');
+  function update(){
+   try{
+    const vals=inputs.map(x=>{if(!x.checkValidity()||!Number.isFinite(x.valueAsNumber))throw Error('Enter valid figures within the stated bounds.');return x.valueAsNumber;});
+    out.textContent=solve(box.dataset.calc30,vals);
+   }catch(e){out.textContent=e.message;}
+  }
+  box.addEventListener('input',update);
+  for(const button of box.querySelectorAll('button[data-mode]'))button.addEventListener('click',()=>{let alt=box.dataset.alt.split(',');inputs.forEach((x,i)=>x.value=button.dataset.mode==='stress'?alt[i]:x.defaultValue);update();});
+  update();
+ }
+})();
+
+// 31 December guides. Incremental comparisons; figures remain in the browser.
+(() => {
+ const fmt=(n,d=2)=>Number(n).toLocaleString('en-GB',{minimumFractionDigits:d,maximumFractionDigits:d});
+ const first=(cost,unit)=>unit>0?Math.floor(cost/unit+1e-9)+1:null;
+ const threshold=(n,unit)=>n===null?'No positive threshold at these inputs.':'First positive '+unit+': '+fmt(n,0)+'.';
+ function solve(key,x){
+  if(key==='shelf-space'){
+   const [n,m,l,v,f]=x,cost=l*v+f;
+   return 'QAR '+fmt(n*m-cost)+' net contribution. '+threshold(first(cost,m),'additional units');
+  }
+  if(key==='shortage-expedite'){
+   const [n,m,f,h]=x,cost=f+h;
+   return 'QAR '+fmt(n*m-cost)+' net contribution. '+threshold(first(cost,m),'saved sales');
+  }
+  if(key==='receivable-discount'){
+   const [face,discount,days,rate,admin]=x,cut=face*discount/100,cash=face-cut,perDay=cash*rate/100/365,cost=cut+admin,need=first(cost,perDay);
+   return 'Early cash OMR '+fmt(cash)+'; timing value OMR '+fmt(days*perDay)+'; OMR '+fmt(days*perDay-cost)+' net benefit. '+threshold(need,'days earlier')+(need!==null&&need>365?' Above the model horizon.':'')+' Check actual recoverability and financing.';
+  }
+  if(key==='field-triage'){
+   const [n,avoid,v,c,f]=x;if(avoid>n)throw Error('Avoided visits cannot exceed eligible cases.');
+   const cost=n*c+f,need=first(cost,v);
+   return 'AED '+fmt(avoid*v-cost)+' net benefit. '+threshold(need,'avoided visits')+(need!==null&&need>n?' Above the eligible pool.':'')+' Safety and oversight remain mandatory.';
+  }
+  if(key==='trading-hours'){
+   const [n,shift,m,w,f]=x;if(shift>n)throw Error('Shifted transactions cannot exceed transactions in the added hours.');
+   return 'SAR '+fmt((n-shift)*m-w-f)+' net benefit. '+threshold(first(w+f,m),'incremental baskets');
+  }
+  throw Error('Unknown model.');
+ }
+ for(const box of document.querySelectorAll('[data-calc31]')){
+  const inputs=[...box.querySelectorAll('input')],out=box.querySelector('output');
+  const update=()=>{try{const vals=inputs.map(x=>{if(!x.checkValidity()||!Number.isFinite(x.valueAsNumber))throw Error('Enter valid figures within the stated bounds.');return x.valueAsNumber;});out.textContent=solve(box.dataset.calc31,vals);}catch(e){out.textContent=e.message;}};
+  box.addEventListener('input',update);
+  for(const button of box.querySelectorAll('button[data-mode]'))button.addEventListener('click',()=>{const alt=box.dataset.alt.split(',');inputs.forEach((x,i)=>x.value=button.dataset.mode==='stress'?alt[i]:x.defaultValue);update();});
+  update();
+ }
+})();
+
+// 1 January decision guides. Illustrative operating comparisons; no data is transmitted.
+(() => {
+ const fmt=(n,d=2)=>Number(n).toLocaleString('en-GB',{minimumFractionDigits:d,maximumFractionDigits:d});
+ const first=(cost,unit)=>unit>0?Math.floor(cost/unit+1e-9)+1:null;
+ const positive=(n,label)=>n===null?'No positive threshold at these inputs.':'First positive '+label+': '+fmt(n,0)+'.';
+ const maximum=(available,unit,limit,label)=>available<=0?'No positive saving before '+label+'.':unit===0?'No economic '+label+' threshold at zero marginal cost; quality gates remain mandatory.':'Maximum '+label+' for positive saving: '+fmt(Math.min(limit,Math.max(0,Math.ceil(available/unit-1e-9)-1)),0)+'.';
+ function solve(key,x){
+  if(key==='pick-batch'){
+   const [n,m,w,f,e,c]=x;
+   if(e>n)throw Error('Wrong-order incidents cannot exceed completed orders.');
+   const capacity=n*m*w/60,available=capacity-f;
+   return 'QAR '+fmt(available-e*c)+' net value. '+maximum(available,c,n,'additional incidents')+' Realise capacity value and check accuracy.';
+  }
+  if(key==='supplier-return'){
+   const [n,c,r,f,p,l]=x,ret=n*c-r-f,clear=n*p-l,eq=(clear+r+f)/n,next=Math.max(0,(Math.floor(eq*100+1e-8)+1)/100);
+   return 'Return QAR '+fmt(ret)+'; clearance QAR '+fmt(clear)+'; QAR '+fmt(ret-clear)+' return advantage. First higher usable credit: QAR '+fmt(next)+'/unit. Check credit timing.';
+  }
+  if(key==='dispatch-shift'){
+   const [h,w,f,n,m]=x,cost=h*w+f;
+   return 'OMR '+fmt(n*m-cost,3)+' net benefit. '+positive(first(cost,m),'saved orders')+' Confirm transport and safe staffing.';
+  }
+  if(key==='model-routing'){
+   const [n,p,l,e,o,f,r,c]=x;
+   if(e>n||r>n)throw Error('Escalations and additional corrections cannot exceed eligible requests.');
+   const base=n*p,minimum=n*l+n*o+f+r*c,cost=minimum+e*p;
+   return 'All-strong AED '+fmt(base)+'; routed AED '+fmt(cost)+'; AED '+fmt(base-cost)+' saving. '+maximum(base-minimum,p,n,'escalations')+' Risk and quality gates remain mandatory.';
+  }
+  if(key==='pos-resilience'){
+   const [n,m,f,r]=x,cost=f+r;
+   return 'SAR '+fmt(n*m-cost)+' net benefit. '+positive(first(cost,m),'prevented abandoned baskets')+' Required controls remain mandatory.';
+  }
+  throw Error('Unknown model.');
+ }
+ for(const box of document.querySelectorAll('[data-calc01]')){
+  const inputs=[...box.querySelectorAll('input')],out=box.querySelector('output');
+  const update=()=>{try{const vals=inputs.map(x=>{if(!x.checkValidity()||!Number.isFinite(x.valueAsNumber))throw Error('Enter valid figures within the stated bounds.');return x.valueAsNumber;});out.textContent=solve(box.dataset.calc01,vals);}catch(e){out.textContent=e.message;}};
+  box.addEventListener('input',update);
+  for(const button of box.querySelectorAll('button[data-mode]'))button.addEventListener('click',()=>{const alt=box.dataset.alt.split(',');inputs.forEach((x,i)=>x.value=button.dataset.mode==='stress'?alt[i]:x.defaultValue);update();});
+  update();
+ }
+})();
