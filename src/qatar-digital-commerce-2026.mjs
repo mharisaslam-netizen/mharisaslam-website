@@ -1,12 +1,13 @@
 export const qatarCommerceInsight = {
   "slug": "qatar-ecommerce-licence-2026-merchant-economics",
-  "title": "Qatar’s QAR 500 E-Commerce Licence: What Digital Merchants Must Build Next",
-  "seoTitle": "Qatar E-Commerce Licence 2026: Merchant Economics",
-  "metaDescription": "What Qatar’s QAR 500 e-commerce licence, digital-payment changes and GCC card integration mean for merchants, fulfilment, profit and cash.",
-  "lead": "Qatar has made a defined set of online commercial activities easier to license, while its wider payment environment continues to evolve. For merchants, the strategic question is not how cheaply a website can be licensed. It is whether the complete order journey can earn a contribution, deliver reliably and release cash.",
+  "title": "Qatar e-commerce licence costs and the orders needed to break even on the fee",
+  "seoTitle": "Qatar E-Commerce Licence Cost | QAR 500 Fee Calculator",
+  "metaDescription": "Check Qatar’s annual e-commerce licence fee and eligibility. Calculate how many orders cover QAR 500 after delivery, payment fees and returns.",
+  "lead": "Qatar’s annual e-commerce licence fee is QAR 500 for eligible activities. At QAR 7 contribution per completed order, 72 orders cover that fee. What happens if you offer free delivery?",
   "category": "Qatar digital economy & commerce",
   "readMinutes": 13,
   "datePublished": "2026-10-17",
+  "dateModified": "2027-01-01",
   "visual": [
     "Approved activity and registration",
     "Trustworthy offer and checkout",

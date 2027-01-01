@@ -4,6 +4,7 @@ import { v3Ai, v3Home, v3Saudi, v3UseLibrary } from "./v3-pilot.mjs";
 import { pilotTrack } from "./pilot.mjs";
 import { aiOperatingCases, expandedLibraryCases, expansionPages, v4AiFamily, v4Insights } from "./v4-expansion.mjs";
 import { deepInsights } from "./deep-insights.mjs";
+import { merchantTool } from './merchant-tools.mjs';
 import { qatarCommerceInsight } from "./qatar-digital-commerce-2026.mjs";
 import { agenticCommerceArticle } from "../lib/linkedin-articles.js";
 import { authorityArticles } from "../lib/authority-articles.js";
@@ -1093,7 +1094,7 @@ const articlePage = item => {
     faq: item.faq,
     ogImage: item.heroImage || (Array.isArray(item.visual) && typeof item.visual[0] === "string" && item.visual[0].startsWith("/assets/") ? item.visual[0] : ""),
     ogImageAlt: item.heroAlt || item.title,
-    body: `${item.heroImage ? `<figure class="article-photo article-hero-photo"><img src="${esc(item.heroImage)}" alt="${esc(item.heroAlt || item.title)}" width="800" height="450"><figcaption>${esc(item.heroCaption || "")}</figcaption></figure>` : ""}<div class="article-visual-stage">${articleVisual(item)}</div><div class="article-layout${isDeep ? " deep-article-layout" : ""}"><article class="article-copy${isDeep ? " deep-article-copy" : ""}">${articleCopy}</article><aside class="article-lens"><span>Operating question</span><p>${esc(item.operatingLens || "What changes in the economics, decision rights and evidence before this model can scale?")}</p></aside></div>${section("Related work", `<div class="continue-grid">${card("/use-cases", "Use cases", "See the models in practice", "Explore business problems, solutions, operating models and economics.")}${card("/gcc-growth-transformation", "GCC growth", "Growth & Transformation", "Explore the operating perspective across GCC growth, turnaround and transformation.")}</div>`)}`
+    body: `${item.heroImage ? `<figure class="article-photo article-hero-photo"><img src="${esc(item.heroImage)}" alt="${esc(item.heroAlt || item.title)}" width="800" height="450"><figcaption>${esc(item.heroCaption || "")}</figcaption></figure>` : ""}<div class="article-visual-stage">${articleVisual(item)}</div><div class="article-layout${isDeep ? " deep-article-layout" : ""}"><article class="article-copy${isDeep ? " deep-article-copy" : ""}">${item === qatarCommerceInsight ? merchantTool('qatar') : ''}${articleCopy}</article><aside class="article-lens"><span>Operating question</span><p>${esc(item.operatingLens || "What changes in the economics, decision rights and evidence before this model can scale?")}</p></aside></div>${section("Related work", `<div class="continue-grid">${card("/use-cases", "Use cases", "See the models in practice", "Explore business problems, solutions, operating models and economics.")}${card("/gcc-growth-transformation", "GCC growth", "Growth & Transformation", "Explore the operating perspective across GCC growth, turnaround and transformation.")}</div>`)}`
   };
 };
 

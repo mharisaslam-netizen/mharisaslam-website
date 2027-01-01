@@ -1,3 +1,4 @@
+import { merchantTool } from './merchant-tools.mjs';
 const scenarios = {
   oman: {
     title: ['How much cash will a markdown release?', 'كم سيولة يوفر خفض السعر؟'],
@@ -76,9 +77,9 @@ export function marketMath(key, ar = false) {
 export const arabicMarkets = {
   oman: {
     name: 'عُمان', city: 'مسقط',
-    title: 'تصريف المخزون الراكد في عُمان | حاسبة السيولة والربح',
-    description: 'كيف يؤثر خفض السعر على سيولة متاجر التجزئة في عُمان؟ قارن المتحصلات ومجمل الربح واحسب عدد القطع التي يجب بيعها قبل اتخاذ قرار التخفيض.',
-    h1: 'متى يستحق المخزون الراكد تخفيض السعر؟',
+    title: 'حاسبة معدل دوران المخزون وتصريف البضاعة الراكدة في عُمان',
+    description: 'احسب معدل دوران المخزون وأيام التغطية وقيمة المخزون الزائد بالريال العُماني. قارن أثر خفض السعر ونقل البضاعة بين الفروع على السيولة والربح.',
+    h1: 'كيف تحسب معدل دوران المخزون ومتى تخفّض السعر؟',
     intro: 'قد تبقى سلعة على الرف في مسقط بينما يطلبها العملاء في صحار. قبل تخفيض سعرها في جميع الفروع، أقارن حصيلة البيع بتكلفة نقلها إلى الفرع الذي يحتاج إليها.',
     question: 'كيف تزيد السيولة وينخفض الربح؟',
     answer: 'لنفترض أن المتجر اشترى 50 قطعة بتكلفة 8 ريالات عُمانية للقطعة. إذا باع 20 قطعة بسعر 14 ريالًا، يحصل على 280 ريالًا ويحقق مجمل ربح قدره 120 ريالًا. وإذا باع 40 قطعة بسعر 10 ريالات، يحصل على 400 ريال وينخفض مجمل الربح إلى 80 ريالًا.',
@@ -91,9 +92,9 @@ export const arabicMarkets = {
   },
   qatar: {
     name: 'قطر', city: 'الدوحة',
-    title: 'حاسبة الحد الأدنى للتوصيل المجاني في قطر | Haris Aslam',
-    description: 'احسب قيمة الطلب التي تغطي تكلفة التوصيل المجاني في قطر وتحقق هامش المساهمة المستهدف بعد خصم تكلفة البضاعة ورسوم الدفع والتغليف.',
-    h1: 'كم يجب أن تبلغ قيمة الطلب لتغطية التوصيل المجاني في قطر؟',
+    title: 'ترخيص متجر إلكتروني في قطر وحساب تكلفة التوصيل',
+    description: 'كم طلبًا يغطي رسوم رخصة التجارة الإلكترونية في قطر؟ احسب مساهمة الطلب والحد الأدنى للتوصيل المجاني بعد خصم التكاليف بالريال القطري.',
+    h1: 'كم يكلّف ترخيص المتجر والتوصيل في قطر؟',
     intro: 'قد يحقق متجر في الدوحة ربحًا من بيع المنتج ثم يخسر عند توصيله. أبدأ بحساب المبلغ المتبقي من كل طلب بعد دفع تكاليف البضاعة والتغليف والدفع والتوصيل.',
     question: 'متى يتحول طلب بقيمة 120 ريالًا إلى خسارة؟',
     answer: 'لنفترض أن تكلفة البضاعة 90 ريالًا قطريًا، ورسوم الدفع والتغليف 8 ريالات، وتكلفة التوصيل 25 ريالًا. إذا دفع العميل 10 ريالات للتوصيل، يتبقى للمتجر 7 ريالات من الطلب قبل التكاليف الثابتة. وإذا أعفاه المتجر من الرسوم، يخسر 3 ريالات.',
@@ -109,6 +110,7 @@ export function arabicBody(key) {
   const c = arabicMarkets[key], other = key === 'oman' ? 'qatar' : 'oman';
   return `<section class="scene"><img src="/assets/profile-${key}.webp" alt="" width="1672" height="941" fetchpriority="high"><div class="wrap"><a class="mc-lang" lang="en" href="/markets/${key}">English</a><p class="label">${c.city} · ${c.name}</p><h1>${c.h1}</h1><p>${c.intro}</p></div></section>
   <section class="wrap group split" id="worked-example"><div><p class="label">مثال توضيحي</p><h2>${c.question}</h2></div><div><p>${c.answer}</p><p class="mc-note">${c.decision}</p></div></section>
+  ${merchantTool(key,true)}
   ${marketMath(key,true)}
   <section class="wrap group split"><h2>أسئلة عملية</h2><div>${c.faq.map(([q,a])=>`<details class="mc-faq"><summary>${q}</summary><p>${a}</p></details>`).join('')}</div></section>
   <section class="wash"><div class="wrap group split"><h2>قراءات بالإنجليزية</h2><div>${c.links.map(([u,l])=>`<a class="mc-read" href="${u}" hreflang="en">${l} ←</a>`).join('')}</div></div></section>
