@@ -1,3 +1,5 @@
+import { compactFooter } from './footer.mjs';
+import { positioningHome } from './positioning.mjs';
 // Public archive pages use only published roles, articles and hypothetical examples.
 import { ownerBody } from './owner-notes.mjs';
 import { marketMath, arabicBody, arabicMarkets } from './market-math.mjs';
@@ -65,11 +67,11 @@ for (const [market,m] of Object.entries(arabicMarkets)) {
   marketPages.push({ ...refresh, dateModified:'2026-12-22', path:'/ar/markets/'+market, lang:'ar', market, kind:'market', type:'CollectionPage', title:m.title, description:m.description, h1:m.h1 });
 }
 export function withProfile(p) {
-  if (p.path === '/') return { ...refresh, path:'/', type:'ProfilePage', kind:'home', h1:'Haris Aslam', title:'Haris Aslam | Retail and Digital Commerce in Oman and Qatar',
-    description:'Muhammad Haris Aslam on retail turnaround, e-commerce and marketplaces in Oman and Qatar. Career history, worked examples and writing from Doha.',
-    ogImage:site.origin+'/assets/og-card-v2.png', ogImageAlt:'Muhammad Haris Aslam, retail and digital commerce in the Gulf' };
+  if (p.path === '/') return { ...refresh, path:'/', type:'ProfilePage', kind:'home', h1:'Muhammad Haris Aslam', title:'Haris Aslam | Business Builder & Transformation Leader',
+    description:'Haris Aslam is a business builder and transformation leader with founder, CEO and country operations experience across commerce, retail and enterprise technology.',
+    ogImage:site.origin+'/assets/og-telco-commerce.png', ogImageAlt:'Muhammad Haris Aslam, Business Builder & Transformation Leader' };
   if (p.path === '/contact') return { ...refresh, path:'/contact', type:'ContactPage', kind:'contact', h1:'Contact', title:'Contact | Muhammad Haris Aslam',
-    description:'Personal correspondence with Muhammad Haris Aslam about published articles and examples from Oman, Qatar and the UAE.' };
+    description:'Contact Muhammad Haris Aslam for professional correspondence on business building, growth, commercial performance and digital transformation.' };
   return p;
 }
 const graphic=(d,cls='')=>`<svg class="${cls}" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
@@ -95,81 +97,20 @@ const resources = [
 ];
 const siteLink = (path,[url,name]) => `<a href="${url}"${path===url||url!=='/'&&path.startsWith(url+'/')||url==='/use-cases'&&['/ai-commerce','/career-runway'].includes(path)?' aria-current="page"':''}>${name}</a>`;
 export function header(path) {
-  const desktop = siteLinks.map(link=>siteLink(path,link)).join('');
-  const mobile = [siteLinks[0],siteLinks[2],['/family-business-turnaround','Family Business'],siteLinks[5],siteLinks[1],siteLinks[3],siteLinks[4],...siteLinks.slice(6,9),...countries,siteLinks[9]].map(link=>siteLink(path,link)).join('');
+  const desktop = [siteLinks[0],siteLinks[3],siteLinks[4],siteLinks[2],siteLinks[5],siteLinks[7],siteLinks[8],siteLinks[9]].map(link=>siteLink(path,link)).join('');
+  const mobile = [siteLinks[0],siteLinks[3],siteLinks[4],siteLinks[2],['/family-business-turnaround','Family Business'],siteLinks[5],siteLinks[1],['/telco-digital-transformation-digital-commerce','Telco &amp; Commerce'],...siteLinks.slice(6,9),...countries,siteLinks[9]].map(link=>siteLink(path,link)).join('');
   return `<header id="ha-head" class="site-header"><div class="ha-inner">${logo}<nav class="desktop-nav" aria-label="Primary">${desktop}</nav>
-    <div class="ha-shortcuts">${siteLink(path,siteLinks[2])}${siteLink(path,siteLinks[5])}</div>
+    <div class="ha-shortcuts">${siteLink(path,siteLinks[3])}${siteLink(path,siteLinks[4])}</div>
     <details class="mobile-nav"><summary aria-label="Open navigation"><span>Menu</span><i></i></summary><nav class="mobile-panel" aria-label="Primary">${mobile}</nav></details></div></header>`;
 }
-const footerGroup = (name,links)=>`<nav aria-label="${name}"><strong>${name}</strong>${links.map(link=>siteLink('',link)).join('')}</nav>`;
-const footer = `<footer class="ha-foot"><div class="wrap"><div class="ha-sitemap">
-  <div>${logo}<p>Personal writing on retail and digital commerce in the Gulf.</p></div>
-  ${footerGroup('Explore',[siteLinks[2],['/family-business-turnaround','Family Business'],siteLinks[5],siteLinks[6],siteLinks[7],siteLinks[3],['/expertise-index','Expertise Index']])}
-  ${footerGroup('Markets',[siteLinks[1],...countries])}
-  ${footerGroup('Further reading',resources)}
-  ${footerGroup('Profile',[siteLinks[8],siteLinks[4],siteLinks[9],['/privacy','Privacy']])}
-  </div><div class="end"><span>© Muhammad Haris Aslam</span><span>Views are my own.</span></div></div></footer>`;
+const footer = compactFooter(site);
 const portrait = '<img src="/assets/haris-aslam.webp" alt="Muhammad Haris Aslam" width="717" height="960" fetchpriority="high">';
 const view = (key,primary=false)=>`<img src="/assets/profile-${key}.webp" alt="" width="1672" height="941" ${primary?'fetchpriority="high"':'loading="lazy"'}>`;
 const label = text=>`<p class="label">${text}</p>`;
 const item = ([href,category,title,note])=>`<a class="item" href="${href}"><span class="category">${category}</span><span><strong>${title}</strong><small>${note}</small></span></a>`;
 const questions = list=>list.map(([q,a,href])=>`<details class="answer"><summary>${q}${plus}</summary><p>${a}</p>${href?`<a href="${href}">Read the analysis </a>`:''}</details>`).join('');
-function home() {
-  const count = expandedLibraryCases.length;
-  const topics = [
-    ['margin','Profitability','Sales are up. Why is margin falling?'],
-    ['cash','Cash flow','Where is cash getting tied up?'],
-    ['growth','Growth','Which stores or channels deserve investment?'],
-    ['execution','Execution','Who makes the decision and follows it through?']
-  ];
-  const highlights = [
-    ['news-commerce-retail','retail-group-transformation','Retail turnaround','What happens to cash when a retailer marks down slow stock?'],
-    ['news-payments-fintech','leading-saudi-bank-commerce-ecosystem','Banking and payments','How can a bank connect a purchase to a relevant offer?'],
-    ['news-ai-agentic','ai-marketplace-trust-quality-layer','Marketplace trust','How can a marketplace detect a high-risk listing before it goes live?']
-  ];
+function home() { return positioningHome(expandedLibraryCases.length); }
 
-  return `<section class="hero"><div class="wrap hero-in"><div class="photo">${portrait}</div>
-  <div class="intro">${label('Executive profile')}<h1>Haris Aslam</h1>
-    <p class="lede">I founded online retailer Roumaan and later led a retail group in Oman. From Doha, I write about business performance, digital commerce and growth across the Gulf.</p>
-    <div class="choices"><a class="light-btn" href="/business-performance">Business Performance</a><a class="text-btn" href="/use-cases">View ${count} use cases</a></div>
-  </div></div></section>
-  <nav class="ha-guides" aria-label="Featured reading"><div class="wrap">
-  <a href="/family-business-turnaround">${graphic('<path d="m3 6 9-3 9 3-9 4-9-4Zm0 0v12l9 3 9-3V6m-9 4v11M7 8l9-4"/>')}<span>Family business</span></a>
-  <a href="/family-business-turnaround#assessment">${graphic('<rect x="5" y="4" width="14" height="17" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1" fill="#eff6f4"/><path d="m8.5 13 2.5 2.5 5-5"/>')}<span>Health assessment</span></a>
-  <a href="/markets/uae">${graphic('<path d="M3 20h18M5 20V9l4-1v12m0 0V5l5-2v17m0 0V10l5 2v8"/>')}<span>UAE retail</span></a></div></nav>
-  <section class="wrap ha-feature" id="performance">
-    <div class="ha-media"><img src="/assets/business-performance-hero.webp" width="1200" height="800" alt="Illustration connecting a retail store, stockroom and fulfilment centre"></div>
-    <div class="ha-copy"><h2><a href="/business-performance">Business Performance</a></h2>
-      <p>When sales grow faster than profit, I start with four questions.</p>
-      <div class="ha-topics">${topics.map(([id,name,q])=>`<a href="/business-performance#tab-${id}"><span>${name}</span><strong>${q}</strong></a>`).join('')}</div>
-    </div>
-  </section>
-  <section class="wash" id="cases"><div class="wrap ha-block">
-    <div class="ha-line"><div><h2><a href="/use-cases">Use Cases</a></h2><p>A library of operating experience, worked examples and product concepts.</p></div><a class="ha-all" href="/use-cases#browse">Browse all ${count} cases</a></div>
-    <div class="ha-highlights">${highlights.map(([asset,url,name,q])=>`<a href="/use-cases/${url}"><img width="1280" height="800" src="/assets/${asset}.webp" alt="" loading="lazy"><span>${name}</span><h3>${q}</h3></a>`).join('')}</div>
-    <div class="ha-extras"><strong>More cases</strong><a href="/use-cases/warehouse-working-capital-3pl">Warehouse capacity</a><a href="/use-cases/rent-as-a-utility-qatar">Rent payments in Qatar</a><a href="/use-cases/saudi-market-entry-distribution">Saudi distribution</a></div>
-  </div></section>
-  <section class="wrap ha-block" id="markets"><div class="ha-line"><div><h2><a href="/gcc-growth-transformation">GCC Growth</a></h2><p>Market perspectives on expansion, local operations and the cost of serving customers.</p></div><a class="ha-all" href="/gcc-growth-transformation">Explore GCC Growth</a></div><div class="cities ha-country-three">
-    ${Object.entries({...markets,uae:{label:'UAE',subject:'Retail growth and purchasing'}}).map(([key,m])=>`<a class="city" href="/markets/${key}">${view(key)}<div><h3>${m.label}</h3><p>${m.subject}</p></div></a>`).join('')}</div>
-    <div class="ha-extras"><strong>Across the Gulf</strong><a href="/markets/saudi-arabia">Saudi Arabia</a><a href="/family-business-turnaround">Family businesses across the GCC</a><a href="/insights/saudi-market-entry-retail-commerce-economics">Retail market entry in Saudi Arabia</a></div>
-  </section>
-  <section class="ha-ai"><div class="wrap ha-block split"><div>${label('Applied AI')}<h2><a href="/ai-transformation">AI &amp; Transformation</a></h2><p>Which tasks can a system handle, and when should a person decide?</p><a class="light-btn" href="/ai-transformation">Explore AI applications</a></div>
-    <div>${[
-      ['/ai-commerce','Commerce','AI Commerce Command Center','Sales, stock and fulfilment in one operating view'],
-      ['/career-runway','Careers','Career Runway AI','How long can a career change be funded?'],
-      ['/use-cases/aeofind','Discovery','AEOFind','Which sources do AI answers cite?']
-    ].map(item).join('')}</div></div></section>
-  <section class="wrap group split"><div>${label('Career history')}<h2><a href="/track-record">Track Record</a></h2><p>From founding a business to leading retail operations in Oman.</p><div class="ha-paths"><a class="ha-all" href="/track-record">Track Record</a><a class="text-link" href="/gcc-executive-profile">Expertise</a></div></div><div>
-    ${[['/track-record/salman-miraq','2023 to 2025','Salman Corporation','Chief Executive Officer'],['/track-record/floward-oman','Operations','Floward Oman','Country Manager'],['/track-record/upapp-factory','2019 to 2021','UpApp Factory','Co-founder and operator'],['/track-record/roumaan','2014 to 2018','Roumaan','Founder and operator']].map(item).join('')}</div></section>
-  <section class="wash" id="writing"><div class="wrap group split"><div>${label('Selected writing')}<h2>What makes growth profitable?</h2><a class="text-link" href="/insights">All insights</a></div><div>
-    ${questions([
-      ['Why can sales rise while cash falls?', 'Stock paid for this month may take a season to sell. A weekly view of cash receipts and supplier payments can reveal a problem that a monthly profit statement hides.', '/insights/margin-to-cash-retail-turnaround'],
-      ['What does a marketplace actually earn?', 'The full basket value is rarely what the platform keeps. Start with commission and retained fees, then deduct payment costs, discounts, delivery support and expected refunds.', '/insights/marketplace-economics-gmv-revenue-contribution-gcc'],
-      ['When should a shop fulfil an online order?', 'Taking the last unit from a busy shop can mean losing a full-price sale. Compare local demand with delivery savings before routing an order to a store.', '/insights/gcc-omnichannel-retail-operating-model'],
-      ['Where should AI hand back a decision?', 'An assistant can gather the evidence behind a disputed payment. A named person should decide whether to release the money.', '/insights/ai-agents-payment-exceptions-human-authority']
-    ])}</div></div></section>
-  <div class="wrap ha-extras ha-reading"><strong>Further insights</strong><a href="/insights/distributor-cash-allocation-operating-system-ai">Distributor cash allocation</a><a href="/insights/ai-transformation-gcc-enterprise-operating-model">Operating models for AI</a><a href="/insights/payments-financial-infrastructure-gcc-localization">Payment infrastructure in the GCC</a></div>`;
-}
 function market(key) {
   const m = markets[key], other = key==='qatar'?'oman':'qatar';
   return `<section class="scene">${view(key,true)}<div class="wrap"><a class="mc-lang" lang="ar" dir="rtl" href="/ar/markets/${key}">العربية</a>${label(m.city+' / '+m.label)}<h1>${m.subject} in ${m.label}</h1><p>${m.summary}</p></div></section>
@@ -194,9 +135,9 @@ function market(key) {
   <div class="wrap next"><a href="/contact?market=${key}">Correspondence about ${m.label} </a><a href="/markets/${other}">Explore ${markets[other].label} </a></div>`;
 }
 function contact() {
-  return `<div class="wrap contact"><div class="contact-bio"><div class="avatar">${portrait}</div>${label('Muhammad Haris Aslam')}<h1>Contact</h1><p>For a question about a published example, mention the country, the decision you are weighing and what makes it difficult. A sentence or two is enough.</p><p class="privacy">Please leave out sensitive information and internal documents.</p></div>
+  return `<div class="wrap contact"><div class="contact-bio"><div class="avatar">${portrait}</div>${label('Muhammad Haris Aslam')}<h1>Contact</h1><p>For professional correspondence about business building, growth, commercial performance or digital transformation, email Haris directly or connect through LinkedIn.</p><p class="privacy">Please leave out sensitive information and internal documents.</p></div>
     <div class="contact-grid"><div class="mail-box"><div class="mail-line">${mail} Email</div><div class="mail-row"><a href="mailto:${site.email}">${site.email}</a><button type="button" id="copy-email" aria-label="Copy email address" title="Copy email address" hidden>${copy}</button></div><span class="copy-state" role="status"></span>
-    <div id="draft-controls" hidden><label for="topic">Email subject</label><select id="topic"><option value="">General correspondence</option><option value="oman">Oman · Retail and working capital</option><option value="qatar">Qatar · E-commerce and marketplaces</option><option value="uae">UAE · Purchasing and working capital</option><option value="uae-ai">UAE · AI in customer service</option><option value="writing">Comment on an article</option><option value="correction">Correction or source note</option></select>
+    <div id="draft-controls" hidden><label for="topic">Email subject</label><select id="topic"><option value="">Professional correspondence</option><option value="growth">Business building and growth</option><option value="performance">Business performance and turnaround</option><option value="commerce">Commerce and marketplaces</option><option value="ai">Applied AI and enterprise transformation</option><option value="telco">Telco transformation and digital commerce</option><option value="oman">Oman · Retail and working capital</option><option value="qatar">Qatar · E-commerce and marketplaces</option><option value="uae">UAE · Purchasing and working capital</option><option value="uae-ai">UAE · AI in customer service</option><option value="writing">Comment on an article</option><option value="correction">Correction or source note</option></select>
     <a id="draft" class="light-btn" href="mailto:${site.email}">Open email draft </a></div></div>
     <div class="channels">
       <a href="${site.linkedin}">${graphic('<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 11v5m0-9v.4m4 8.6v-5m0 2c0-3 5-3 5 0v3"/>')}<span>LinkedIn</span>Haris Aslam </a>

@@ -6,19 +6,6 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 
 const overrides = [
   {
-    file: join(root, "dist", "about", "index.html"),
-    replacements: [
-      [
-        "About Muhammad Haris Aslam | GCC Operator",
-        "Muhammad Haris Aslam | GCC Operating Profile"
-      ],
-      [
-        "Muhammad Haris Aslam is a GCC operator and business builder with experience across digital commerce, retail, marketplaces, enterprise technology and applied AI.",
-        "Muhammad Haris Aslam is a GCC operator and business builder across growth, retail, digital commerce, marketplaces, enterprise technology and applied AI."
-      ]
-    ]
-  },
-  {
     file: join(root, "dist", "insights", "distributor-cash-allocation-operating-system-ai", "index.html"),
     replacements: [
       [

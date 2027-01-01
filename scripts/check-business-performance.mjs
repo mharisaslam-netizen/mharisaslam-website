@@ -6,13 +6,14 @@ const root=fileURLToPath(new URL('..',import.meta.url));
 const html=await readFile(join(root,'dist/business-performance/index.html'),'utf8');
 assert.equal((html.match(/<h1\b/g)||[]).length,1,'one H1');
 assert(html.includes('href="https://www.mharisaslam.com/business-performance"'),'canonical');
-assert(html.includes('content="index,follow,'),'indexable');
-assert(!/noindex|PRIVATE REVIEW|chatgpt\.site|_layout-review|Live website unchanged/i.test(html),'no private-preview material');
+const isPreview=process.env.VERCEL_ENV==='preview'||process.env.POSITIONING_PREVIEW==='1';
+assert(html.includes(isPreview?'content="noindex,nofollow,noarchive"':'content="index,follow,'),'correct indexing policy for environment');
+if(!isPreview) assert(!/noindex|PRIVATE REVIEW|chatgpt\.site|_layout-review|Live website unchanged/i.test(html),'no private-preview material');
 assert(!/available for|consultation|advisory engagement|Vodafone|guaranteed|group-wide financial uplift achieved/i.test(html),'neutral and evidence-grounded copy');
 assert(html.includes('Conceptual illustration'),'illustration disclosure');
 assert(html.includes('business-performance-hero.webp'),'hero illustration');
 assert(html.includes('haris-aslam.webp'),'authentic portrait');
-assert((html.match(/href="\/business-performance"/g)||[]).length>=3,'header/mobile/footer integration');
+assert((html.match(/href="\/business-performance"/g)||[]).length>=2,'mobile/footer integration');
 for(const id of ['margin','cash','growth','execution']){
  assert(html.includes(`id="tab-${id}"`),'tab '+id);
  assert(html.includes(`id="panel-${id}"`),'panel '+id);
