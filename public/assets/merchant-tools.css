@@ -1,0 +1,16 @@
+.merchant-tool{display:grid;gap:clamp(1.25rem,4vw,4rem);align-items:start;min-width:0;margin-block:2rem;color:#142f30;overflow-wrap:anywhere}
+.merchant-tool.wrap{grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr))}
+.merchant-tool h2{font-size:clamp(1.55rem,3vw,2.3rem);line-height:1.22;margin:0 0 1rem;letter-spacing:normal}
+.merchant-tool p{font-size:1.04rem;line-height:1.75;margin:0 0 1rem}
+.merchant-tool a{text-decoration:underline;text-underline-offset:3px;color:#00675c}
+.merchant-tool fieldset{background:#f0f6f4;border:1px solid #cbdfda;border-radius:14px;padding:clamp(14px,3vw,28px);margin:0;min-width:0;box-sizing:border-box}
+.merchant-tool legend{font-size:1.1rem;font-weight:700;padding-inline:6px;line-height:1.4;color:#15423c}
+.merchant-tool .mt-inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:16px}
+.merchant-tool label{display:flex;flex-direction:column;justify-content:space-between;gap:6px;line-height:1.5;font-size:1rem}
+.merchant-tool input{box-sizing:border-box;padding:10px;border:1px solid #91aea9;background:white;border-radius:6px;width:100%;min-width:0;color:#122b2d;font:inherit;font-size:16px}
+.merchant-tool dl{display:block;margin:1rem 0}
+.merchant-tool dl div{display:flex;gap:5px 12px;flex-wrap:wrap;justify-content:space-between;line-height:1.5;padding:10px 0;border-bottom:1px solid #c7dcd6}
+.merchant-tool dd,.merchant-tool dt{margin:0;font-size:1rem}
+.merchant-tool dd{font-weight:700;color:#00584e}
+.merchant-tool button{display:block;border:0;padding:.8rem 1rem;margin-bottom:14px;font:inherit;font-size:1rem;background:#00675c;color:white;border-radius:6px;cursor:pointer}
+.merchant-tool :focus-visible{outline:3px solid #ba6700;outline-offset:3px}

@@ -2,15 +2,16 @@ import { compactFooter } from './footer.mjs';
 import { positioningHome } from './positioning.mjs';
 // Public archive pages use only published roles, articles and hypothetical examples.
 import { ownerBody } from './owner-notes.mjs';
+import { merchantTool } from './merchant-tools.mjs';
 import { marketMath, arabicBody, arabicMarkets } from './market-math.mjs';
 import { site } from './v2-content.mjs';
 import { expandedLibraryCases } from './v4-expansion.mjs';
 
 const markets = {
   oman: {
-    label: 'Oman', city: 'Muscat', subject: 'Retail turnaround and working capital',
-    title: 'Retail Turnaround and Working Capital in Oman | Haris Aslam',
-    description: 'Haris Aslam on retail operations in Oman, from founding Roumaan to leading a retail group. A worked example separates stock recovery from profit.',
+    label: 'Oman', city: 'Muscat', subject: 'Retail turnaround and inventory turnover',
+    title: 'Inventory Turnover Calculator & Retail Turnaround in Oman',
+    description: 'Calculate inventory turnover, stock days and working capital tied up in Oman retail. Compare a markdown with a transfer using worked OMR examples.',
     summary: 'I founded Roumaan in Oman and later led Salman Corporation. Across both businesses, I kept asking the same question. How much cash is sitting on the shelf?',
     question: 'When does a markdown make sense?',
     explanation: 'An item sitting in a Muscat stockroom may be selling well in Sohar. Before reducing the price everywhere, I would compare the cash each option brings in over the same four weeks.',
@@ -61,10 +62,10 @@ const markets = {
 };
 const refresh = { profile: true, dateModified:'2027-01-01' };
 export const marketPages = Object.entries(markets).map(([key,m]) => ({
-  ...refresh, dateModified:'2026-12-22', market:key, path:'/markets/'+key, kind:'market', type:'CollectionPage', title:m.title, description:m.description, h1:m.subject+' in '+m.label
+  ...refresh, dateModified:key==='oman'?'2027-01-01':'2026-12-22', market:key, path:'/markets/'+key, kind:'market', type:'CollectionPage', title:m.title, description:m.description, h1:m.subject+' in '+m.label
 }));
 for (const [market,m] of Object.entries(arabicMarkets)) {
-  marketPages.push({ ...refresh, dateModified:'2026-12-22', path:'/ar/markets/'+market, lang:'ar', market, kind:'market', type:'CollectionPage', title:m.title, description:m.description, h1:m.h1 });
+  marketPages.push({ ...refresh, dateModified:'2027-01-01', path:'/ar/markets/'+market, lang:'ar', market, kind:'market', type:'CollectionPage', title:m.title, description:m.description, h1:m.h1 });
 }
 export function withProfile(p) {
   if (p.path === '/') return { ...refresh, path:'/', type:'ProfilePage', kind:'home', h1:'Muhammad Haris Aslam', title:'Haris Aslam | Business Builder & Transformation Leader',
@@ -123,6 +124,7 @@ function market(key, page = {}) {
     </fieldset></div>
     <div class="lesson"><strong>What changes</strong><p>${m.conclusion}</p></div>
   </section>
+  ${key==='oman'?merchantTool(key):''}
   ${marketMath(key)}
   ${key==='oman' ? `<section class="wrap group split" id="oman-record">
     <div>${label('Operating experience')}<h2>Retail and delivery in Oman</h2></div>

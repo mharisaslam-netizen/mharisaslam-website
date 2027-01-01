@@ -185,6 +185,9 @@ function previewMarkup(html) {
 
 function addGuideLinks(html, page) {
   const links = guideLinksHtml(page.path);
+  if (html.includes('data-tool="')) {
+    html = html.replace('</head>', `<link rel="stylesheet" href="/assets/merchant-tools.css?v=${assetVersion}"><script defer src="/assets/merchant-tools.js?v=${assetVersion}"></script></head>`);
+  }
   if (links || page.isDecisionGuide) html = html.replace("</head>", `<link rel="stylesheet" href="/assets/gcc-decision-guides.css?v=${assetVersion}"></head>`);
   if (links) html = html.replace("</main>", links + "</main>");
   if (page.isDecisionGuide) html = html.replace("</body>", `<script defer src="/assets/gcc-decision-guides.js?v=${assetVersion}"></script></body>`);
