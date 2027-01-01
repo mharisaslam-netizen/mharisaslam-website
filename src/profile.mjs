@@ -59,7 +59,7 @@ const markets = {
     ]
   }
 };
-const refresh = { profile: true, dateModified:'2026-12-21' };
+const refresh = { profile: true, dateModified:'2027-01-01' };
 export const marketPages = Object.entries(markets).map(([key,m]) => ({
   ...refresh, dateModified:'2026-12-22', market:key, path:'/markets/'+key, kind:'market', type:'CollectionPage', title:m.title, description:m.description, h1:m.subject+' in '+m.label
 }));
@@ -111,9 +111,10 @@ const item = ([href,category,title,note])=>`<a class="item" href="${href}"><span
 const questions = list=>list.map(([q,a,href])=>`<details class="answer"><summary>${q}${plus}</summary><p>${a}</p>${href?`<a href="${href}">Read the analysis </a>`:''}</details>`).join('');
 function home() { return positioningHome(expandedLibraryCases.length); }
 
-function market(key) {
+function market(key, page = {}) {
   const m = markets[key], other = key==='qatar'?'oman':'qatar';
-  return `<section class="scene">${view(key,true)}<div class="wrap"><a class="mc-lang" lang="ar" dir="rtl" href="/ar/markets/${key}">العربية</a>${label(m.city+' / '+m.label)}<h1>${m.subject} in ${m.label}</h1><p>${m.summary}</p></div></section>
+  return `<section class="scene">${view(key,true)}<div class="wrap"><a class="mc-lang" lang="ar" dir="rtl" href="/ar/markets/${key}">العربية</a>${label(m.city+' / '+m.label)}<h1>${page.h1 || m.subject+' in '+m.label}</h1><p>${page.intro || m.summary}</p></div></section>
+  ${page.recoverySummary || ''}
   <section class="wrap group work" id="worked-example">
     <div>${label('Worked example')}<h2>${m.question}</h2><p>${m.explanation}</p><p>${m.detail}</p></div>
     <div class="model"><fieldset><legend>Illustrative figures · ${m.label}</legend>
@@ -154,7 +155,7 @@ export function profileBody(page) {
       <div dir="ltr" lang="en">${footer}</div>
       <script src="/assets/site-ui.js" defer></script><script src="/assets/market-math.js" defer></script></body>`;
   }
-  const markup = `<body class="profile"><a class="skip-link" href="#main">Skip to content</a>${header(page.path)}<main id="main">${page.owner?ownerBody(page):page.market?market(page.market):page.path==='/contact'?contact():home()}</main>${footer}
+  const markup = `<body class="profile"><a class="skip-link" href="#main">Skip to content</a>${header(page.path)}<main id="main">${page.owner?ownerBody(page):page.market?market(page.market,page):page.path==='/contact'?contact():home()}</main>${footer}
   <script src="/assets/site-ui.js" defer></script>${page.owner?'<script src="/assets/owner-notes.js" defer></script>':''}${page.market?'<script src="/assets/market-math.js" defer></script>':''}${page.path==='/contact'?'<script src="/assets/profile-contact.js" defer></script>':''}</body>`;
   return page.market ? markup.replaceAll('href="/contact"', `href="/contact?market=${page.market}"`) : markup;
 }

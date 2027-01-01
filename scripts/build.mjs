@@ -1,3 +1,4 @@
+import { applyOrganicRecovery } from '../src/organic-recovery.mjs';
 import { compactFooter } from '../src/footer.mjs';
 import { positioningPages, applyPositioning } from '../src/positioning.mjs';
 import { addReaderQuestion } from "../src/reader-question.mjs";
@@ -23,6 +24,7 @@ const basePages = [...marketPages, familyPage, businessPerformancePage, advisory
   .map(applyCasePageUpdate)
   .map(withProfile)
   .map(applyPositioning)
+  .map(applyOrganicRecovery)
   .map(page => {
     const linked = guideLinksFor(page.path);
     if (!linked.length) return page;
@@ -32,6 +34,8 @@ const basePages = [...marketPages, familyPage, businessPerformancePage, advisory
 const priorityIndexPaths = new Set([
   "/",
   "/about",
+  "/telco-digital-transformation-digital-commerce",
+  "/track-record/telco-commerce-transformation",
   "/gcc-executive-profile",
   "/business-performance",
   "/family-business-turnaround",
@@ -244,7 +248,7 @@ ${page.lang === 'ar' ? '<html lang="ar" dir="rtl">' : '<html lang="en">'}
   ${usesCaseExperience ? '<link rel="stylesheet" href="/assets/case-experience.css">' : ""}
 `}
   ${page.owner ? '<link rel="stylesheet" href="/assets/owner-notes.css">' : ''}
-  <link rel="stylesheet" href="/assets/positioning.css?v=${assetVersion}"><link rel="stylesheet" href="/assets/compact-footer.css?v=${assetVersion}"><link rel="stylesheet" href="/assets/profile-navigation.css"><link rel="icon" href="/assets/favicon.png" type="image/png">
+  <link rel="stylesheet" href="/assets/positioning.css?v=${assetVersion}"><link rel="stylesheet" href="/assets/search-focus.css?v=${assetVersion}"><link rel="stylesheet" href="/assets/compact-footer.css?v=${assetVersion}"><link rel="stylesheet" href="/assets/profile-navigation.css"><link rel="icon" href="/assets/favicon.png" type="image/png">
   <script type="application/ld+json">${safeJson(schema)}</script>
 </head>`;
   if (page.profile) return `${head}
@@ -290,7 +294,7 @@ function advisoryConversion(page) {
 function footer() { return compactFooter(site); }
 
 function render404() {
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page not found | ${site.shortName}</title><meta name="robots" content="noindex,follow"><link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/positioning.css?v=${assetVersion}"><link rel="stylesheet" href="/assets/compact-footer.css?v=${assetVersion}"><link rel="stylesheet" href="/assets/profile-navigation.css"><link rel="icon" href="/assets/favicon.png" type="image/png"></head><body>${header("")}<main id="main" class="not-found"><p class="error-code">404 · PAGE NOT FOUND</p><h1>Page not found</h1><p>Try the homepage, GCC growth perspective, track record or use cases.</p><p><a class="button" href="/">Return home</a></p></main>${footer()}</body></html>`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page not found | ${site.shortName}</title><meta name="robots" content="noindex,follow"><link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/positioning.css?v=${assetVersion}"><link rel="stylesheet" href="/assets/search-focus.css?v=${assetVersion}"><link rel="stylesheet" href="/assets/compact-footer.css?v=${assetVersion}"><link rel="stylesheet" href="/assets/profile-navigation.css"><link rel="icon" href="/assets/favicon.png" type="image/png"></head><body>${header("")}<main id="main" class="not-found"><p class="error-code">404 · PAGE NOT FOUND</p><h1>Page not found</h1><p>Try the homepage, GCC growth perspective, track record or use cases.</p><p><a class="button" href="/">Return home</a></p></main>${footer()}</body></html>`;
 }
 function breadcrumbItems(path) {
   if (path === "/business-performance") return [["Home", "/"], ["Business Performance", path]];
