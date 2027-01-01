@@ -276,3 +276,45 @@ document.querySelectorAll('.gcc-guide [data-calc28]').forEach(el=>{
   update();
  }
 })();
+
+// 1 January decision guides. Illustrative operating comparisons; no data is transmitted.
+(() => {
+ const fmt=(n,d=2)=>Number(n).toLocaleString('en-GB',{minimumFractionDigits:d,maximumFractionDigits:d});
+ const first=(cost,unit)=>unit>0?Math.floor(cost/unit+1e-9)+1:null;
+ const positive=(n,label)=>n===null?'No positive threshold at these inputs.':'First positive '+label+': '+fmt(n,0)+'.';
+ const maximum=(available,unit,limit,label)=>available<=0?'No positive saving before '+label+'.':unit===0?'No economic '+label+' threshold at zero marginal cost; quality gates remain mandatory.':'Maximum '+label+' for positive saving: '+fmt(Math.min(limit,Math.max(0,Math.ceil(available/unit-1e-9)-1)),0)+'.';
+ function solve(key,x){
+  if(key==='pick-batch'){
+   const [n,m,w,f,e,c]=x;
+   if(e>n)throw Error('Wrong-order incidents cannot exceed completed orders.');
+   const capacity=n*m*w/60,available=capacity-f;
+   return 'QAR '+fmt(available-e*c)+' net value. '+maximum(available,c,n,'additional incidents')+' Realise capacity value and check accuracy.';
+  }
+  if(key==='supplier-return'){
+   const [n,c,r,f,p,l]=x,ret=n*c-r-f,clear=n*p-l,eq=(clear+r+f)/n,next=Math.max(0,(Math.floor(eq*100+1e-8)+1)/100);
+   return 'Return QAR '+fmt(ret)+'; clearance QAR '+fmt(clear)+'; QAR '+fmt(ret-clear)+' return advantage. First higher usable credit: QAR '+fmt(next)+'/unit. Check credit timing.';
+  }
+  if(key==='dispatch-shift'){
+   const [h,w,f,n,m]=x,cost=h*w+f;
+   return 'OMR '+fmt(n*m-cost,3)+' net benefit. '+positive(first(cost,m),'saved orders')+' Confirm transport and safe staffing.';
+  }
+  if(key==='model-routing'){
+   const [n,p,l,e,o,f,r,c]=x;
+   if(e>n||r>n)throw Error('Escalations and additional corrections cannot exceed eligible requests.');
+   const base=n*p,minimum=n*l+n*o+f+r*c,cost=minimum+e*p;
+   return 'All-strong AED '+fmt(base)+'; routed AED '+fmt(cost)+'; AED '+fmt(base-cost)+' saving. '+maximum(base-minimum,p,n,'escalations')+' Risk and quality gates remain mandatory.';
+  }
+  if(key==='pos-resilience'){
+   const [n,m,f,r]=x,cost=f+r;
+   return 'SAR '+fmt(n*m-cost)+' net benefit. '+positive(first(cost,m),'prevented abandoned baskets')+' Required controls remain mandatory.';
+  }
+  throw Error('Unknown model.');
+ }
+ for(const box of document.querySelectorAll('[data-calc01]')){
+  const inputs=[...box.querySelectorAll('input')],out=box.querySelector('output');
+  const update=()=>{try{const vals=inputs.map(x=>{if(!x.checkValidity()||!Number.isFinite(x.valueAsNumber))throw Error('Enter valid figures within the stated bounds.');return x.valueAsNumber;});out.textContent=solve(box.dataset.calc01,vals);}catch(e){out.textContent=e.message;}};
+  box.addEventListener('input',update);
+  for(const button of box.querySelectorAll('button[data-mode]'))button.addEventListener('click',()=>{const alt=box.dataset.alt.split(',');inputs.forEach((x,i)=>x.value=button.dataset.mode==='stress'?alt[i]:x.defaultValue);update();});
+  update();
+ }
+})();
