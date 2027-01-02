@@ -35,3 +35,30 @@ html[lang=ar] .mc-output dd{font-family:DM,Arial,sans-serif}
 .mc-output dd{max-width:100%}
 .mc-output dl div:last-child{display:block;border:0;padding-bottom:0}
 .mc-output dl div:last-child dd{margin-block-start:4px}
+
+/* Location tools and worked decisions */
+.ld{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px 6%;padding-block:clamp(40px,5vw,78px);border-top:1px solid var(--line);scroll-margin-top:95px;align-items:start}
+.ld h2{font-size:clamp(1.85rem,3vw,2.6rem);line-height:1.13;letter-spacing:-.038em}
+.ld p:not(.label){color:var(--muted);margin-top:14px;line-height:1.6}
+.ld details{border-block:1px solid var(--line);margin:20px 0 8px}
+.ld summary,.ld-actions button,.ld-actions a{background:none;border:0;font:650 1rem/1.5 DM,Arial,sans-serif;color:var(--sea);padding:12px 0;cursor:pointer}
+.ld h3{font-size:1.06rem;margin-block-start:18px}
+.ld details p:not(.label){margin:5px 0 18px}
+.ld .mc-read{display:block}
+.ld-panel{padding:clamp(18px,3vw,34px);border-radius:22px;background:#f1f6f4;min-width:0}
+.ld[data-route=qatar] .ld-panel{background:#f8f3f1}
+.ld-panel>label,.ld-search label{display:block;font-size:.95rem;font-weight:620}
+.ld select,.ld-search input{min-height:48px;width:100%;min-width:0;max-width:100%;box-sizing:border-box;padding:10px;border-radius:10px;background:white;border:1px solid #baccc8;font:500 16px DM,Arial,sans-serif;color:var(--ink);margin:6px 0 0;text-overflow:ellipsis}
+.ld-search{margin-bottom:12px}
+.ld p.ld-selection{font-weight:650;color:var(--ink);margin-top:8px}
+.ld p.ld-help{font-size:.9rem;margin:10px 0 0}
+.ld-help a,.ld-actions a{text-decoration:underline;text-underline-offset:3px}
+.ld-out{padding:17px 20px;color:#fff;background:#103e3d;border-radius:14px}
+.ld[data-route=qatar] .ld-out{background:#532735}
+.ld-out strong{display:block;font-size:clamp(1.32rem,2vw,1.72rem);overflow-wrap:anywhere;line-height:1.25;margin-top:5px;text-align:match-parent}
+.ld-actions{display:flex;align-items:center;justify-content:space-between;gap:0 12px;flex-wrap:wrap}
+.ld .mc-fields label,.ld .mc-fields input{min-width:0}
+[dir=rtl] .ld h2{letter-spacing:normal;line-height:1.42}
+[dir=rtl] .ld p:not(.label){line-height:1.8}
+@media(max-width:820px){.ld{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:380px){.ld .mc-fields{grid-template-columns:minmax(0,1fr)}}

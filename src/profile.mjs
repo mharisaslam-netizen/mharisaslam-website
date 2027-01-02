@@ -117,7 +117,7 @@ function market(key, page = {}) {
   return `<section class="scene">${view(key,true)}<div class="wrap"><a class="mc-lang" lang="ar" dir="rtl" href="/ar/markets/${key}">العربية</a>${label(m.city+' / '+m.label)}<h1>${page.h1 || m.subject+' in '+m.label}</h1><p>${page.intro || m.summary}</p></div></section>
   ${page.recoverySummary || ''}
   <section class="wrap group work" id="worked-example">
-    <div>${label('Worked example')}<h2>${m.question}</h2><p>${m.explanation}</p><p>${m.detail}</p></div>
+    <div>${label('Worked example')}<h2>${m.question}</h2><p>${m.explanation}</p><p>${m.detail}</p><a class="mc-read" href="#local-decisions">${key==="qatar"?"Compare delivery costs by area":"Check stock transfers by wilayat"}</a></div>
     <div class="model"><fieldset><legend>Illustrative figures · ${m.label}</legend>
     ${m.options.map(([option],i)=>`<input id="choice${i}" type="radio" name="scenario" value="${i}" ${i?'':'checked'}><label for="choice${i}">${option}</label>`).join('')}
     ${m.options.map(([option,number,math,rows],i)=>`<div class="result choice${i}" aria-live="polite"><span>${m.metric}</span><strong>${number}</strong><small>${math}</small><dl>${rows.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></div>`).join('')}

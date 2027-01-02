@@ -5,7 +5,7 @@ const entry = (path,title,h1,description,asset,alt)=>({
   dateModified:path === '/markets/uae' ? '2026-12-22' : '2026-12-21',ogImage:'https://www.mharisaslam.com/assets/'+asset+'.webp',ogImageAlt:alt
 });
 export const familyPage=entry(family,'Family Business Turnaround in the GCC | Haris Aslam','Family business turnaround in the GCC',
-  'How a family business can review cash, store losses, founder dependence and succession. Eight questions, a worked branch decision and a private self-assessment.',
+  'Review family business turnaround and succession planning with a 13-week cash flow forecast, a branch closure example and a private self-assessment.',
   'family-owners','Illustration of two generations looking across a warehouse');
 export const uaePage=entry('/markets/uae','UAE Retail Growth, Purchasing & Cash Flow | Haris Aslam','Retail growth in the UAE',
   'Compare supplier discounts, rebate timing and working capital in UAE retail. Test a purchase order in AED and see a calculation from Spinneys’ FY2025 accounts.',
@@ -58,7 +58,35 @@ ${['Yes, consistently','Partly or sometimes','No','I’m unsure'].map((t,j)=>`<l
 <button id="health-reset" class="on-reset" hidden>Clear answers</button>
 <noscript>The interactive summary needs JavaScript. The eight questions and review actions appear in the reading section below.</noscript>
 </div></div></section>`;
-const familyContent=()=>hero(familyPage,'Family ownership · Gulf region','A family’s first shop can be its least profitable one. What should the next generation protect, and what can it afford to change?', [['#assessment','Take the assessment'],['#branch','Read the example']])+`
+// Roll forward the same supplier payment with two different receipt dates.
+function cashForecast() {
+  const balance = (week, receiptWeek) => 30000 - 1000 * week + (week >= receiptWeek ? 16000 : 0) - (week >= 5 ? 22000 : 0);
+  const rows = Array.from({length:13}, (_,i) => {
+    const week = i+1;
+    return `<tr><th scope="row">${week}</th>${[4,6].map(d => {
+      const cash = balance(week, d);
+      const amount = cash.toLocaleString('en-US');
+      return `<td>${cash < 5000 ? `<mark>${amount}</mark>` : amount}</td>`;
+    }).join('')}</tr>`;
+  }).join('');
+  return `<section class="wrap on-section on-grid" id="cash-forecast">
+    <div>${tag('Working capital · Illustrative example')}
+      <h2>A 13-week cash flow forecast for a family business</h2>
+      <p>Can a Doha retailer pay a supplier in week five if a customer pays two weeks late? Start with QAR 30,000 in available cash and keep QAR 5,000 aside for unexpected costs.</p>
+      <p>Routine payments exceed receipts by QAR 1,000 each week. Separately, a customer owes QAR 16,000 in week four and a supplier is due QAR 22,000 in week five.</p>
+      <p>Both forecasts finish at QAR 11,000. The late receipt leaves only QAR 3,000 in week five. Before committing, check whether at least QAR 2,000 can be collected earlier or moved to a later payment date by agreement.</p>
+      <p><b>Run it for your business.</b> Add receipts to opening cash and subtract payments on their expected dates. Carry the closing balance into the next week. Replace estimates with actual cash movements each week and add a new week at the end. Check daily balances around payroll and large payments.</p>
+      <p>Use settlement dates for <a class="on-txt" href="/markets/qatar#local-decisions">Qatar delivery costs</a> and expected collection dates for <a class="on-txt" href="/markets/oman#local-decisions">Oman stock transfers</a>.</p>
+    </div>
+    <div class="on-card on-calc"><div class="on-meta"><b>Closing cash</b><span>QAR</span></div>
+      <table><caption>Forecast closing cash in Qatari riyals by week of customer payment</caption>
+      <thead><tr><th scope="col">Week</th><th scope="col">Paid in<br>week 4</th><th scope="col">Paid in<br>week 6</th></tr></thead>
+      <tbody>${rows}</tbody></table>
+      <div class="on-sum"><span>Week 5 gap to reserve</span><strong>QAR 2,000</strong></div>
+      <p>Week five in the late case starts with QAR 26,000. Deduct QAR 1,000 for operations and QAR 22,000 for the supplier. The customer’s money arrives the following week.</p>
+    </div></section>`;
+}
+const familyContent=()=>hero(familyPage,'Family ownership · Gulf region','A family’s first shop can be its least profitable one. What should the next generation protect, and what can it afford to change?', [['#assessment','Take the assessment'],['#branch','Read the example'],['#cash-forecast','See the cash forecast']])+`
 <section class="wrap on-section on-grid" id="branch"><div>${tag('An illustrative decision')}<h2>Should the first shop stay open?</h2>
 <p>Imagine a family that wants to keep its original shop. The accounts show a monthly loss of AED 19,000. Closing it would save less than that.</p>
 <p>I would start by asking which costs would actually disappear and how much business would move to another branch.</p>
@@ -70,6 +98,7 @@ const familyContent=()=>hero(familyPage,'Family ownership · Gulf region','A fam
 ${assessment}
 <section class="wrap on-section on-grid" id="questions"><div>${tag('Eight operating questions')}<h2>What needs the owners’ attention?</h2><p>I separate the choices a manager can make this week from the commitments only the owners can make.</p></div>
 <div class="on-details">${decisions.map(([name,heading,q,copy,task,href,label],i)=>`<details ${i?'':'open'}><summary><span><small>${name}</small>${heading}</span></summary><p>${copy}</p><a href="${href}">${label}</a></details>`).join('')}</div></section>
+${cashForecast()}
 <section id="agenda" class="on-night"><div class="wrap on-section"><div>${tag('At the table')}<h2>One decision in 30 minutes</h2></div>
 <div class="on-thirds"><article><small>First 5 minutes</small><h3>Agree on the facts</h3><p>Finance brings the branch figures. The manager marks which costs stop, which stay and which are uncertain.</p></article>
 <article><small>Next 15 minutes</small><h3>Compare the options</h3><p>Compare closing, relocating and a shorter lease. Write down the monthly cash effect and the one-off commitments for each.</p></article>

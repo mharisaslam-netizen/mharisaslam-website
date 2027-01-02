@@ -56,3 +56,73 @@
   update();
   box.hidden=false;
 })();
+
+// Local comparisons stay on the device. No lookup selects a rate.
+(() => {
+  const root = document.querySelector('#local-decisions');
+  if (!root) return;
+  const ar = document.documentElement.lang === 'ar';
+  const qa = root.dataset.route === 'qatar';
+  const filter = root.querySelector('#area-filter');
+  const select = root.querySelector('#area-choice');
+  const status = root.querySelector('.ld-selection');
+  const [initial, ...places] = Array.from(select.options);
+  const digits = s => s.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+    .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+  const clean = s => digits(s.toLowerCase()).normalize('NFKD')
+    .replace(/[\u0640-\u065f\u0300-\u036f]/g,'').replace(/[\s'’.-]/g,'').replace(/mushaireb|mshereib/g,'msheireb')
+    .replace(/suhar/g,'sohar').replace(/mutrah/g,'muttrah').replace(/seib/g,'seeb')
+    .replace(/ummslal/g,'ummsalal');
+  const entries = places.map(option => ({
+    option, names: [option.text, option.dataset.alt].map(clean),
+    zones: option.text.match(/\d+/g) || []
+  }));
+  const showPlace = () => { status.textContent = select.value; };
+  function search() {
+    const term = clean(filter.value);
+    const matches = entries.filter(e => qa && /^\d+$/.test(term)
+      ? e.zones.includes(term) : e.names.some(name => name.includes(term)));
+    select.replaceChildren(initial, ...matches.map(x => x.option));
+    select.disabled = !matches.length;
+    select.selectedIndex = matches.length === 1 ? 1 : 0;
+    if (matches.length === 1) return showPlace();
+    if (!matches.length) {
+      status.textContent = ar ? 'لا توجد نتيجة. جرّب تهجئة أخرى أو امسح البحث.' : 'No match. Try another spelling or clear the search.';
+    } else {
+      status.textContent = term ? matches.length + (ar ? ' من المواقع المطابقة' : ' matching locations') : '';
+    }
+  }
+  filter.addEventListener('input', search);
+  select.addEventListener('change', showPlace);
+  const fields = Array.from(root.querySelectorAll('.ld-test input'));
+  const answer = root.querySelector('.ld-out strong');
+  function calculate() {
+    const amounts = fields.map(f => {
+      const s = digits(f.value.trim()).replace('٫','.');
+      const p = Number(f.dataset.places);
+      const valid = /^\d+(\.\d+)?$/.test(s) && (s.split('.')[1] || '').length <= p &&
+        Number(s) <= 1000000 && (p > 0 || Number(s) > 0);
+      f.setAttribute('aria-invalid', String(!valid));
+      return valid ? Math.round(Number(s) * 10**p) : NaN;
+    });
+    if (!amounts.every(Number.isFinite)) {
+      answer.textContent = ar ? 'استخدم كميات صحيحة موجبة ومبالغ غير سالبة حتى مليون دون فواصل الآلاف.' :
+        'Check amounts (0–1,000,000) and whole counts (1–1,000,000). Omit thousands separators.';
+      return;
+    }
+    const [a,b,c,d] = amounts;
+    const value = qa ? Math.round(a / b) / 100 : ((c-b)*a-d) / 1000;
+    answer.textContent = (qa ? 'QAR ' : 'OMR ') + value.toLocaleString('en-US',{maximumFractionDigits:qa?2:3});
+  }
+  root.querySelector('.ld-test').addEventListener('input', calculate);
+  root.querySelector('button').addEventListener('click', () => {
+    filter.value = '';
+    fields.forEach(f => { f.value = f.defaultValue; });
+    search();
+    calculate();
+  });
+  search();
+  calculate();
+  root.querySelector('.ld-search').hidden = false;
+  root.querySelector('.ld-test').hidden = false;
+})();
