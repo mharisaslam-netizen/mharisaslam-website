@@ -1,3 +1,4 @@
+import { localDecisions } from './local-decisions.mjs';
 import { merchantTool } from './merchant-tools.mjs';
 const scenarios = {
   oman: {
@@ -71,7 +72,8 @@ export function marketMath(key, ar = false) {
     <h3>${test[i][0]}</h3><p>${test[i][1]}</p>
     <a href="/contact?market=${key}">${ar?(key==='oman'?'مراسلة الكاتب حول تسعير المخزون':'مراسلة الكاتب حول تكلفة التوصيل'):(key==='oman'?'Write to Haris about a stock decision':'Write to Haris about a delivery threshold')}</a></div>
   <details><summary>${ar?'طريقة الحساب والافتراضات':'How the calculation works'}</summary><p>${c.method[i]}</p></details></section>
-  ${buyingNote(key, ar)}`;
+  ${buyingNote(key, ar)}
+  ${localDecisions(key, ar)}`;
 }
 
 export const arabicMarkets = {
@@ -109,7 +111,7 @@ export const arabicMarkets = {
 export function arabicBody(key) {
   const c = arabicMarkets[key], other = key === 'oman' ? 'qatar' : 'oman';
   return `<section class="scene"><img src="/assets/profile-${key}.webp" alt="" width="1672" height="941" fetchpriority="high"><div class="wrap"><a class="mc-lang" lang="en" href="/markets/${key}">English</a><p class="label">${c.city} · ${c.name}</p><h1>${c.h1}</h1><p>${c.intro}</p></div></section>
-  <section class="wrap group split" id="worked-example"><div><p class="label">مثال توضيحي</p><h2>${c.question}</h2></div><div><p>${c.answer}</p><p class="mc-note">${c.decision}</p></div></section>
+  <section class="wrap group split" id="worked-example"><div><p class="label">مثال توضيحي</p><h2>${c.question}</h2></div><div><p>${c.answer}</p><p class="mc-note">${c.decision}</p><a class="mc-read" href="#local-decisions">${key==="qatar"?"مقارنة تكلفة التوصيل حسب المنطقة":"حساب جدوى نقل المخزون بين الولايات"}</a></div></section>
   ${merchantTool(key,true)}
   ${marketMath(key,true)}
   <section class="wrap group split"><h2>أسئلة عملية</h2><div>${c.faq.map(([q,a])=>`<details class="mc-faq"><summary>${q}</summary><p>${a}</p></details>`).join('')}</div></section>

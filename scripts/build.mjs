@@ -25,6 +25,9 @@ const basePages = [...marketPages, familyPage, businessPerformancePage, advisory
   .map(withProfile)
   .map(applyPositioning)
   .map(applyOrganicRecovery)
+  .map(page => (page.market === 'qatar' || page.market === 'oman' || page.path === '/family-business-turnaround')
+    ? { ...page, dateModified: [page.dateModified, '2027-01-02'].filter(Boolean).sort().at(-1) }
+    : page)
   .map(page => {
     const linked = guideLinksFor(page.path);
     if (!linked.length) return page;
